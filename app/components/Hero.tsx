@@ -1,6 +1,35 @@
+import { useLayoutEffect, useRef, useState } from "react";
 import { couple, heroImage, wedding } from "~/data/wedding";
 
 export function Hero() {
+  const nameRef = useRef<HTMLHeadingElement>(null);
+  const dateRef = useRef<HTMLParagraphElement>(null);
+  const [dateFontSize, setDateFontSize] = useState<number | null>(null);
+
+  // Keep the date/location line's rendered width locked to the names' width:
+  // measure how much width the date text produces per pixel of font-size,
+  // then solve for the font-size that makes it exactly as wide as the names.
+  useLayoutEffect(() => {
+    const nameEl = nameRef.current;
+    const dateEl = dateRef.current;
+    if (!nameEl || !dateEl) return;
+
+    const applyScale = () => {
+      const currentFontSize = parseFloat(getComputedStyle(dateEl).fontSize);
+      const currentWidth = dateEl.getBoundingClientRect().width;
+      if (!currentFontSize || !currentWidth) return;
+      const widthPerFontSize = currentWidth / currentFontSize;
+      const nameWidth = nameEl.getBoundingClientRect().width;
+      setDateFontSize(nameWidth / widthPerFontSize);
+    };
+
+    applyScale();
+
+    const observer = new ResizeObserver(applyScale);
+    observer.observe(nameEl);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <section
       id="top"
@@ -23,11 +52,18 @@ export function Hero() {
           padding and the scroll cue, so they land in the true vertical
           middle as one group. */}
       <div className="flex flex-1 flex-col items-center justify-center gap-8">
-        <h1 className="font-heroNames whitespace-nowrap text-center text-[clamp(2.5rem,20vw,18rem)] font-normal leading-[1.2] tracking-[-0.02em]">
+        <h1
+          ref={nameRef}
+          className="font-heroNames whitespace-nowrap text-center text-[clamp(2.5rem,20vw,18rem)] font-normal leading-[1.2] tracking-[-0.02em]"
+        >
           {couple.partnerOne} &amp; {couple.partnerTwo}
         </h1>
 
-        <p className="text-sm uppercase tracking-[0.22em] text-white/90">
+        <p
+          ref={dateRef}
+          className="whitespace-nowrap text-[clamp(0.9rem,2.2vw,1.75rem)] uppercase tracking-[0.22em] text-white/90"
+          style={dateFontSize ? { fontSize: `${dateFontSize}px` } : undefined}
+        >
           {wedding.dateLong} | {wedding.city}
         </p>
       </div>
