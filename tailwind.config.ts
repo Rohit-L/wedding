@@ -37,7 +37,7 @@ export default {
       fontFamily: {
         display: ['"Fraunces"', "ui-serif", "Georgia", "serif"],
         // The couple's names on the hero and password pages.
-        heroNames: ['"Milton One"', "ui-sans-serif", "sans-serif"],
+        heroNames: ['"Formale Script"', "cursive"],
         sans: [
           '"Urbanist"',
           "ui-sans-serif",

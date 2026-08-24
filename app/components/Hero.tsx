@@ -54,7 +54,7 @@ export function Hero() {
       <div className="flex flex-1 flex-col items-center justify-center gap-8">
         <h1
           ref={nameRef}
-          className="font-heroNames whitespace-nowrap text-center text-[clamp(2.5rem,20vw,18rem)] font-normal leading-[1.2] tracking-[-0.02em]"
+          className="font-heroNames whitespace-nowrap text-center text-[clamp(2rem,12vw,10rem)] font-normal leading-[1.2] tracking-[-0.02em]"
         >
           {couple.partnerOne} &amp; {couple.partnerTwo}
         </h1>
