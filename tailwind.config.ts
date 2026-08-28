@@ -37,7 +37,7 @@ export default {
       fontFamily: {
         display: ['"Fraunces"', "ui-serif", "Georgia", "serif"],
         // The couple's names on the hero and password pages.
-        heroNames: ['"Formale Script"', "cursive"],
+        heroNames: ['"Chandia"', "cursive"],
         sans: [
           '"Urbanist"',
           "ui-sans-serif",
