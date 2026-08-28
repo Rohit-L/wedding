@@ -6,9 +6,14 @@ export function Hero() {
   const dateRef = useRef<HTMLParagraphElement>(null);
   const [dateFontSize, setDateFontSize] = useState<number | null>(null);
 
-  // Keep the date/location line's rendered width locked to the names' width:
-  // measure how much width the date text produces per pixel of font-size,
-  // then solve for the font-size that makes it exactly as wide as the names.
+  // Keep the date/location line's rendered width proportional to the names'
+  // width: measure how much width the date text produces per pixel of
+  // font-size, then solve for the font-size that makes it a fraction of the
+  // names' width.
+  const DATE_TO_NAME_WIDTH_RATIO = 0.6;
+  const MIN_DATE_FONT_SIZE_PX = 10;
+  const MAX_DATE_FONT_SIZE_PX = 25;
+
   useLayoutEffect(() => {
     const nameEl = nameRef.current;
     const dateEl = dateRef.current;
@@ -20,7 +25,10 @@ export function Hero() {
       if (!currentFontSize || !currentWidth) return;
       const widthPerFontSize = currentWidth / currentFontSize;
       const nameWidth = nameEl.getBoundingClientRect().width;
-      setDateFontSize(nameWidth / widthPerFontSize);
+      const targetSize = (nameWidth * DATE_TO_NAME_WIDTH_RATIO) / widthPerFontSize;
+      setDateFontSize(
+        Math.min(Math.max(targetSize, MIN_DATE_FONT_SIZE_PX), MAX_DATE_FONT_SIZE_PX),
+      );
     };
 
     applyScale();
@@ -61,10 +69,11 @@ export function Hero() {
 
         <p
           ref={dateRef}
-          className="whitespace-nowrap text-[clamp(0.9rem,2.2vw,1.75rem)] uppercase tracking-[0.22em] text-white/90"
+          className="text-center text-[clamp(0.9rem,2.2vw,1.75rem)] uppercase leading-[1.5] tracking-[0.22em] text-white/90"
           style={dateFontSize ? { fontSize: `${dateFontSize}px` } : undefined}
         >
-          {wedding.dateLong} | {wedding.city}
+          <span className="whitespace-nowrap">{wedding.dateLong}</span>{" "}
+          <span className="whitespace-nowrap">| {wedding.city}</span>
         </p>
       </div>
 
