@@ -62,15 +62,15 @@ export default function Enter() {
       />
       <div aria-hidden className="absolute inset-0 -z-10 bg-black/45" />
 
-      <h1 className="font-heroNames whitespace-nowrap text-center text-[clamp(1.5rem,5.5vw,4rem)] font-normal leading-[1.2] tracking-[-0.02em]">
+      <h1 className="font-heroNames whitespace-nowrap text-center text-[clamp(2rem,12vw,10rem)] font-normal leading-[1.2] tracking-[0em]">
         {couple.partnerOne} &amp; {couple.partnerTwo}
       </h1>
-      <p className="mt-10 max-w-sm text-sm text-white/75">
+      <p className="mt-4 max-w-sm text-sm text-white/75">
         This celebration is just for our family and friends. Enter the
         password from your invitation to continue.
       </p>
 
-      <Form method="post" className="mt-10 w-full max-w-xs">
+      <Form method="post" className="mt-6 w-full max-w-xs">
         {redirectTo && (
           <input type="hidden" name="redirectTo" value={redirectTo} />
         )}
