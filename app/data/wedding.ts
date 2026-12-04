@@ -123,24 +123,6 @@ export const events: WeddingEvent[] = [
   },
 ];
 
-/**
- * Attire inspiration images, keyed by dress code, shown on the Schedule under
- * the matching day(s). Drop files in `public/images/`.
- */
-export const attireInspiration: Record<
-  string,
-  { src: string; alt: string }[]
-> = {
-  "Black Tie Optional": [
-    { src: "/images/day%201%20men.jpg", alt: "Black tie optional inspiration for him" },
-    { src: "/images/day%201%20women.jpg", alt: "Black tie optional inspiration for her" },
-  ],
-  "Indian Formal": [
-    { src: "/images/day%202%20men.jpeg", alt: "Indian formal inspiration for him" },
-    { src: "/images/day%202%20women.jpeg", alt: "Indian formal inspiration for her" },
-  ],
-};
-
 /** Short notes shown under a dress code's heading on the Dress Code section. */
 export const dressCodeNotes: Record<string, string> = {
   "Cocktail Formal":
