@@ -18,7 +18,7 @@ export function DressCode() {
     <Section
       id="dress-code"
       title="Dress Code"
-      intro="Each day has its own dress code. We kindly ask you to refrain from wearing white or ivory and red on both wedding days."
+      intro="Each day has its own dress code. We kindly ask you to refrain from wearing white, or colors like white, and red to wedding events."
     >
       <div className="grid gap-14 md:grid-cols-2 md:gap-10 lg:grid-cols-3">
         {codes.map((code) => (
