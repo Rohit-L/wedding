@@ -1,4 +1,5 @@
 import { events, type WeddingEvent } from "~/data/wedding";
+import { BURGUNDY_PANEL } from "~/lib/panels";
 import { FadeIn } from "./FadeIn";
 import { Section } from "./Section";
 
@@ -25,9 +26,7 @@ export function Schedule() {
       title="Schedule"
       divider={false}
       intro="We are having a two-day wedding, which means double the celebration! Exact timing of events and details to come."
-      // Burgundy panel. Re-pointing the theme variables inside this section
-      // flips all of its text, borders, and accent to light-on-dark.
-      className="bg-[rgb(72_17_30)] text-ink [--color-accent:214_190_150] [--color-border:170_100_112] [--color-ink:var(--color-ivory)] [--color-muted:var(--color-ivory)]"
+      className={BURGUNDY_PANEL}
     >
       <div className="grid gap-14 md:grid-cols-3 md:gap-8 lg:gap-10">
         {groups.map((group) => (

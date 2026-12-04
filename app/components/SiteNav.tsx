@@ -5,8 +5,8 @@ const LINKS = [
   { hash: "#schedule", label: "Schedule" },
   { hash: "#dress-code", label: "Dress Code" },
   { hash: "#travel", label: "Travel" },
-  { hash: "#registry", label: "Registry" },
   { hash: "#rsvp", label: "RSVP" },
+  { hash: "#registry", label: "Registry" },
   { hash: "#faq", label: "FAQ" },
 ];
 

@@ -1,4 +1,5 @@
 import { venues } from "~/data/wedding";
+import { BURGUNDY_PANEL } from "~/lib/panels";
 import { FadeIn } from "./FadeIn";
 import { Section } from "./Section";
 
@@ -8,6 +9,7 @@ export function Travel() {
       id="travel"
       title="Travel & Stay"
       intro="We recommend taking the train from Milan to Lake Como. We are also working on securing a hotel room block."
+      className={BURGUNDY_PANEL}
     >
       <div className="grid gap-6 md:grid-cols-2">
         {venues.map((venue, i) => (

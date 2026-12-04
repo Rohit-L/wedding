@@ -24,8 +24,8 @@ export default function Home() {
         <Schedule />
         <DressCode />
         <Travel />
-        <Registry />
         <Rsvp />
+        <Registry />
         <Faq />
       </main>
     </>
