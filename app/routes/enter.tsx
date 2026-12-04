@@ -42,7 +42,7 @@ export default function Enter() {
 
   return (
     <main
-      className="relative flex min-h-screen z-0 flex-col items-center justify-center overflow-hidden px-6 text-center text-white"
+      className="relative flex min-h-screen z-0 flex-col items-center justify-center overflow-hidden px-6 text-center text-ivory"
       style={{ textShadow: "0 2px 20px rgb(0 0 0 / 35%)" }}
     >
       <div
@@ -68,12 +68,12 @@ export default function Enter() {
           autoComplete="off"
           autoFocus
           placeholder="Password"
-          className="w-full border-0 border-b border-white/40 bg-transparent py-2 text-center text-sm text-white placeholder:text-white/70 focus:border-white focus:outline-none focus:ring-0"
+          className="w-full border-0 border-b border-ivory/40 bg-transparent py-2 text-center text-sm text-ivory placeholder:text-ivory/70 focus:border-ivory focus:outline-none focus:ring-0"
           aria-invalid={actionData?.error ? true : undefined}
           aria-describedby={actionData?.error ? "password-error" : undefined}
         />
         {actionData?.error && (
-          <p id="password-error" role="alert" className="mt-3 text-sm text-white/90">
+          <p id="password-error" role="alert" className="mt-3 text-sm text-ivory/90">
             {actionData.error}
           </p>
         )}

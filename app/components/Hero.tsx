@@ -41,7 +41,7 @@ export function Hero() {
   return (
     <section
       id="top"
-      className="relative z-0 flex min-h-screen flex-col items-center overflow-hidden px-6 pb-20 pt-28 text-center text-white"
+      className="relative z-0 flex min-h-screen flex-col items-center overflow-hidden px-6 pb-20 pt-28 text-center text-ivory"
       style={{ textShadow: "0 2px 20px rgb(0 0 0 / 35%)" }}
     >
       {/* Full-bleed photo. The gradient is a second background layer, so it
@@ -69,7 +69,7 @@ export function Hero() {
 
         <p
           ref={dateRef}
-          className="text-center text-[clamp(0.9rem,2.2vw,1.75rem)] uppercase leading-[1.5] tracking-[0.22em] text-white/90"
+          className="text-center text-[clamp(0.9rem,2.2vw,1.75rem)] uppercase leading-[1.5] tracking-[0.22em] text-ivory/90"
           style={dateFontSize ? { fontSize: `${dateFontSize}px` } : undefined}
         >
           <span className="whitespace-nowrap">{wedding.dateLong}</span>{" "}
@@ -80,7 +80,7 @@ export function Hero() {
       <a
         href="#schedule"
         aria-label="Scroll to see the schedule"
-        className="absolute bottom-8 text-xs uppercase tracking-[0.2em] text-white/75 transition-colors hover:text-white"
+        className="absolute bottom-8 text-xs uppercase tracking-[0.2em] text-ivory/75 transition-colors hover:text-ivory"
       >
         Scroll
       </a>

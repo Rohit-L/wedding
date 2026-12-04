@@ -22,6 +22,7 @@ export default {
         surface: withOpacity("--color-surface"),
         ink: withOpacity("--color-ink"),
         muted: withOpacity("--color-muted"),
+        ivory: withOpacity("--color-ivory"),
         accent: {
           DEFAULT: withOpacity("--color-accent"),
           strong: withOpacity("--color-accent-strong"),

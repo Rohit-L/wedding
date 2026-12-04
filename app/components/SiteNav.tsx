@@ -56,7 +56,7 @@ export function SiteNav() {
         >
           <span
             className={`text-xs font-medium uppercase tracking-[0.14em] ${
-              inverted ? "text-ink" : "text-white"
+              inverted ? "text-ink" : "text-ivory"
             }`}
           >
             {open ? "Close" : "Menu"}
@@ -70,7 +70,7 @@ export function SiteNav() {
               <Link
                 to={sectionTo(link.hash)}
                 className={`text-xs font-medium uppercase tracking-[0.14em] transition-colors hover:text-accent ${
-                  inverted ? "text-ink" : "text-white"
+                  inverted ? "text-ink" : "text-ivory"
                 }`}
               >
                 {link.label}

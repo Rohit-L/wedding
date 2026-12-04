@@ -27,7 +27,7 @@ export function Schedule() {
       intro="We are having a two-day wedding, which means double the celebration! Exact timing of events and details to come."
       // Burgundy panel. Re-pointing the theme variables inside this section
       // flips all of its text, borders, and accent to light-on-dark.
-      className="bg-[rgb(72_17_30)] text-ink [--color-accent:214_190_150] [--color-border:170_100_112] [--color-ink:250_248_244] [--color-muted:236_226_222]"
+      className="bg-[rgb(72_17_30)] text-ink [--color-accent:214_190_150] [--color-border:170_100_112] [--color-ink:var(--color-ivory)] [--color-muted:var(--color-ivory)]"
     >
       <div className="grid gap-14 md:grid-cols-3 md:gap-8 lg:gap-10">
         {groups.map((group) => (

@@ -24,6 +24,7 @@
   --color-surface: 250 248 244;
   --color-ink: 0 0 0;
   --color-muted: 0 0 0;
+  --color-ivory: 224 213 205; /* soft off-white for light text on photos and dark panels */
   --color-accent: 152 128 94;
   --color-accent-strong: 124 103 74; /* hover / pressed */
   --color-accent-soft: 238 232 221;
