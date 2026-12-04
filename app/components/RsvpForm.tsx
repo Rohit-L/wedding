@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useActionData, useFetcher } from "react-router";
 import type { FetcherWithComponents } from "react-router";
-import { mealOptions, rsvpDeadline } from "~/data/wedding";
+import { mealOptions } from "~/data/wedding";
 
 /** One guest's response, as shown in the form and written to the sheet. */
 export type GuestEntry = {
@@ -86,7 +86,6 @@ export function RsvpForm() {
     return (
       <LookupStep
         fetcher={fetcher}
-        busy={busy}
         error={view?.error}
         email={view?.email ?? ""}
       />
@@ -113,12 +112,10 @@ export function RsvpForm() {
 
 function LookupStep({
   fetcher,
-  busy,
   error,
   email,
 }: {
   fetcher: FetcherWithComponents<RsvpActionData>;
-  busy: boolean;
   error?: string;
   email: string;
 }) {
@@ -143,19 +140,10 @@ function LookupStep({
           placeholder="you@example.com"
           className={inputClass}
           aria-invalid={error ? true : undefined}
-          aria-describedby={error ? "rsvp-email-error" : "rsvp-email-help"}
+          aria-describedby={error ? "rsvp-email-error" : undefined}
         />
         <ErrorText id="rsvp-email-error">{error}</ErrorText>
       </div>
-
-      <button type="submit" disabled={busy} className="btn btn-primary mt-8">
-        {busy ? "Finding…" : "Find your invitation"}
-      </button>
-      <p id="rsvp-email-help" className="mt-4 text-sm text-muted">
-        Enter the email address your invitation was sent to.
-        <br />
-        Kindly respond by {rsvpDeadline}.
-      </p>
     </fetcher.Form>
   );
 }
