@@ -36,7 +36,7 @@ export const heroImage: string = "/images/vertical_walking.jpg";
  * `/images/enter.jpg` (drop the file in `public/images/`). Leave empty for
  * an elegant placeholder gradient until you have a real photo to use.
  */
-export const lockScreenImage: string = "/images/vertical_walking.jpg";
+export const lockScreenImage: string = "/images/landing.jpg";
 
 export type WeddingEvent = {
   id: string;

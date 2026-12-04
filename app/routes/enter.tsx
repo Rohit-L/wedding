@@ -1,10 +1,4 @@
-import {
-  Form,
-  redirect,
-  useActionData,
-  useNavigation,
-  useSearchParams,
-} from "react-router";
+import { Form, redirect, useActionData, useSearchParams } from "react-router";
 
 import type { Route } from "./+types/enter";
 import { couple, lockScreenImage } from "~/data/wedding";
@@ -43,8 +37,6 @@ export async function action({ request }: Route.ActionArgs): Promise<ActionData 
 
 export default function Enter() {
   const actionData = useActionData() as ActionData;
-  const navigation = useNavigation();
-  const submitting = navigation.state === "submitting";
   const [searchParams] = useSearchParams();
   const redirectTo = searchParams.get("redirectTo") ?? "";
 
@@ -62,15 +54,7 @@ export default function Enter() {
       />
       <div aria-hidden className="absolute inset-0 -z-10 bg-black/45" />
 
-      <h1 className="font-heroNames whitespace-nowrap text-center text-[clamp(2rem,12vw,10rem)] font-normal leading-[1.2] tracking-[0em]">
-        {couple.partnerOne} &amp; {couple.partnerTwo}
-      </h1>
-      <p className="mt-4 max-w-sm text-sm text-white/75">
-        This celebration is just for our family and friends. Enter the
-        password from your invitation to continue.
-      </p>
-
-      <Form method="post" className="mt-6 w-full max-w-xs">
+      <Form method="post" className="w-full max-w-sm">
         {redirectTo && (
           <input type="hidden" name="redirectTo" value={redirectTo} />
         )}
@@ -83,8 +67,8 @@ export default function Enter() {
           type="password"
           autoComplete="off"
           autoFocus
-          placeholder="Password"
-          className="w-full border-0 border-b border-white/40 bg-transparent py-2 text-center text-white placeholder:text-white/50 focus:border-white focus:outline-none focus:ring-0"
+          placeholder="Enter the password from your invitation"
+          className="w-full border-0 border-b border-white/40 bg-transparent py-2 text-center text-sm text-white placeholder:text-white/70 focus:border-white focus:outline-none focus:ring-0"
           aria-invalid={actionData?.error ? true : undefined}
           aria-describedby={actionData?.error ? "password-error" : undefined}
         />
@@ -93,13 +77,6 @@ export default function Enter() {
             {actionData.error}
           </p>
         )}
-        <button
-          type="submit"
-          disabled={submitting}
-          className="btn mt-8 w-full bg-white text-ink hover:bg-white/90"
-        >
-          {submitting ? "Checking…" : "Enter"}
-        </button>
       </Form>
     </main>
   );
