@@ -54,7 +54,7 @@ export default function Enter() {
       />
       <div aria-hidden className="absolute inset-0 -z-10 bg-black/45" />
 
-      <Form method="post" className="w-80 max-w-full">
+      <Form method="post" className="w-64 max-w-full">
         {redirectTo && (
           <input type="hidden" name="redirectTo" value={redirectTo} />
         )}
@@ -67,7 +67,7 @@ export default function Enter() {
           type="password"
           autoComplete="off"
           autoFocus
-          placeholder="Enter the password from your invitation"
+          placeholder="Password"
           className="w-full border-0 border-b border-white/40 bg-transparent py-2 text-center text-sm text-white placeholder:text-white/70 focus:border-white focus:outline-none focus:ring-0"
           aria-invalid={actionData?.error ? true : undefined}
           aria-describedby={actionData?.error ? "password-error" : undefined}
