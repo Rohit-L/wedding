@@ -24,7 +24,6 @@ export function Schedule() {
     <Section
       id="schedule"
       title="Schedule"
-      divider={false}
       intro="We are having a two-day wedding, which means double the celebration! Exact timing of events and details to come."
       className={BURGUNDY_PANEL}
     >
