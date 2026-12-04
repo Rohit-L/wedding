@@ -128,7 +128,7 @@ export const dressCodeNotes: Record<string, string> = {
   "Cocktail Formal":
     "Cocktail formal is dressed up but not black tie. Think suits, optionally with ties, and cocktail dresses.",
   "Black Tie Optional":
-    "We invite you to dress elegantly for our first day of celebration. Gentlemen are encouraged to wear tuxedos or dark suits, and ladies are invited to wear floor-length dresses. Please refrain from wearing white and red.",
+    "We invite you to dress elegantly for our first day of celebration. Gentlemen are encouraged to wear tuxedos or dark suits, and ladies are invited to wear long dresses. Please refrain from wearing white and red.",
   "Indian Formal":
     "Our second day celebrates Indian tradition and festivity. Gentlemen may wear kurtas and ladies are welcome in lehengas or sarees. We encourage bright and vibrant attire. Please refrain from wearing white and red.",
 };
