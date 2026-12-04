@@ -54,7 +54,7 @@ export default function Enter() {
       />
       <div aria-hidden className="absolute inset-0 -z-10 bg-black/45" />
 
-      <Form method="post" className="w-full max-w-sm">
+      <Form method="post" className="w-80 max-w-full">
         {redirectTo && (
           <input type="hidden" name="redirectTo" value={redirectTo} />
         )}
