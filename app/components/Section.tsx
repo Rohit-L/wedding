@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { FadeIn } from "./FadeIn";
 
 /**
- * Standard section shell: an optional uppercase eyebrow, a Fraunces title, a
+ * Standard section shell: an optional uppercase eyebrow, a display-font title, a
  * short accent hairline, an optional intro, then the section body. The header
  * is centered and revealed on scroll.
  */
@@ -29,7 +29,7 @@ export function Section({
       <div className="mx-auto max-w-5xl">
         <FadeIn className="text-center">
           {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-          <h2 className={`font-display text-[clamp(2rem,4vw,3.25rem)] font-normal leading-[1.05] ${eyebrow ? "mt-4" : ""}`}>
+          <h2 className={`font-display text-[clamp(1.75rem,3.6vw,2.75rem)] font-medium uppercase leading-[1.1] tracking-[0.14em] ${eyebrow ? "mt-4" : ""}`}>
             {title}
           </h2>
           <div className="hairline mt-6" />

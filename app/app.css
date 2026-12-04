@@ -20,8 +20,8 @@
 /* Space-separated RGB triplets (not hex) so Tailwind's `/opacity` modifiers,
    e.g. `border-accent/30`, can compose them into `rgb(var(...) / alpha)`. */
 :root {
-  --color-page: 255 255 255;
-  --color-surface: 255 255 255;
+  --color-page: 250 248 244;
+  --color-surface: 250 248 244;
   --color-ink: 0 0 0;
   --color-muted: 0 0 0;
   --color-accent: 152 128 94;
@@ -29,7 +29,7 @@
   --color-accent-soft: 238 232 221;
   --color-border: 227 222 212;
 
-  --font-display: "Fraunces", ui-serif, Georgia, "Times New Roman", serif;
+  --font-display: "Cormorant Garamond", ui-serif, Georgia, "Times New Roman", serif;
   --font-body: "Libre Baskerville", Georgia, "Times New Roman", serif;
 }
 
@@ -65,6 +65,12 @@
 }
 
 @layer components {
+  /* Cormorant Garamond is a light face; medium keeps headings from looking
+     thin. Explicit weight utilities (e.g. font-medium) still override this. */
+  .font-display {
+    font-weight: 500;
+  }
+
   /* Uppercase eyebrow label that sits above every section title. */
   .eyebrow {
     @apply text-[0.6875rem] font-medium uppercase tracking-[0.18em] text-muted;

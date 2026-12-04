@@ -35,7 +35,7 @@ export default {
         DEFAULT: withOpacity("--color-border"),
       },
       fontFamily: {
-        display: ['"Fraunces"', "ui-serif", "Georgia", "serif"],
+        display: ['"Cormorant Garamond"', "ui-serif", "Georgia", "serif"],
         // The couple's names on the hero and password pages.
         heroNames: ['"Chandia"', "cursive"],
         sans: [
