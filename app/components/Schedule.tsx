@@ -23,10 +23,13 @@ export function Schedule() {
     <Section
       id="schedule"
       title="Schedule"
+      divider={false}
       intro="We are having a two-day wedding, which means double the celebration! Exact timing of events and details to come."
-      className="bg-surface"
+      // Burgundy panel. Re-pointing the theme variables inside this section
+      // flips all of its text, borders, and accent to light-on-dark.
+      className="bg-[rgb(72_17_30)] text-ink [--color-accent:214_190_150] [--color-border:170_100_112] [--color-ink:250_248_244] [--color-muted:236_226_222]"
     >
-      <div className="grid gap-14 md:grid-cols-2 md:gap-10">
+      <div className="grid gap-14 md:grid-cols-3 md:gap-8 lg:gap-10">
         {groups.map((group) => (
           <FadeIn key={`${group.heading}-${group.sub}`}>
             <div>
@@ -35,7 +38,9 @@ export function Schedule() {
                 <span className="ml-2 text-base text-muted">· {group.sub}</span>
               </h3>
               {/* Venue and attire are uniform within a day, shown once. */}
-              <p className="mt-2 text-muted">{group.items[0].venue}</p>
+              {group.items[0].venue && (
+                <p className="mt-2 text-muted">{group.items[0].venue}</p>
+              )}
               <p className="mt-2 text-xs font-medium uppercase tracking-[0.14em] text-ink">
                 Attire · {group.items[0].dressCode}
               </p>
@@ -45,7 +50,9 @@ export function Schedule() {
                   <li key={event.id}>
                     <h4 className="font-display text-xl">{event.name}</h4>
                     {event.description && (
-                      <p className="mt-2 text-muted">{event.description}</p>
+                      <p className="mt-2 font-description font-extralight text-muted">
+                        {event.description}
+                      </p>
                     )}
                   </li>
                 ))}

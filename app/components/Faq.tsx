@@ -25,7 +25,9 @@ export function Faq() {
                   +
                 </span>
               </summary>
-              <p className="mt-4 max-w-[65ch] text-muted">{faq.answer}</p>
+              <p className="mt-4 max-w-[65ch] font-description font-extralight text-muted">
+                {faq.answer}
+              </p>
             </details>
           ))}
         </div>

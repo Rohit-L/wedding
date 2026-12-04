@@ -13,6 +13,7 @@ export function Section({
   intro,
   children,
   className = "",
+  divider = true,
 }: {
   id: string;
   eyebrow?: string;
@@ -20,6 +21,8 @@ export function Section({
   intro?: string;
   children: ReactNode;
   className?: string;
+  /** Show the short accent line under the title. */
+  divider?: boolean;
 }) {
   return (
     <section
@@ -32,9 +35,13 @@ export function Section({
           <h2 className={`font-display text-[clamp(1.75rem,3.6vw,2.75rem)] font-medium uppercase leading-[1.1] tracking-[0.14em] ${eyebrow ? "mt-4" : ""}`}>
             {title}
           </h2>
-          <div className="hairline mt-6" />
+          {divider && <div className="hairline mt-6" />}
           {intro && (
-            <p className="mx-auto mt-6 max-w-[60ch] text-muted">{intro}</p>
+            <p
+              className={`mx-auto max-w-[60ch] font-description font-extralight text-muted ${divider ? "mt-6" : "mt-8"}`}
+            >
+              {intro}
+            </p>
           )}
         </FadeIn>
         <div className="mt-14 md:mt-16">{children}</div>

@@ -43,7 +43,8 @@ export type WeddingEvent = {
   day: string;
   date: string;
   name: string;
-  venue: string;
+  /** Omit until the venue is announced; the schedule then hides the line. */
+  venue?: string;
   dressCode: string;
   description?: string;
 };
@@ -53,6 +54,13 @@ export type WeddingEvent = {
  * the schedule shows each day's venue, attire, and running order only.
  */
 export const events: WeddingEvent[] = [
+  {
+    id: "welcome-cocktails",
+    day: "Thursday",
+    date: "September 16, 2027",
+    name: "Welcome Cocktails",
+    dressCode: "Cocktail Formal",
+  },
   {
     id: "ceremony",
     day: "Friday",
@@ -135,6 +143,8 @@ export const attireInspiration: Record<
 
 /** Short notes shown under a dress code's heading on the Dress Code section. */
 export const dressCodeNotes: Record<string, string> = {
+  "Cocktail Formal":
+    "Join us the evening before for welcome cocktails. Cocktail formal is dressed up but not black tie: suits or dressy separates, and cocktail dresses or elegant jumpsuits.",
   "Black Tie Optional":
     "We invite you to dress elegantly for our first day of celebration. Gentlemen are encouraged to wear tuxedos or dark suits, and ladies are invited to wear floor-length dresses. Please refrain from wearing white or ivory and red.",
   "Indian Formal":

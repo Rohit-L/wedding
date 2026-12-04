@@ -38,6 +38,13 @@ export default {
         display: ['"Cormorant Garamond"', "ui-serif", "Georgia", "serif"],
         // The couple's names on the hero and password pages.
         heroNames: ['"Chandia"', "cursive"],
+        // Delicate sans for descriptive paragraph text (use with font-extralight).
+        description: [
+          '"Nunito Sans"',
+          "ui-sans-serif",
+          "system-ui",
+          "sans-serif",
+        ],
         sans: [
           '"Urbanist"',
           "ui-sans-serif",
