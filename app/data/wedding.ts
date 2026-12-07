@@ -60,6 +60,8 @@ export const events: WeddingEvent[] = [
     date: "September 16, 2027",
     name: "Welcome Cocktails",
     dressCode: "Cocktail",
+    description:
+      "Join us for an evening of cocktails to welcome all our guests. We are so grateful for how far all of you have traveled to celebrate with us.",
   },
   {
     id: "ceremony",
@@ -68,6 +70,8 @@ export const events: WeddingEvent[] = [
     name: "Wedding Ceremony",
     venue: "Villa Pizzo",
     dressCode: "Black Tie Optional",
+    description:
+      "We exchange vows on the Villa Pizzo terrace overlooking Lake Como.",
   },
   {
     id: "friday-cocktails",
@@ -76,6 +80,8 @@ export const events: WeddingEvent[] = [
     name: "Cocktail Hour",
     venue: "Villa Pizzo",
     dressCode: "Black Tie Optional",
+    description:
+      "Drinks and hors d'oeuvres in the gardens of Villa Pizzo.",
   },
   {
     id: "friday-reception",
@@ -84,6 +90,8 @@ export const events: WeddingEvent[] = [
     name: "Dinner & Reception",
     venue: "Villa Pizzo",
     dressCode: "Black Tie Optional",
+    description:
+      "A seated dinner in the Villa Pizzo glass house followed by toasts and dancing.",
   },
   {
     id: "baraat",
@@ -112,6 +120,8 @@ export const events: WeddingEvent[] = [
     name: "Cocktail Hour",
     venue: "Castello Durini",
     dressCode: "Indian Formal",
+    description:
+      "Drinks and light bites on the grounds of Castello Durini.",
   },
   {
     id: "saturday-reception",
@@ -120,6 +130,8 @@ export const events: WeddingEvent[] = [
     name: "Dinner & Reception",
     venue: "Castello Durini",
     dressCode: "Indian Formal",
+    description:
+      "A family style dinner consisting of Indian and Chinese cuisine in the gardens of Castello Durini.",
   },
 ];
 
