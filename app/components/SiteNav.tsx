@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
 
 const LINKS = [
-  { hash: "#schedule", label: "Events" },
+  { hash: "#events", label: "Events" },
   { hash: "#dress-code", label: "Dress Code" },
   { hash: "#travel", label: "Travel" },
   { hash: "#rsvp", label: "RSVP" },
