@@ -25,7 +25,7 @@ function Step({ title, children }: { title: string; children?: ReactNode }) {
 
 /** Thin vertical line joining one step to the next. */
 function Connector() {
-  return <div aria-hidden className="mx-auto my-12 h-12 w-px bg-ink/50" />;
+  return <div aria-hidden className="mx-auto my-8 h-8 w-px bg-ink/50" />;
 }
 
 export function Travel() {

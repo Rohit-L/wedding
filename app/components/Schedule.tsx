@@ -39,7 +39,7 @@ export function Schedule() {
               {group.items[0].venue && (
                 <p className="mt-2 text-muted">{group.items[0].venue}</p>
               )}
-              <p className="mt-2 text-xs font-medium uppercase tracking-[0.14em] text-ink">
+              <p className="mt-2 font-description text-xs font-medium uppercase tracking-[0.14em] text-ink">
                 Attire · {group.items[0].dressCode}
               </p>
 
