@@ -18,7 +18,7 @@ export function Section({
   id: string;
   eyebrow?: string;
   title: string;
-  intro?: string;
+  intro?: ReactNode;
   children: ReactNode;
   className?: string;
   /** Show the short accent line under the title. */
