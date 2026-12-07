@@ -4,7 +4,7 @@ import { Link, useLocation } from "react-router";
 const LINKS = [
   { hash: "#events", label: "Events" },
   { hash: "#dress-code", label: "Dress Code" },
-  { hash: "#travel", label: "Travel" },
+  { hash: "#logistics", label: "Logistics" },
   { hash: "#rsvp", label: "RSVP" },
   { hash: "#registry", label: "Registry" },
   { hash: "#faq", label: "FAQ" },
