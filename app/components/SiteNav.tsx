@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
 
 const LINKS = [
-  { hash: "#schedule", label: "Schedule" },
+  { hash: "#schedule", label: "Events" },
   { hash: "#dress-code", label: "Dress Code" },
   { hash: "#travel", label: "Travel" },
   { hash: "#rsvp", label: "RSVP" },
@@ -40,7 +40,7 @@ export function SiteNav() {
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
         inverted
-          ? "border-b border-hairline bg-page/95 backdrop-blur"
+          ? "border-b border-hairline bg-page"
           : "border-b border-transparent"
       }`}
     >

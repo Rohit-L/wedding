@@ -23,7 +23,7 @@ export function Schedule() {
   return (
     <Section
       id="schedule"
-      title="Schedule"
+      title="Events"
       intro="We are having a two-day wedding, which means double the celebration! Exact timing of events and details to come."
       className={BURGUNDY_PANEL}
     >
