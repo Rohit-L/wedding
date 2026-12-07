@@ -130,7 +130,7 @@ export const dressCodeNotes: Record<string, string> = {
   "Black Tie Optional":
     "We invite you to dress elegantly for our first day of celebration. Gentlemen are encouraged to wear tuxedos or dark suits, and ladies are invited to wear long dresses. Please refrain from wearing white and red.",
   "Indian Formal":
-    "Our second day celebrates Indian tradition and festivity. Gentlemen may wear kurtas and ladies are welcome in lehengas or sarees. We encourage bright and vibrant attire. Guests may optionally choose to wear formal attire from their culture. Please refrain from wearing white and red.",
+    "Our second day celebrates Indian tradition and festivity. Gentlemen may wear kurtas, and ladies are welcome to wear lehengas or sarees. We encourage bright and vibrant attire, and guests may also choose to wear formal attire from their own culture. We kindly ask that you refrain from wearing white or red. Should you require any assistance with the dress code, please do not hesitate to reach out to us.",
 };
 
 /** Where to rent or buy attire, shown under a dress code's note. */
