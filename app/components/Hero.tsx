@@ -9,9 +9,11 @@ export function Hero() {
   // Keep the date/location line's rendered width proportional to the names'
   // width: measure how much width the date text produces per pixel of
   // font-size, then solve for the font-size that makes it a fraction of the
-  // names' width.
+  // names' width, but never wider than the screen (the line stays on one row).
   const DATE_TO_NAME_WIDTH_RATIO = 0.75;
-  const MIN_DATE_FONT_SIZE_PX = 11;
+  const MIN_DATE_FONT_SIZE_PX = 8;
+  const MAX_STACKED_DATE_FONT_SIZE_PX = 14;
+  const SIDE_PADDING_PX = 24; // matches the section's px-6
   const MAX_DATE_FONT_SIZE_PX = 32;
 
   useLayoutEffect(() => {
@@ -26,8 +28,20 @@ export function Hero() {
       const widthPerFontSize = currentWidth / currentFontSize;
       const nameWidth = nameEl.getBoundingClientRect().width;
       const targetSize = (nameWidth * DATE_TO_NAME_WIDTH_RATIO) / widthPerFontSize;
+      const sectionWidth = dateEl.closest("section")?.clientWidth ?? window.innerWidth;
+      const fitSize = ((sectionWidth - SIDE_PADDING_PX * 2) * 0.98) / widthPerFontSize;
+      // Stacked names (narrow screens) are much narrower than the line, so
+      // there the line just fills the screen width up to a modest cap.
+      const stacked = window.innerWidth < 768;
       setDateFontSize(
-        Math.min(Math.max(targetSize, MIN_DATE_FONT_SIZE_PX), MAX_DATE_FONT_SIZE_PX),
+        Math.max(
+          Math.min(
+            stacked ? Infinity : targetSize,
+            fitSize,
+            stacked ? MAX_STACKED_DATE_FONT_SIZE_PX : MAX_DATE_FONT_SIZE_PX,
+          ),
+          MIN_DATE_FONT_SIZE_PX,
+        ),
       );
     };
 
@@ -35,6 +49,8 @@ export function Hero() {
 
     const observer = new ResizeObserver(applyScale);
     observer.observe(nameEl);
+    const section = dateEl.closest("section");
+    if (section) observer.observe(section);
     return () => observer.disconnect();
   }, []);
 
@@ -60,20 +76,24 @@ export function Hero() {
           padding and the scroll cue, so they land in the true vertical
           middle as one group. */}
       <div className="flex flex-1 flex-col items-center justify-center gap-8">
+        {/* On phones and other narrow screens the names stack on three lines
+            (Sophia / & / Rohit); from the md breakpoint up they sit on one. */}
         <h1
           ref={nameRef}
-          className="font-heroInitial whitespace-nowrap text-center text-[clamp(2rem,12vw,10rem)] font-normal leading-[1.2] tracking-[0em]"
+          aria-label={`${couple.partnerOne} & ${couple.partnerTwo}`}
+          className="flex flex-col items-center whitespace-nowrap text-center font-heroInitial text-[clamp(3.5rem,24vw,7rem)] font-normal leading-[1.05] tracking-[0em] md:flex-row md:justify-center md:gap-[0.25em] md:text-[clamp(2rem,12vw,10rem)] md:leading-[1.2]"
         >
-          {couple.partnerOne} <span className="text-[0.7em]">&amp;</span> {couple.partnerTwo}
+          <span aria-hidden>{couple.partnerOne}</span>
+          <span aria-hidden className="text-[0.7em]">&amp;</span>
+          <span aria-hidden>{couple.partnerTwo}</span>
         </h1>
 
         <p
           ref={dateRef}
-          className="text-center text-[clamp(0.9rem,2.2vw,1.75rem)] uppercase leading-[1.5] tracking-[0.22em] text-ivory/90"
+          className="whitespace-nowrap text-center text-[clamp(0.9rem,2.2vw,1.75rem)] uppercase leading-[1.5] tracking-[0.14em] text-ivory/90 md:tracking-[0.22em]"
           style={dateFontSize ? { fontSize: `${dateFontSize}px` } : undefined}
         >
-          <span className="whitespace-nowrap">{wedding.dateLong}</span>{" "}
-          <span className="whitespace-nowrap">| {wedding.city}</span>
+          {wedding.dateLong} | {wedding.city}
         </p>
       </div>
 
