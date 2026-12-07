@@ -133,6 +133,37 @@ export const dressCodeNotes: Record<string, string> = {
     "Our second day celebrates Indian tradition and festivity. Gentlemen may wear kurtas and ladies are welcome in lehengas or sarees. We encourage bright and vibrant attire. Guests may optionally choose to wear formal attire from their culture. Please refrain from wearing white and red.",
 };
 
+/** Where to rent or buy attire, shown under a dress code's note. */
+export const dressCodeShopping: Record<
+  string,
+  {
+    intro: string;
+    groups: { heading: string; links: { name: string; url: string }[] }[];
+  }
+> = {
+  "Indian Formal": {
+    intro:
+      "Here are some recommendations for renting or buying Indian formal attire.",
+    groups: [
+      {
+        heading: "Rent",
+        links: [
+          { name: "Pickle", url: "https://www.shoponpickle.com" },
+          { name: "Aayka Fashion", url: "https://aaykafashion.com" },
+        ],
+      },
+      {
+        heading: "Buy",
+        links: [
+          { name: "Lashkaraa", url: "https://www.lashkaraa.com" },
+          { name: "Pernia's", url: "https://www.perniaspopupshop.com" },
+          { name: "Kalki", url: "https://www.kalkifashion.com" },
+        ],
+      },
+    ],
+  },
+};
+
 export type MealOption = {
   id: string;
   name: string;

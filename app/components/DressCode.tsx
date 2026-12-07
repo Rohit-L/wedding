@@ -1,4 +1,4 @@
-import { dressCodeNotes, events } from "~/data/wedding";
+import { dressCodeNotes, dressCodeShopping, events } from "~/data/wedding";
 import { FadeIn } from "./FadeIn";
 import { Section } from "./Section";
 
@@ -20,7 +20,7 @@ export function DressCode() {
       title="Dress Code"
       intro="Each day has its own dress code. We kindly ask you to refrain from wearing white, or colors like white, and red to wedding events. When in doubt, dress to impress!"
     >
-      <div className="grid gap-14 md:grid-cols-2 md:gap-10 lg:grid-cols-3">
+      <div className="mx-auto max-w-2xl space-y-14 md:space-y-16">
         {codes.map((code) => (
           <FadeIn key={code}>
             <div className="text-center">
@@ -29,6 +29,32 @@ export function DressCode() {
                 <p className="mx-auto mt-3 max-w-[45ch] font-description font-extralight text-muted">
                   {dressCodeNotes[code]}
                 </p>
+              )}
+              {dressCodeShopping[code] && (
+                <div className="mx-auto mt-6 max-w-[45ch]">
+                  <p className="font-description font-extralight text-muted">
+                    {dressCodeShopping[code].intro}
+                  </p>
+                  {dressCodeShopping[code].groups.map((group) => (
+                    <div key={group.heading} className="mt-5">
+                      <p className="eyebrow">{group.heading}</p>
+                      <ul className="mt-2 space-y-1">
+                        {group.links.map((link) => (
+                          <li key={link.url}>
+                            <a
+                              href={link.url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="font-description font-extralight text-muted underline decoration-hairline underline-offset-4 transition-colors hover:text-accent"
+                            >
+                              {link.name}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
               )}
             </div>
           </FadeIn>
