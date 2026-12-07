@@ -97,13 +97,6 @@ export function Hero() {
         </p>
       </div>
 
-      <a
-        href="#schedule"
-        aria-label="Scroll to see the events"
-        className="absolute bottom-8 text-xs uppercase tracking-[0.2em] text-ivory/75 transition-colors hover:text-ivory"
-      >
-        Scroll
-      </a>
     </section>
   );
 }
