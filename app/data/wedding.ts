@@ -59,7 +59,7 @@ export const events: WeddingEvent[] = [
     day: "Thursday",
     date: "September 16, 2027",
     name: "Welcome Cocktails",
-    dressCode: "Cocktail Formal",
+    dressCode: "Cocktail",
   },
   {
     id: "ceremony",
@@ -125,8 +125,8 @@ export const events: WeddingEvent[] = [
 
 /** Short notes shown under a dress code's heading on the Dress Code section. */
 export const dressCodeNotes: Record<string, string> = {
-  "Cocktail Formal":
-    "Cocktail formal is dressed up but not black tie. Think suits, optionally with ties, and cocktail dresses.",
+  Cocktail:
+    "Smart clothing, like a suit or dress shirt and tie, and knee-length dresses. Please refrain from wearing white and red.",
   "Black Tie Optional":
     "We invite you to dress elegantly for our first day of celebration. Gentlemen are encouraged to wear tuxedos or dark suits, and ladies are invited to wear long dresses. Please refrain from wearing white and red.",
   "Indian Formal":
