@@ -2,6 +2,15 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Initial capitals of the couple's names on the hero landing page. */
+@font-face {
+  font-family: "Manstein";
+  src: url("/fonts/Manstein.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* The couple's names on the hero landing page. */
 @font-face {
   font-family: "Chandia";

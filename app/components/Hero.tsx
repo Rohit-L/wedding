@@ -10,9 +10,9 @@ export function Hero() {
   // width: measure how much width the date text produces per pixel of
   // font-size, then solve for the font-size that makes it a fraction of the
   // names' width.
-  const DATE_TO_NAME_WIDTH_RATIO = 0.6;
-  const MIN_DATE_FONT_SIZE_PX = 10;
-  const MAX_DATE_FONT_SIZE_PX = 25;
+  const DATE_TO_NAME_WIDTH_RATIO = 0.75;
+  const MIN_DATE_FONT_SIZE_PX = 11;
+  const MAX_DATE_FONT_SIZE_PX = 32;
 
   useLayoutEffect(() => {
     const nameEl = nameRef.current;
@@ -62,9 +62,9 @@ export function Hero() {
       <div className="flex flex-1 flex-col items-center justify-center gap-8">
         <h1
           ref={nameRef}
-          className="font-heroNames whitespace-nowrap text-center text-[clamp(2rem,12vw,10rem)] font-normal leading-[1.2] tracking-[0em]"
+          className="font-heroInitial whitespace-nowrap text-center text-[clamp(2rem,12vw,10rem)] font-normal leading-[1.2] tracking-[0em]"
         >
-          {couple.partnerOne} &amp; {couple.partnerTwo}
+          {couple.partnerOne} <span className="text-[0.7em]">&amp;</span> {couple.partnerTwo}
         </h1>
 
         <p
