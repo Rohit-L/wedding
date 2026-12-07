@@ -3,6 +3,7 @@ import type { Route } from "./+types/home";
 import { DressCode } from "~/components/DressCode";
 import { Faq } from "~/components/Faq";
 import { Hero } from "~/components/Hero";
+import { OurStory } from "~/components/OurStory";
 import { Registry } from "~/components/Registry";
 import { Rsvp } from "~/components/Rsvp";
 import { Schedule } from "~/components/Schedule";
@@ -21,6 +22,7 @@ export default function Home() {
       <SiteNav />
       <main id="main">
         <Hero />
+        <OurStory />
         <Schedule />
         <DressCode />
         <Travel />

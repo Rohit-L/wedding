@@ -291,3 +291,28 @@ export const venmoHandle = "Sophia-Zheng-1";
 
 /** Deadline shown on the RSVP form. */
 export const rsvpDeadline = "February 1, 2027";
+
+export type StoryMoment = {
+  year: string;
+  caption: string;
+  /** Path under /public, e.g. "/images/story/2014.jpg". Omit to show a placeholder. */
+  photo?: string;
+  /** CSS object-position for the square crop, e.g. "50% 0%" to keep heads in frame. */
+  focus?: string;
+};
+
+/** PLACEHOLDER captions — replace with the real story, and add `photo` paths. */
+export const story: StoryMoment[] = [
+  { year: "2014", caption: "We met freshman year of college, when we lived on the same dormitory floor, and started dating in November.", photo: "/images/2014.jpg", focus: "50% 0%" },
+  { year: "2015", caption: "We took a lot of classes together because we were both EECS majors.", photo: "/images/2015.jpg", focus: "50% 45%" },
+  { year: "2016", caption: "We both interned at the same company over the summer and got to spend it in Santa Barbara.", photo: "/images/2016.jpg", focus: "80% 50%" },
+  { year: "2017", caption: "Rohit graduated college and started working at Wish. It was also the year Rohit was introduced to Odesza, who went on to become one of his favorite artists.", photo: "/images/2017.jpg", focus: "50% 100%" },
+  { year: "2018", caption: "Sophia graduated college and moved to San Jose for her job while Rohit was living in San Francisco. Sophia would drive to San Francisco almost every weekend.", photo: "/images/2018.jpg" },
+  { year: "2019", caption: "Placeholder caption about an adventure we shared." },
+  { year: "2020", caption: "Placeholder caption about getting through a strange year together." },
+  { year: "2021", caption: "Placeholder caption about a new chapter." },
+  { year: "2022", caption: "Placeholder caption about a favorite trip." },
+  { year: "2023", caption: "Placeholder caption about celebrating family and friends." },
+  { year: "2024", caption: "Placeholder caption about building a home together." },
+  { year: "2025", caption: "Placeholder caption about a milestone moment." },
+];
