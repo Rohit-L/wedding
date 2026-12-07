@@ -7,6 +7,7 @@ export function Faq() {
     <Section
       id="faq"
       title="FAQ"
+      className="pt-12 sm:pt-14 md:pt-16"
       intro="Still have a question? Reach out to us any time — we're happy to help."
     >
       <FadeIn className="mx-auto max-w-3xl">
