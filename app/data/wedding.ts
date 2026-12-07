@@ -171,7 +171,11 @@ export type Venue = {
 };
 
 export const venues: Venue[] = [
-  { day: "Friday", name: "Villa Pizzo", mapsQuery: "Villa Pizzo, Italy" },
+  {
+    day: "Friday",
+    name: "Villa Pizzo",
+    mapsQuery: "Villa Pizzo, Italy",
+  },
   {
     day: "Saturday",
     name: "Castello Durini",

@@ -9,7 +9,9 @@ export function Travel() {
       id="travel"
       title="Travel & Stay"
       intro="We recommend taking the train from Milan to Lake Como. We are also working on securing a hotel room block."
-      className={BURGUNDY_PANEL}
+      // Castello Durini photo behind a dark wash so the light text stays
+      // legible and the section stays neutral.
+      className={`${BURGUNDY_PANEL} [--color-border:224_213_205] [--color-accent-soft:224_213_205] bg-cover bg-center bg-[linear-gradient(rgb(0_0_0/0.45),rgb(0_0_0/0.45)),url('/images/castello%20durini.webp')]`}
     >
       <div className="grid gap-6 md:grid-cols-2">
         {venues.map((venue, i) => (
