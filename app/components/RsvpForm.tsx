@@ -37,10 +37,39 @@ const inputClass =
 const cardClass =
   "flex min-h-[3rem] w-full items-center justify-center rounded-sm border border-ink bg-transparent px-4 py-3 text-center text-[0.8125rem] font-medium uppercase tracking-[0.08em] transition-colors peer-checked:bg-ink peer-checked:text-[rgb(72_17_30)] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink";
 
+const NUMBER_WORDS = [
+  "zero",
+  "one",
+  "two",
+  "three",
+  "four",
+  "five",
+  "six",
+  "seven",
+  "eight",
+  "nine",
+  "ten",
+  "eleven",
+  "twelve",
+  "thirteen",
+  "fourteen",
+  "fifteen",
+  "sixteen",
+  "seventeen",
+  "eighteen",
+  "nineteen",
+  "twenty",
+];
+
+/** 1 → "one", 2 → "two", … up to twenty; larger numbers stay as digits. */
+function numberWord(n: number): string {
+  return NUMBER_WORDS[n] ?? String(n);
+}
+
 function ErrorText({ id, children }: { id: string; children?: string }) {
   if (!children) return null;
   return (
-    <p id={id} className="mt-2 text-sm text-[#ffb4ab]" role="alert">
+    <p id={id} className="mt-2 text-sm italic text-ink" role="alert">
       {children}
     </p>
   );
@@ -49,10 +78,7 @@ function ErrorText({ id, children }: { id: string; children?: string }) {
 function FormErrorBanner({ children }: { children?: string }) {
   if (!children) return null;
   return (
-    <p
-      role="alert"
-      className="rounded-sm border border-[#ffb4ab] bg-[#ffb4ab]/10 px-4 py-3 text-center text-sm text-[#ffb4ab]"
-    >
+    <p role="alert" className="text-center text-sm italic text-ink">
       {children}
     </p>
   );
@@ -186,7 +212,7 @@ function GuestFormStep({
     if (clearError) setCleared((prev) => [...prev, clearError]);
   };
 
-  const seats = data.totalGuests === 1 ? "1 seat" : `${data.totalGuests} seats`;
+  const seats = `${numberWord(data.totalGuests)} ${data.totalGuests === 1 ? "seat" : "seats"}`;
 
   return (
     <fetcher.Form method="post" action="/rsvp" className="mx-auto max-w-xl">
@@ -197,7 +223,7 @@ function GuestFormStep({
 
       <div className="text-center">
         <p className="font-description font-extralight text-muted">
-          We've reserved {seats} in your honor. Please respond for each guest
+          We've reserved {seats} for your party. Please respond for each guest
           below.
         </p>
         {data.totalGuests !== data.guests.length && (
@@ -210,7 +236,9 @@ function GuestFormStep({
       <div className="mt-10 space-y-10">
         {entries.map((guest, i) => (
           <fieldset key={guest.name + i} className="py-2">
-            <legend className="mb-4 font-heroInitial text-3xl">{guest.name}</legend>
+            <legend className="mb-4 font-heroInitial text-3xl">
+              {guest.name}
+            </legend>
             <input type="hidden" name={`guest-${i}-name`} value={guest.name} />
 
             {/* Attending? */}
