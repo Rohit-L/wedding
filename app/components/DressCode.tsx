@@ -24,7 +24,7 @@ export function DressCode() {
         {codes.map((code) => (
           <FadeIn key={code}>
             <div className="text-center">
-              <h3 className="font-display text-2xl">{code}</h3>
+              <h3 className="font-heroInitial text-3xl">{code}</h3>
               {dressCodeNotes[code] && (
                 <p className="mx-auto mt-3 max-w-[45ch] font-description font-extralight text-muted">
                   {dressCodeNotes[code]}

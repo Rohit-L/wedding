@@ -35,12 +35,12 @@ const labelClass =
 const inputClass =
   "mt-2 w-full border-0 border-b border-hairline bg-transparent py-2 text-ink placeholder:text-muted focus:border-accent focus:outline-none focus:ring-0";
 const cardClass =
-  "flex min-h-[3rem] w-full items-center justify-center rounded-sm border border-ink bg-page px-4 py-3 text-center text-[0.8125rem] font-medium uppercase tracking-[0.08em] transition-colors peer-checked:border-accent peer-checked:bg-accent-soft peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent";
+  "flex min-h-[3rem] w-full items-center justify-center rounded-sm border border-ink bg-transparent px-4 py-3 text-center text-[0.8125rem] font-medium uppercase tracking-[0.08em] transition-colors peer-checked:bg-ink peer-checked:text-[rgb(72_17_30)] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink";
 
 function ErrorText({ id, children }: { id: string; children?: string }) {
   if (!children) return null;
   return (
-    <p id={id} className="mt-2 text-sm text-[#b3261e]" role="alert">
+    <p id={id} className="mt-2 text-sm text-[#ffb4ab]" role="alert">
       {children}
     </p>
   );
@@ -51,7 +51,7 @@ function FormErrorBanner({ children }: { children?: string }) {
   return (
     <p
       role="alert"
-      className="rounded-sm border border-[#b3261e] bg-[#b3261e]/5 px-4 py-3 text-center text-sm text-[#b3261e]"
+      className="rounded-sm border border-[#ffb4ab] bg-[#ffb4ab]/10 px-4 py-3 text-center text-sm text-[#ffb4ab]"
     >
       {children}
     </p>
@@ -132,7 +132,6 @@ function LookupStep({
           autoComplete="email"
           required
           defaultValue={email}
-          placeholder="you@example.com"
           className={inputClass}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "rsvp-email-error" : undefined}
@@ -210,11 +209,8 @@ function GuestFormStep({
 
       <div className="mt-10 space-y-10">
         {entries.map((guest, i) => (
-          <fieldset
-            key={guest.name + i}
-            className="rounded-sm border border-hairline bg-page/60 p-6"
-          >
-            <legend className="px-2 font-display text-2xl">{guest.name}</legend>
+          <fieldset key={guest.name + i} className="py-2">
+            <legend className="mb-4 font-heroInitial text-3xl">{guest.name}</legend>
             <input type="hidden" name={`guest-${i}-name`} value={guest.name} />
 
             {/* Attending? */}
@@ -264,7 +260,6 @@ function GuestFormStep({
                     id={`guest-${i}-dietary`}
                     name={`guest-${i}-dietary`}
                     type="text"
-                    placeholder="Allergies, vegan, gluten-free…"
                     value={guest.dietary}
                     onChange={(e) =>
                       updateEntry(i, { dietary: e.target.value })
@@ -281,7 +276,7 @@ function GuestFormStep({
       <div className="mt-10 space-y-8">
         <div>
           <label htmlFor="rsvp-song" className={labelClass}>
-            Song request <span className="normal-case">(optional)</span>
+            Song requests <span className="normal-case">(optional)</span>
           </label>
           <input
             id="rsvp-song"

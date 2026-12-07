@@ -34,10 +34,10 @@
   --color-ink: 0 0 0;
   --color-muted: 0 0 0;
   --color-ivory: 224 213 205; /* soft off-white for light text on photos and dark panels */
-  --color-accent: 152 128 94;
-  --color-accent-strong: 124 103 74; /* hover / pressed */
-  --color-accent-soft: 238 232 221;
-  --color-border: 227 222 212;
+  --color-accent: 72 17 30; /* burgundy, matches the Events / RSVP panels */
+  --color-accent-strong: 52 12 22; /* hover / pressed */
+  --color-accent-soft: 238 231 231; /* pale blush for hovers and text selection */
+  --color-border: 208 206 204; /* neutral light gray for hairlines and card borders */
 
   --font-display: "Cormorant Garamond", ui-serif, Georgia, "Times New Roman", serif;
   --font-body: "Libre Baskerville", Georgia, "Times New Roman", serif;

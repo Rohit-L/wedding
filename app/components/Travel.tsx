@@ -13,7 +13,7 @@ export function Travel() {
       className="bg-cover bg-center text-ink [--color-accent-soft:var(--color-page)] [--color-accent:var(--color-page)] [--color-border:var(--color-page)] [--color-ink:var(--color-page)] [--color-muted:var(--color-page)] bg-[linear-gradient(rgb(0_0_0/0.45),rgb(0_0_0/0.45)),url('/images/castello%20durini.webp')]"
     >
       <FadeIn>
-        <p className="eyebrow text-center">Where to Stay</p>
+        <p className="text-center font-heroInitial text-3xl">Where to Stay</p>
       </FadeIn>
       <div className="mt-6 grid gap-6 md:grid-cols-3">
         {hotels.map((hotel, i) => (
@@ -50,7 +50,7 @@ export function Travel() {
       </div>
 
       <FadeIn>
-        <p className="eyebrow mt-16 text-center">Wedding Venues</p>
+        <p className="mt-16 text-center font-heroInitial text-3xl">Wedding Venues</p>
       </FadeIn>
       <div className="mt-6 grid gap-6 md:grid-cols-2">
         {" "}

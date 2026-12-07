@@ -254,28 +254,14 @@ export type Faq = {
 
 export const faqs: Faq[] = [
   {
-    question: "What should I wear?",
-    answer:
-      "Each event has its own dress code listed on the schedule. The first day is black-tie optional and the second day is Indian formal. We've also included some pictures for inspiration under Dress Code. When in doubt, dress to impress!",
-  },
-  {
     question: "Can I bring a plus-one?",
     answer:
-      "Your invitation will specify the number of guests in your party. If you have questions, please reach out to us directly.",
+      "Your invitation will specify the guests in your party. If you have questions, please reach out to us directly.",
   },
   {
     question: "Are kids welcome?",
     answer:
       "As much as we love your little ones, we've decided to keep our celebration an adults-only affair, except for those specifically included on your invitation. We hope this gives you a chance to relax and celebrate with us!",
-  },
-  {
-    question: "What's the weather like?",
-    answer:
-      "September on Lake Como is warm and sunny by day (mid 70s°F) and cool in the evening (upper 50s°F). Most wedding events will take place outdoors.",
-  },
-  {
-    question: "When should I RSVP by?",
-    answer: "Please send your response no later than August 1, 2027.",
   },
   {
     question: "Are pets allowed?",
@@ -291,4 +277,4 @@ export const faqs: Faq[] = [
 export const venmoHandle = "Sophia-Zheng-1";
 
 /** Deadline shown on the RSVP form. */
-export const rsvpDeadline = "August 1, 2027";
+export const rsvpDeadline = "February 1, 2027";

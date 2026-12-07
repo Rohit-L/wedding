@@ -69,8 +69,8 @@ export function SiteNav() {
             <li key={link.hash}>
               <Link
                 to={sectionTo(link.hash)}
-                className={`text-xs font-medium uppercase tracking-[0.14em] transition-colors hover:text-accent ${
-                  inverted ? "text-ink" : "text-ivory"
+                className={`text-xs font-medium uppercase tracking-[0.14em] transition-colors ${
+                  inverted ? "text-ink hover:text-accent" : "text-ivory hover:text-page"
                 }`}
               >
                 {link.label}

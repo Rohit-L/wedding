@@ -31,9 +31,9 @@ export function Schedule() {
         {groups.map((group) => (
           <FadeIn key={`${group.heading}-${group.sub}`}>
             <div>
-              <h3 className="font-display text-2xl">
+              <h3 className="font-heroInitial text-3xl">
                 {group.heading}
-                <span className="ml-2 text-base text-muted">· {group.sub}</span>
+                <span className="ml-2 font-display text-base text-muted">· {group.sub}</span>
               </h3>
               {/* Venue and attire are uniform within a day, shown once. */}
               {group.items[0].venue && (
