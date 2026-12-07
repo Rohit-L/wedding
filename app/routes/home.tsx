@@ -22,12 +22,12 @@ export default function Home() {
       <SiteNav />
       <main id="main">
         <Hero />
-        <OurStory />
         <Schedule />
         <DressCode />
         <Travel />
         <Rsvp />
         <Registry />
+        <OurStory />
         <Faq />
       </main>
     </>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { story } from "~/data/wedding";
+import { BURGUNDY_PANEL } from "~/lib/panels";
 import { FadeIn } from "./FadeIn";
 import { Section } from "./Section";
 
@@ -30,7 +31,7 @@ export function OurStory() {
   const current = open === null ? null : story[open];
 
   return (
-    <Section id="our-story" title="Our Story">
+    <Section id="our-story" title="Our Story" className={BURGUNDY_PANEL}>
       <FadeIn>
         <ul className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6 md:gap-y-12">
           {story.map((moment, i) => (
