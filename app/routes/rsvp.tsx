@@ -134,9 +134,6 @@ async function handleSubmit(form: FormData): Promise<RsvpActionData> {
       errors[`g${i}-attending`] = `Please choose an option for ${name}.`;
     }
     const validMeal = mealOptions.some((m) => m.id === mealId);
-    if (attending === "yes" && !validMeal) {
-      errors[`g${i}-meal`] = `Please choose a meal for ${name}.`;
-    }
 
     guests.push({
       name,

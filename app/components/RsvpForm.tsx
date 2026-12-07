@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link, useActionData, useFetcher } from "react-router";
 import type { FetcherWithComponents } from "react-router";
-import { mealOptions } from "~/data/wedding";
 
 /** One guest's response, as shown in the form and written to the sheet. */
 export type GuestEntry = {
@@ -36,7 +35,7 @@ const labelClass =
 const inputClass =
   "mt-2 w-full border-0 border-b border-hairline bg-transparent py-2 text-ink placeholder:text-muted focus:border-accent focus:outline-none focus:ring-0";
 const cardClass =
-  "rounded-sm border border-hairline bg-page px-4 py-3 text-center text-sm transition-colors peer-checked:border-accent peer-checked:bg-accent-soft peer-checked:font-medium peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent";
+  "flex min-h-[3rem] w-full items-center justify-center rounded-sm border border-ink bg-page px-4 py-3 text-center text-[0.8125rem] font-medium uppercase tracking-[0.08em] transition-colors peer-checked:border-accent peer-checked:bg-accent-soft peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent";
 
 function ErrorText({ id, children }: { id: string; children?: string }) {
   if (!children) return null;
@@ -77,10 +76,7 @@ export function RsvpForm() {
   const data = fetcher.data ?? navigationData;
   const busy = fetcher.state !== "idle";
 
-  // "Use a different email" — remember which response was dismissed so the
-  // lookup step shows again until a fresh response arrives.
-  const [dismissed, setDismissed] = useState<RsvpActionData | undefined>();
-  const view = data === undefined || data === dismissed ? undefined : data;
+  const view = data;
 
   if (view === undefined || view.step === "lookup") {
     return (
@@ -100,7 +96,6 @@ export function RsvpForm() {
         data={view}
         fetcher={fetcher}
         busy={busy}
-        onUseDifferentEmail={() => setDismissed(data)}
       />
     );
   }
@@ -154,12 +149,10 @@ function GuestFormStep({
   data,
   fetcher,
   busy,
-  onUseDifferentEmail,
 }: {
   data: Extract<RsvpActionData, { step: "form" }>;
   fetcher: FetcherWithComponents<RsvpActionData>;
   busy: boolean;
-  onUseDifferentEmail: () => void;
 }) {
   // Local state is seeded from the server response (which includes any
   // previous answers) and is authoritative from then on; the component
@@ -204,12 +197,12 @@ function GuestFormStep({
       <input type="hidden" name="guestCount" value={entries.length} />
 
       <div className="text-center">
-        <p className="text-muted">
+        <p className="font-description font-extralight text-muted">
           We've reserved {seats} in your honor. Please respond for each guest
           below.
         </p>
         {data.totalGuests !== data.guests.length && (
-          <p className="mt-2 text-sm text-muted">
+          <p className="mt-2 font-description text-sm font-extralight text-muted">
             Missing someone from this list? Please reach out to us directly.
           </p>
         )}
@@ -230,7 +223,7 @@ function GuestFormStep({
                 { value: "yes", label: "Joyfully accepts" },
                 { value: "no", label: "Regretfully declines" },
               ].map((option) => (
-                <label key={option.value} className="cursor-pointer">
+                <label key={option.value} className="flex cursor-pointer">
                   <input
                     type="radio"
                     name={`guest-${i}-attending`}
@@ -259,62 +252,9 @@ function GuestFormStep({
               {errors[`g${i}-attending`]}
             </ErrorText>
 
-            {/* Meal + dietary, only when accepting */}
+            {/* Dietary restrictions, only when accepting */}
             {guest.attending === "yes" && (
               <div className="mt-6 space-y-6">
-                <div>
-                  <p className={labelClass}>Meal preference</p>
-                  <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                    {mealOptions.map((option) => (
-                      <label key={option.id} className="cursor-pointer">
-                        <input
-                          type="radio"
-                          name={`guest-${i}-meal`}
-                          value={option.id}
-                          checked={guest.mealId === option.id}
-                          onChange={() =>
-                            updateEntry(i, { mealId: option.id }, `g${i}-meal`)
-                          }
-                          className="peer sr-only"
-                          aria-invalid={errors[`g${i}-meal`] ? true : undefined}
-                          aria-describedby={
-                            errors[`g${i}-meal`] ? `g${i}-meal-error` : undefined
-                          }
-                        />
-                        <div className="flex h-full items-start gap-3 rounded-sm border border-hairline bg-page p-4 transition-colors peer-checked:border-accent peer-checked:bg-accent-soft peer-checked:[&_.tick]:border-accent peer-checked:[&_.tick]:bg-accent peer-checked:[&_.tick_svg]:opacity-100 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent">
-                          <span className="tick mt-0.5 flex h-5 w-5 flex-none items-center justify-center rounded-full border border-hairline transition-colors">
-                            <svg
-                              viewBox="0 0 20 20"
-                              className="h-3 w-3 text-page opacity-0 transition-opacity"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth={3}
-                              aria-hidden
-                            >
-                              <path
-                                d="M4 10.5l4 4 8-9"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                              />
-                            </svg>
-                          </span>
-                          <span>
-                            <span className="block font-display text-lg leading-tight">
-                              {option.name}
-                            </span>
-                            <span className="mt-1 block text-sm text-muted">
-                              {option.description}
-                            </span>
-                          </span>
-                        </div>
-                      </label>
-                    ))}
-                  </div>
-                  <ErrorText id={`g${i}-meal-error`}>
-                    {errors[`g${i}-meal`]}
-                  </ErrorText>
-                </div>
-
                 <div>
                   <label htmlFor={`guest-${i}-dietary`} className={labelClass}>
                     Dietary restrictions{" "}
@@ -326,7 +266,9 @@ function GuestFormStep({
                     type="text"
                     placeholder="Allergies, vegan, gluten-free…"
                     value={guest.dietary}
-                    onChange={(e) => updateEntry(i, { dietary: e.target.value })}
+                    onChange={(e) =>
+                      updateEntry(i, { dietary: e.target.value })
+                    }
                     className={inputClass}
                   />
                 </div>
@@ -345,7 +287,6 @@ function GuestFormStep({
             id="rsvp-song"
             name="song"
             type="text"
-            placeholder="What will get your party on the dance floor?"
             value={song}
             onChange={(e) => setSong(e.target.value)}
             className={inputClass}
@@ -354,7 +295,8 @@ function GuestFormStep({
 
         <div>
           <label htmlFor="rsvp-note" className={labelClass}>
-            A note for the couple <span className="normal-case">(optional)</span>
+            A note for the couple{" "}
+            <span className="normal-case">(optional)</span>
           </label>
           <textarea
             id="rsvp-note"
@@ -376,15 +318,8 @@ function GuestFormStep({
         </FormErrorBanner>
 
         <div className="flex flex-col items-center gap-4">
-          <button type="submit" disabled={busy} className="btn btn-primary">
+          <button type="submit" disabled={busy} className="btn btn-ghost">
             {busy ? "Sending…" : "Send RSVP"}
-          </button>
-          <button
-            type="button"
-            onClick={onUseDifferentEmail}
-            className="text-xs uppercase tracking-[0.12em] text-muted underline-offset-4 transition-colors hover:text-accent hover:underline"
-          >
-            Use a different email
           </button>
         </div>
       </div>
@@ -416,8 +351,9 @@ function DonePanel({
       <div className="mt-4 space-y-2 text-muted">
         {data.accepted.length > 0 && (
           <p>
-            Celebrating with us: <strong>{listFormat.format(data.accepted)}</strong>.
-            We can't wait to see you there.
+            Celebrating with us:{" "}
+            <strong>{listFormat.format(data.accepted)}</strong>. We can't wait
+            to see you there.
           </p>
         )}
         {data.declined.length > 0 && (

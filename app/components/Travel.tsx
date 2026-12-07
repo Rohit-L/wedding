@@ -28,7 +28,7 @@ export function Travel() {
                   href={hotel.website}
                   target="_blank"
                   rel="noreferrer"
-                  className="btn btn-ghost"
+                  className="btn btn-ghost hover:bg-page/20"
                 >
                   Website
                 </a>
@@ -39,7 +39,7 @@ export function Travel() {
                   }
                   target="_blank"
                   rel="noreferrer"
-                  className="btn btn-ghost"
+                  className="btn btn-ghost hover:bg-page/20"
                 >
                   View on Map
                 </a>
@@ -63,7 +63,7 @@ export function Travel() {
                 href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venue.mapsQuery)}`}
                 target="_blank"
                 rel="noreferrer"
-                className="btn btn-ghost mt-6"
+                className="btn btn-ghost hover:bg-page/20 mt-6"
               >
                 Get Directions
               </a>
