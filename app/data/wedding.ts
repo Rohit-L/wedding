@@ -214,6 +214,39 @@ export const venues: Venue[] = [
   },
 ];
 
+export type Hotel = {
+  name: string;
+  /** Street address, shown on the card so guests can match their booking. */
+  address: string;
+  website: string;
+  /** Full name + address, so Google Maps opens this exact hotel. */
+  mapsQuery: string;
+  /** Exact Google Maps place link; used instead of `mapsQuery` when set. */
+  mapsUrl?: string;
+};
+
+export const hotels: Hotel[] = [
+  {
+    name: "Hotel Como",
+    address: "Via Mentana, 28, 22100 Como CO",
+    website: "https://www.hcomo.it/en",
+    mapsQuery: "Hotel Como, Via Mentana, 28, 22100 Como CO, Italy",
+  },
+  {
+    name: "The Padel Resort",
+    address: "Via Pasquale Paoli, 55, 22100 Como CO",
+    website: "https://thepadelresort.it/hotel/",
+    mapsQuery: "The Padel Resort, Via Pasquale Paoli, 55, 22100 Como CO, Italy",
+  },
+  {
+    name: "B&B Hotel Como",
+    address: "Via Pasquale Paoli, 21, 22100 Como CO",
+    website: "https://www.hotel-bb.com/en/hotel/como-camerlata",
+    mapsQuery: "B&B Hotel Como, Via Pasquale Paoli, 21, 22100 Como CO, Italy",
+    mapsUrl: "https://maps.app.goo.gl/FFRm3EDq8x8N45nLA",
+  },
+];
+
 export type Faq = {
   question: string;
   answer: string;
