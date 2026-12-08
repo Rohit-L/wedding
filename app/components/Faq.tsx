@@ -1,4 +1,6 @@
-import { faqs } from "~/data/wedding";
+import { useId, useState } from "react";
+
+import { faqs, type Faq as FaqEntry } from "~/data/wedding";
 import { FadeIn } from "./FadeIn";
 import { Section } from "./Section";
 
@@ -12,26 +14,57 @@ export function Faq() {
       <FadeIn className="mx-auto max-w-3xl">
         <div className="border-t border-hairline">
           {faqs.map((faq) => (
-            <details
-              key={faq.question}
-              className="group border-b border-hairline py-5"
-            >
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 [&::-webkit-details-marker]:hidden">
-                <span className="font-medium">{faq.question}</span>
-                <span
-                  aria-hidden
-                  className="text-2xl font-light leading-none text-accent transition-transform duration-200 group-open:rotate-45"
-                >
-                  +
-                </span>
-              </summary>
-              <p className="mt-4 max-w-[65ch] font-description font-extralight text-muted">
-                {faq.answer}
-              </p>
-            </details>
+            <FaqItem key={faq.question} faq={faq} />
           ))}
         </div>
       </FadeIn>
     </Section>
+  );
+}
+
+/**
+ * One question that slides open and closed. The answer's height animates via
+ * the `.faq-panel` grid-row transition in app.css (a native <details> can't
+ * animate its height in every browser), so this is a button + region pair.
+ */
+function FaqItem({ faq }: { faq: FaqEntry }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const buttonId = `${id}-question`;
+  const panelId = `${id}-answer`;
+
+  return (
+    <div className="border-b border-hairline">
+      <button
+        id={buttonId}
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((value) => !value)}
+        className="flex w-full cursor-pointer items-center justify-between gap-4 py-5 text-left"
+      >
+        <span className="font-medium">{faq.question}</span>
+        <span
+          aria-hidden
+          className={`text-2xl font-light leading-none text-accent transition-transform duration-300 ease-out ${
+            open ? "rotate-45" : ""
+          }`}
+        >
+          +
+        </span>
+      </button>
+      <div
+        id={panelId}
+        role="region"
+        aria-labelledby={buttonId}
+        className={`faq-panel ${open ? "is-open" : ""}`}
+      >
+        <div className="faq-panel-inner">
+          <p className="max-w-[65ch] pb-5 font-description font-extralight text-muted">
+            {faq.answer}
+          </p>
+        </div>
+      </div>
+    </div>
   );
 }

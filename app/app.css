@@ -387,6 +387,41 @@
   }
 }
 
+/* ──────────────────────────────────────────────────────────────────────────
+   FAQ — answers slide open and closed. The grid row animates between 0fr and
+   1fr (so the height follows the answer's own length); the answer also fades,
+   and stays out of reach of keyboards and screen readers while closed.
+   ────────────────────────────────────────────────────────────────────────── */
+.faq-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.25s ease,
+    visibility 0s linear 0.35s;
+}
+.faq-panel.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    grid-template-rows 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 0.3s ease 0.08s,
+    visibility 0s;
+}
+.faq-panel-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .faq-panel,
+  .faq-panel.is-open {
+    transition: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .story-flank,
   .story-card .story-art { transition: none; }
