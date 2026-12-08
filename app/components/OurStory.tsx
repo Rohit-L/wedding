@@ -445,7 +445,7 @@ export function OurStory() {
           role="dialog"
           aria-modal="true"
           aria-label={`Our story, ${viewing.year}`}
-          className="story-lightbox fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[rgb(18_6_10/0.94)] p-4"
+          className="story-lightbox fixed inset-0 z-[1000] flex items-center justify-center overflow-y-auto bg-[rgb(18_6_10/0.94)] p-4"
           onClick={closeViewer}
         >
           <div
