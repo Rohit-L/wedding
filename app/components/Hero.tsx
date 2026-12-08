@@ -50,9 +50,10 @@ export function Hero() {
     <section
       id="top"
       className="relative z-0 flex min-h-screen flex-col items-center overflow-hidden px-6 pb-20 pt-28 text-center text-ivory"
-      // dvh = the visible screen even as a phone's browser bars come and go;
+      // lvh = the tallest the screen gets once a phone's browser bars slide
+      // away, so the photo always covers it (100vh can fall short on phones);
       // min-h-screen above is the fallback for browsers without it.
-      style={{ textShadow: "0 2px 20px rgb(0 0 0 / 35%)", minHeight: "100dvh" }}
+      style={{ textShadow: "0 2px 20px rgb(0 0 0 / 35%)", minHeight: "100lvh", backgroundColor: "#33312b" }}
     >
       {/* Full-bleed photo. The gradient is a second background layer, so it
           shows through as an elegant placeholder until heroImage is set. */}

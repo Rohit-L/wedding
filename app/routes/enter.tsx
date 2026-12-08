@@ -56,7 +56,12 @@ export default function Enter() {
   return (
     <main
       className="relative flex min-h-screen z-0 flex-col items-center justify-center overflow-hidden px-6 text-center text-ivory"
-      style={{ textShadow: "0 2px 20px rgb(0 0 0 / 35%)" }}
+      // lvh: cover the tallest screen on phones (100vh can fall short there).
+      style={{
+        textShadow: "0 2px 20px rgb(0 0 0 / 35%)",
+        minHeight: "100lvh",
+        backgroundColor: "#33312b",
+      }}
     >
       <div
         aria-hidden
