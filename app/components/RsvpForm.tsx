@@ -32,7 +32,7 @@ export type RsvpActionData =
 const labelClass =
   "block text-xs font-medium uppercase tracking-[0.12em] text-muted";
 const inputClass =
-  "mt-2 w-full border-0 border-b border-hairline bg-transparent py-2 text-ink placeholder:text-muted focus:border-accent focus:outline-none focus:ring-0";
+  "mt-2 w-full border-0 border-b border-hairline bg-transparent py-2 font-description font-extralight text-ink placeholder:text-muted focus:border-accent focus:outline-none focus:ring-0";
 const cardClass =
   "flex min-h-[3rem] w-full items-center justify-center rounded-sm border border-ink bg-transparent px-4 py-3 text-center text-[0.8125rem] font-medium uppercase tracking-[0.08em] transition-colors peer-checked:bg-ink peer-checked:text-[rgb(72_17_30)] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink";
 
@@ -158,7 +158,7 @@ function LookupStep({
           autoComplete="email"
           required
           defaultValue={email}
-          className={`${inputClass} font-description font-extralight`}
+          className={inputClass}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "rsvp-email-error" : undefined}
         />
@@ -365,7 +365,7 @@ function DonePanel({
     >
       <p className="eyebrow text-accent">RSVP received</p>
       <h3 className="mt-4 font-display text-3xl">Thank you!</h3>
-      <div className="mt-4 space-y-2 text-muted">
+      <div className="mt-4 space-y-2 font-description font-extralight text-muted">
         {data.accepted.length > 0 && (
           <p>
             Celebrating with us:{" "}
