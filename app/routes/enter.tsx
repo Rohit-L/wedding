@@ -84,7 +84,7 @@ export default function Enter() {
           autoComplete="off"
           autoFocus
           placeholder="Password"
-          className="w-full border-0 border-b border-ivory/40 bg-transparent py-2 text-center text-sm text-ivory placeholder:text-ivory/70 focus:border-ivory focus:outline-none focus:ring-0"
+          className="w-full border-0 border-b border-ivory/40 bg-transparent py-2 text-center text-base text-ivory placeholder:text-ivory/70 focus:border-ivory focus:outline-none focus:ring-0"
           aria-invalid={actionData?.error ? true : undefined}
           aria-describedby={actionData?.error ? "password-error" : undefined}
         />
