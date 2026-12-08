@@ -30,73 +30,118 @@ export function OurStory() {
 
   const current = open === null ? null : story[open];
 
-  return (
-    <Section id="our-story" title="Our Story" className={BURGUNDY_PANEL}>
-      <FadeIn>
-        <ul className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6 md:gap-y-12">
-          {story.map((moment, i) => (
-            <li key={moment.year} className="text-center">
-              <button
-                type="button"
-                onClick={() => setOpen(i)}
-                aria-label={`${moment.year}: view larger photo`}
-                className="group block aspect-square w-full overflow-hidden rounded-sm bg-accent-soft focus-visible:outline-none"
-              >
-                {moment.photo && (
-                  <img
-                    src={moment.photo}
-                    alt={`Sophia and Rohit, ${moment.year}`}
-                    loading="lazy"
-                    style={moment.focus ? { objectPosition: moment.focus } : undefined}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                )}
-              </button>
-              <h3 className="mt-4 font-display text-3xl">{moment.year}</h3>
-              <p className="mx-auto mt-2 max-w-[32ch] font-description font-extralight text-muted">
-                {moment.caption}
-              </p>
-            </li>
-          ))}
-        </ul>
+  /** One framed photo with its engraved year and caption. */
+  const renderTile = (i: number, label?: string) => {
+    const moment = story[i];
+    return (
+      <FadeIn className="text-center">
+        {label && <p className="eyebrow mb-5">{label}</p>}
+        {/* Framed like a print: a thin ivory line with a mat around the photo. */}
+        <button
+          type="button"
+          onClick={() => setOpen(i)}
+          aria-label={`${moment.year}: view larger photo`}
+          className="group block aspect-square w-full border border-ink/50 p-2 focus-visible:outline-none"
+        >
+          <span className="block h-full w-full overflow-hidden bg-accent-soft">
+            {moment.photo && (
+              <img
+                src={moment.photo}
+                alt={`Sophia and Rohit, ${moment.year}`}
+                loading="lazy"
+                style={moment.focus ? { objectPosition: moment.focus } : undefined}
+                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+            )}
+          </span>
+        </button>
+        <h3 className="mt-5 font-display text-sm uppercase tracking-[0.3em]">
+          {moment.year}
+        </h3>
+        <div aria-hidden className="mx-auto mt-3 h-px w-8 bg-ink/40" />
+        <p className="mx-auto mt-3 max-w-[32ch] font-description font-extralight text-muted">
+          {moment.caption}
+        </p>
       </FadeIn>
+    );
+  };
+
+  return (
+    <Section
+      id="our-story"
+      title="Our Story"
+      intro={
+        <span className="font-display text-xl font-normal italic text-ink">
+          Our twelve years together.
+        </span>
+      }
+      className={BURGUNDY_PANEL}
+    >
+      {/* The first and last years bookend the story; the years between form the grid. */}
+      <div className="mx-auto max-w-md">{renderTile(0, "The Beginning")}</div>
+      <div aria-hidden className="hairline my-16" />
+      <ul className="flex flex-wrap justify-center gap-x-4 gap-y-12 md:gap-x-6">
+        {story.slice(1, -1).map((_, k) => (
+          <li
+            key={story[k + 1].year}
+            className="w-[calc(50%-0.5rem)] md:w-[calc((100%-3rem)/3)]"
+          >
+            {renderTile(k + 1)}
+          </li>
+        ))}
+      </ul>
+      <div aria-hidden className="hairline my-16" />
+      <div className="mx-auto max-w-md">
+        {renderTile(story.length - 1, "Today")}
+      </div>
 
       {current && open !== null && (
         <div
           role="dialog"
           aria-modal="true"
           aria-label={`Our story, ${current.year}`}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-4"
+          className="story-lightbox fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[rgb(18_6_10/0.94)] p-4"
           onClick={() => setOpen(null)}
         >
           <div
-            className="relative w-full max-w-2xl text-center text-[rgb(250_248_244)]"
+            className="relative w-full max-w-2xl text-center text-[rgb(224_213_205)]"
             onClick={(e) => e.stopPropagation()}
           >
-            {current.photo ? (
-              <img
-                src={current.photo}
-                alt={`Sophia and Rohit, ${current.year}`}
-                className="mx-auto max-h-[65vh] w-auto max-w-full rounded-sm object-contain"
-              />
-            ) : (
-              <div className="flex aspect-[4/3] w-full items-center justify-center rounded-sm bg-[rgb(238_231_231)] font-description text-xs font-extralight uppercase tracking-[0.18em] text-black/60">
-                Photo
-              </div>
-            )}
-            <h3 className="mt-6 font-display text-4xl">{current.year}</h3>
-            <p className="mx-auto mt-3 max-w-[50ch] font-description font-extralight">
+            {/* Same framed-print treatment as the gallery tiles. */}
+            <div className="mx-auto inline-block max-w-full border border-[rgb(224_213_205/0.5)] p-3">
+              {current.photo ? (
+                <img
+                  src={current.photo}
+                  alt={`Sophia and Rohit, ${current.year}`}
+                  className="block max-h-[58vh] w-auto max-w-full object-contain"
+                />
+              ) : (
+                <div className="flex aspect-[4/3] w-[min(36rem,80vw)] items-center justify-center bg-[rgb(238_231_231)] font-description text-xs font-extralight uppercase tracking-[0.18em] text-black/60">
+                  Photo
+                </div>
+              )}
+            </div>
+
+            {/* Caption plate: engraved year, hairline, then the story. */}
+            <h3 className="mt-6 font-display text-base uppercase tracking-[0.3em]">
+              {current.year}
+            </h3>
+            <div aria-hidden className="mx-auto mt-3 h-px w-10 bg-[rgb(224_213_205/0.5)]" />
+            <p className="mx-auto mt-4 max-w-[50ch] font-description font-extralight">
               {current.caption}
             </p>
-            <div className="mt-6 flex items-center justify-center gap-8 font-display text-sm uppercase tracking-[0.14em]">
-              <button type="button" onClick={() => step(-1)} aria-label="Previous year" className="px-3 py-2 hover:opacity-70">
-                ← Prev
+
+            <div className="mt-8 flex items-center justify-center gap-6 font-display text-xs uppercase tracking-[0.3em]">
+              <button type="button" onClick={() => step(-1)} aria-label="Previous year" className="px-2 py-2 hover:opacity-70">
+                Prev
               </button>
-              <button type="button" onClick={() => setOpen(null)} className="px-3 py-2 hover:opacity-70">
+              <span aria-hidden className="opacity-50">·</span>
+              <button type="button" onClick={() => setOpen(null)} className="px-2 py-2 hover:opacity-70">
                 Close
               </button>
-              <button type="button" onClick={() => step(1)} aria-label="Next year" className="px-3 py-2 hover:opacity-70">
-                Next →
+              <span aria-hidden className="opacity-50">·</span>
+              <button type="button" onClick={() => step(1)} aria-label="Next year" className="px-2 py-2 hover:opacity-70">
+                Next
               </button>
             </div>
           </div>

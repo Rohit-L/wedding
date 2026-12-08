@@ -303,7 +303,7 @@ export type StoryMoment = {
 
 /** One entry per year: a photo, a short caption, and an optional crop focus. */
 export const story: StoryMoment[] = [
-  { year: "2014", caption: "We met freshman year of college, when we lived on the same dormitory floor, and started dating in November.", photo: "/images/2014.jpg", focus: "50% 0%" },
+  { year: "2014", caption: "We met freshman year of college at UC Berkeley, when we lived on the same dormitory floor, and started dating in November.", photo: "/images/2014.jpg", focus: "50% 0%" },
   { year: "2015", caption: "We took a lot of classes together because we were both EECS majors. We also took our first trip together, to San Diego.", photo: "/images/2015.jpg", focus: "50% 45%" },
   { year: "2016", caption: "We both interned at the same company over the summer and got to spend it in Santa Barbara. We also took our first international trip together, to Mexico.", photo: "/images/2016.jpg", focus: "80% 50%" },
   { year: "2017", caption: "Rohit graduated college and started working at Wish. It was also the year Rohit was introduced to Odesza, who went on to become one of his favorite artists.", photo: "/images/2017.jpg", focus: "50% 100%" },
