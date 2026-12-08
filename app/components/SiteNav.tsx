@@ -45,7 +45,7 @@ export function SiteNav() {
           : "border-b border-transparent"
       }`}
     >
-      <nav className="mx-auto grid max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-6 py-5">
+      <nav className="hero-in mx-auto grid max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-6 py-5">
         {/* Mobile toggle */}
         <button
           type="button"

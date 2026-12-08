@@ -67,7 +67,7 @@ export function Hero() {
       {/* Names and date sit together in the remaining space between the top
           padding and the scroll cue, so they land in the true vertical
           middle as one group. */}
-      <div className="flex flex-1 flex-col items-center justify-center gap-8">
+      <div className="hero-in flex flex-1 flex-col items-center justify-center gap-8">
         {/* The names always sit on one line; the font size scales with the
             viewport width so they fit at every screen size. */}
         <h1

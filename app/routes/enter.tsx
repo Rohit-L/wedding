@@ -1,4 +1,10 @@
-import { Form, redirect, useActionData, useSearchParams } from "react-router";
+import {
+  Form,
+  redirect,
+  useActionData,
+  useNavigation,
+  useSearchParams,
+} from "react-router";
 
 import type { Route } from "./+types/enter";
 import { couple, lockScreenImage } from "~/data/wedding";
@@ -39,6 +45,13 @@ export default function Enter() {
   const actionData = useActionData() as ActionData;
   const [searchParams] = useSearchParams();
   const redirectTo = searchParams.get("redirectTo") ?? "";
+  // A correct password redirects away from /enter: while that loads, the form
+  // fades out over the photo (the home page's hero uses the same photo).
+  const navigation = useNavigation();
+  const unlocking =
+    navigation.state !== "idle" &&
+    navigation.location !== undefined &&
+    navigation.location.pathname !== "/enter";
 
   return (
     <main
@@ -52,9 +65,12 @@ export default function Enter() {
           backgroundImage: `${lockScreenImage ? `url(${JSON.stringify(lockScreenImage)}), ` : ""}linear-gradient(160deg, #6b6558, #33312b)`,
         }}
       />
-      <div aria-hidden className="absolute inset-0 -z-10 bg-black/45" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-black/40" />
 
-      <Form method="post" className="w-64 max-w-full">
+      <Form
+        method="post"
+        className={`w-64 max-w-full transition-opacity duration-500 ease-out ${unlocking ? "opacity-0" : ""}`}
+      >
         {redirectTo && (
           <input type="hidden" name="redirectTo" value={redirectTo} />
         )}
