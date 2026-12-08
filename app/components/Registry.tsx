@@ -2,6 +2,9 @@ import { venmoHandle } from "~/data/wedding";
 import { FadeIn } from "./FadeIn";
 import { Section } from "./Section";
 
+/** Pre-filled description on the Venmo payment screen (guests can edit it). */
+const VENMO_NOTE = "Sophia and Rohit Honeymoon Fund";
+
 export function Registry() {
   return (
     <Section
@@ -14,7 +17,7 @@ export function Registry() {
           <h3 className="font-display text-2xl">Venmo</h3>
           <p className="mt-3 text-muted">@{venmoHandle}</p>
           <a
-            href={`https://venmo.com/u/${venmoHandle}`}
+            href={`https://venmo.com/u/${venmoHandle}?txn=pay&note=${encodeURIComponent(VENMO_NOTE)}`}
             target="_blank"
             rel="noreferrer"
             className="btn btn-ghost mt-6"
