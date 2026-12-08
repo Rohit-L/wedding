@@ -266,10 +266,6 @@
   overflow: hidden;
   transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-/* The photo grows inside its frame; the frame itself stays the same size. */
-.story-card:hover .story-art,
-.story-card:focus-visible .story-art { transform: scale(1.1); }
-.story-stage.is-dragging .story-card .story-art { transform: none; }
 .story-art img {
   position: absolute;
   inset: 0;
