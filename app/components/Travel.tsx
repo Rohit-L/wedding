@@ -35,7 +35,7 @@ export function Travel() {
       title="Logistics"
       // Castello Durini photo behind a dark wash so the light text stays
       // legible and the section stays neutral.
-      className="bg-cover bg-center text-ink [--color-accent-soft:var(--color-page)] [--color-accent:var(--color-page)] [--color-border:var(--color-page)] [--color-ink:var(--color-page)] [--color-muted:var(--color-page)] bg-[linear-gradient(rgb(0_0_0/0.45),rgb(0_0_0/0.45)),url('/images/castello%20durini.webp')]"
+      className="selection:bg-[rgb(238_231_231)] selection:text-black bg-cover bg-center text-ink [--color-accent-soft:var(--color-page)] [--color-accent:var(--color-page)] [--color-border:var(--color-page)] [--color-ink:var(--color-page)] [--color-muted:var(--color-page)] bg-[linear-gradient(rgb(0_0_0/0.45),rgb(0_0_0/0.45)),url('/images/castello%20durini.webp')]"
     >
       <Step title="Travel">
         We recommend flying into Milan and taking the train to Lake Como.
