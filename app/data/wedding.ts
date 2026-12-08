@@ -258,6 +258,14 @@ export const hotels: Hotel[] = [
     mapsQuery: "B&B Hotel Como, Via Pasquale Paoli, 21, 22100 Como CO, Italy",
     mapsUrl: "https://maps.app.goo.gl/FFRm3EDq8x8N45nLA",
   },
+  {
+    name: "Albergo Le Due Corti",
+    address: "Piazza Vittoria, 12, 22100 Como CO",
+    website: "https://hotelduecorti.com/en/",
+    mapsQuery: "Albergo Le Due Corti, Piazza Vittoria, 12, 22100 Como CO, Italy",
+    mapsUrl:
+      "https://www.google.com/maps/place/Albergo+le+Due+Corti/@45.8061693,9.0858776,17z/data=!4m9!3m8!1s0x47869c35b1340ae3:0x7e6e9944d8396032!5m2!4m1!1i2!8m2!3d45.8061693!4d9.0858776!16s%2Fg%2F1td7s1lm",
+  },
 ];
 
 export type Faq = {

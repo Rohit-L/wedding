@@ -47,11 +47,15 @@ export function Travel() {
         The wedding party and family will be staying at Hotel Como and The Padel
         Resort. We suggest booking accommodations in the vicinity of these
         hotels, as shuttle service will be provided back to them at the end of
-        each wedding day.
+        each wedding day. Here are some hotels we'd recommend.
       </Step>
-      <div className="mt-12 grid gap-12 md:grid-cols-3 md:gap-8">
+      <div className="mt-12 flex flex-wrap justify-center gap-x-8 gap-y-12">
         {hotels.map((hotel, i) => (
-          <FadeIn key={hotel.name} delay={i * 80}>
+          <FadeIn
+            key={hotel.name}
+            delay={i * 80}
+            className="w-full md:w-[calc((100%-4rem)/3)]"
+          >
             <div className="flex h-full flex-col items-center text-center">
               <h3 className="font-display text-3xl">{hotel.name}</h3>
               <p className="mt-2 font-description font-extralight text-muted">
