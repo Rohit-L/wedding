@@ -1,23 +1,302 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent } from "react";
 import { story } from "~/data/wedding";
 import { BURGUNDY_PANEL } from "~/lib/panels";
-import { FadeIn } from "./FadeIn";
-import { Section } from "./Section";
 
-/** A gallery of one photo per year; tap a tile to see it large with its caption. */
+const N = story.length;
+/** Below this width the year and caption stack above the photos (see app.css). */
+const MOBILE_MAX = 760;
+/** Card height / width — 3:4 portrait. Keep in step with --ratio in app.css. */
+const CARD_RATIO = 4 / 3;
+/** Layout scale used for the server render, before the stage is measured. */
+const FALLBACK_UNIT = 1200;
+
+const mod = (a: number, m: number) => ((a % m) + m) % m;
+const pad = (v: number) => String(v).padStart(2, "0");
+const round = (v: number) => Math.round(v * 100) / 100;
+
+/** Shortest signed distance, in cards, from the centre slot to card `i`. */
+function offsetFrom(i: number, pos: number) {
+  let d = mod(i - pos, N);
+  if (d > N / 2) d -= N;
+  return d;
+}
+
+/**
+ * The arc: a card's place is a pure function of its distance `d` (in cards)
+ * from the centre slot. Cards spread out, drop away and tilt along the curve;
+ * the centre card stands upright and larger.
+ */
+function arcStyle(d: number, unit: number): CSSProperties {
+  const a = Math.abs(d);
+  const s = Math.sign(d);
+  const x = s * unit * 0.24 * Math.pow(a, 0.8); // spread, tightening outward
+  const y = unit * 0.046 * a; // drop away from the centre
+  const r = s * 7.5 * Math.pow(a, 0.9); // tilt along the curve
+  const k = 1 + 0.45 * Math.max(0, 1 - a); // centre card is larger
+  return {
+    transform: `translate(${round(x)}px, ${round(y)}px) rotate(${round(r)}deg) scale(${round(k)})`,
+    zIndex: 100 - Math.round(a * 10),
+    // The cards furthest round the back fade out where the two ends meet.
+    opacity: a > N / 2 - 0.5 ? round(Math.max(0, (N / 2 - a) * 2)) : 1,
+  };
+}
+
+/** Label under the year, for the two ends of the story. */
+function labelFor(i: number) {
+  if (i === 0) return "The Beginning";
+  if (i === N - 1) return "Today";
+  return null;
+}
+
+/**
+ * One photo per year on an arc. The carousel moves sideways: a horizontal
+ * scroll or swipe, a mouse drag, the arrow keys, the arrows by the counter or
+ * tapping a side photo all walk it a photo at a time, while vertical scrolling
+ * is left to the page. The centre photo's year and caption sit beside it, and
+ * tapping it opens the full photo.
+ */
 export function OurStory() {
-  const [open, setOpen] = useState<number | null>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const areaRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  /** Set by the carousel effect; scrolls the carousel so card `i` is centred. */
+  const goToRef = useRef<(i: number) => void>(() => {});
+  /** Index the carousel is easing towards (unrounded). */
+  const targetRef = useRef(0);
+  /** True while (and just after) a drag, so the drag's click is ignored. */
+  const draggedRef = useRef(false);
 
-  const step = useCallback((dir: 1 | -1) => {
-    setOpen((i) => (i === null ? i : (i + dir + story.length) % story.length));
+  /** The card in the centre slot. */
+  const [active, setActive] = useState(0);
+  /** The card whose text is showing — trails `active` by the swap fade. */
+  const [shown, setShown] = useState(0);
+  /** The photo open in the full-size viewer, if any. */
+  const [open, setOpen] = useState<number | null>(null);
+  const openRef = useRef(open);
+  openRef.current = open;
+
+  // Fade the text out, swap it, fade it back in.
+  useEffect(() => {
+    if (active === shown) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setShown(active);
+      return;
+    }
+    const timer = window.setTimeout(() => setShown(active), 200);
+    return () => window.clearTimeout(timer);
+  }, [active, shown]);
+
+  // ── The carousel: scroll position → eased position → card transforms ──
+  useEffect(() => {
+    const stage = stageRef.current;
+    const scroller = scrollerRef.current;
+    const area = areaRef.current;
+    if (!stage || !scroller || !area) return;
+
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    let pos = 0; // continuous position, in cards
+    let target = 0; // where pos is easing towards
+    let current = 0; // last card reported as active
+    let unit = FALLBACK_UNIT; // layout scale
+    let step = 1; // sideways scroll distance per card
+    let lastWidth = -1;
+
+    const clampIndex = (i: number) => Math.min(N - 1, Math.max(0, i));
+
+    // The scroller's horizontal scroll position is the single source of truth:
+    // card i sits at scrollLeft i * step (the snap points in app.css). Every
+    // input just scrolls it; the browser handles swipes, momentum and snapping.
+    const syncFromScroll = () => {
+      target = clampIndex(scroller.scrollLeft / step);
+      targetRef.current = target;
+    };
+    const goTo = (i: number) => {
+      scroller.scrollTo({
+        left: clampIndex(Math.round(i)) * step,
+        behavior: reduceMotion ? "auto" : "smooth",
+      });
+    };
+    goToRef.current = goTo;
+
+    const layout = () => {
+      for (let i = 0; i < N; i++) {
+        const card = cardRefs.current[i];
+        if (!card) continue;
+        const style = arcStyle(offsetFrom(i, pos), unit);
+        card.style.transform = String(style.transform);
+        card.style.zIndex = String(style.zIndex);
+        card.style.opacity = String(style.opacity);
+      }
+      const now = mod(Math.round(pos), N);
+      if (now !== current) {
+        current = now;
+        setActive(now);
+      }
+    };
+
+    const measure = () => {
+      const width = window.innerWidth;
+      unit = Math.max(width, 820);
+      let size = Math.min(Math.max(unit * 0.147, 150), 300);
+      const h = area.clientHeight;
+      // `size` is the card's width; its height is size * CARD_RATIO.
+      size = Math.min(size, (h * 0.48) / CARD_RATIO);
+      if (width > MOBILE_MAX) {
+        // Keep the text beside the centre card (which starts half the scaled
+        // card's height plus 0.35 card-widths above the card's centre line)
+        // inside the stage on short screens.
+        size = Math.min(size, (h * 0.46 - 12) / (0.725 * CARD_RATIO + 0.35));
+      }
+      stage.style.setProperty("--size", `${Math.max(size, 72)}px`);
+
+      if (width !== lastWidth) {
+        const index = Math.round(target);
+        const first = lastWidth < 0;
+        lastWidth = width;
+        // One card of scroll = the gap between neighbouring cards, so the
+        // photos track a finger or a drag one-to-one.
+        step = Math.round(unit * 0.24);
+        stage.style.setProperty("--step", `${step}px`);
+        // Keep the same photo centred when the scroll distances change.
+        if (!first) scroller.scrollLeft = index * step;
+      }
+      syncFromScroll();
+    };
+
+    // ── animation loop ──
+    let raf = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min(200, now - last);
+      last = now;
+      const diff = target - pos;
+      if (Math.abs(diff) > 0.0005) {
+        // Time-based easing, so the motion is the same at any frame rate.
+        pos = reduceMotion ? target : pos + diff * (1 - Math.exp(-dt / 100));
+        layout();
+      } else if (pos !== target) {
+        pos = target;
+        layout();
+      }
+      raf = requestAnimationFrame(tick);
+    };
+
+    // ── input: mouse drag (touch and trackpads scroll the scroller natively) ──
+    let dragging = false;
+    let startX = 0;
+    let startScroll = 0;
+    let resnap = 0;
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      dragging = true;
+      draggedRef.current = false;
+      startX = e.clientX;
+      startScroll = scroller.scrollLeft;
+    };
+    const onPointerMove = (e: PointerEvent) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      if (!draggedRef.current && Math.abs(dx) > 6) {
+        draggedRef.current = true;
+        window.clearTimeout(resnap);
+        stage.classList.add("is-dragging");
+        // Snapping would fight the drag; it comes back once the drag settles.
+        scroller.classList.add("is-free");
+      }
+      if (draggedRef.current) scroller.scrollLeft = startScroll - dx;
+    };
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      stage.classList.remove("is-dragging");
+      if (draggedRef.current) {
+        goTo(Math.round(target)); // rest on a card, never between two
+        resnap = window.setTimeout(
+          () => scroller.classList.remove("is-free"),
+          700,
+        );
+      }
+      // Let the click that ends the drag see the flag before clearing it.
+      window.setTimeout(() => {
+        draggedRef.current = false;
+      }, 0);
+    };
+
+    const onResize = () => {
+      measure();
+      layout();
+    };
+
+    scroller.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("pointermove", onPointerMove);
+    window.addEventListener("pointerup", endDrag);
+    window.addEventListener("pointercancel", endDrag);
+    scroller.addEventListener("scroll", syncFromScroll, { passive: true });
+    window.addEventListener("resize", onResize);
+
+    measure();
+    pos = target; // start where the scroller already is — no opening sweep
+    layout();
+    raf = requestAnimationFrame(tick);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(resnap);
+      scroller.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", endDrag);
+      window.removeEventListener("pointercancel", endDrag);
+      scroller.removeEventListener("scroll", syncFromScroll);
+      window.removeEventListener("resize", onResize);
+    };
+  }, []);
+
+  // ── input: keyboard (on the stage) ──
+  const onStageKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (openRef.current !== null) return; // the viewer handles keys while open
+    if (e.key === "ArrowRight") {
+      goToRef.current(Math.round(targetRef.current) + 1);
+      e.preventDefault();
+    }
+    if (e.key === "ArrowLeft") {
+      goToRef.current(Math.round(targetRef.current) - 1);
+      e.preventDefault();
+    }
+  };
+
+  const stepCarousel = (dir: 1 | -1) => {
+    goToRef.current(Math.round(targetRef.current) + dir);
+  };
+
+  const onCardClick = (i: number) => {
+    if (draggedRef.current) return;
+    if (i === active) setOpen(i);
+    else goToRef.current(i);
+  };
+
+  // ── full-size viewer ──
+  const stepViewer = useCallback((dir: 1 | -1) => {
+    setOpen((i) => (i === null ? i : (i + dir + N) % N));
+  }, []);
+
+  /** Close the viewer and bring the carousel round to the photo it was on. */
+  const closeViewer = useCallback(() => {
+    const i = openRef.current;
+    setOpen(null);
+    if (i !== null) goToRef.current(i);
   }, []);
 
   useEffect(() => {
     if (open === null) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(null);
-      if (e.key === "ArrowRight") step(1);
-      if (e.key === "ArrowLeft") step(-1);
+      if (e.key === "Escape") closeViewer();
+      if (e.key === "ArrowRight") stepViewer(1);
+      if (e.key === "ArrowLeft") stepViewer(-1);
     };
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -26,94 +305,156 @@ export function OurStory() {
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = prevOverflow;
     };
-  }, [open, step]);
+  }, [open, stepViewer, closeViewer]);
 
-  const current = open === null ? null : story[open];
-
-  /** One framed photo with its engraved year and caption. */
-  const renderTile = (i: number, label?: string, delay = 0) => {
-    const moment = story[i];
-    return (
-      <FadeIn className="reveal-float text-center" delay={delay}>
-        {label && <p className="eyebrow mb-5">{label}</p>}
-        {/* Framed like a print: a thin ivory line with a mat around the photo. */}
-        <button
-          type="button"
-          onClick={() => setOpen(i)}
-          aria-label={`${moment.year}: view larger photo`}
-          className="group block aspect-square w-full border border-ink/50 p-2 focus-visible:outline-none"
-        >
-          <span className="block h-full w-full overflow-hidden bg-accent-soft">
-            {moment.photo && (
-              <img
-                src={moment.photo}
-                alt={`Sophia and Rohit, ${moment.year}`}
-                loading="lazy"
-                style={moment.focus ? { objectPosition: moment.focus } : undefined}
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
-            )}
-          </span>
-        </button>
-        <h3 className="mt-5 font-display text-sm uppercase tracking-[0.3em]">
-          {moment.year}
-        </h3>
-        <div aria-hidden className="mx-auto mt-3 h-px w-8 bg-ink/40" />
-        <p className="mx-auto mt-3 max-w-[32ch] font-description font-extralight text-muted">
-          {moment.caption}
-        </p>
-      </FadeIn>
-    );
-  };
+  const text = story[shown];
+  const label = labelFor(shown);
+  const viewing = open === null ? null : story[open];
 
   return (
-    <Section
-      id="our-story"
-      title="Our Story"
-      intro={
-        <span className="font-display text-xl font-normal italic text-ink">
-          Twelve years together.
-        </span>
-      }
-      className={BURGUNDY_PANEL}
-    >
-      {/* The first and last years bookend the story; the years between form the grid. */}
-      <div className="mx-auto max-w-md">{renderTile(0, "The Beginning")}</div>
-      <div aria-hidden className="hairline my-16" />
-      <ul className="flex flex-wrap justify-center gap-x-4 gap-y-12 md:gap-x-6">
-        {story.slice(1, -1).map((_, k) => (
-          <li
-            key={story[k + 1].year}
-            className="w-[calc(50%-0.5rem)] md:w-[calc((100%-3rem)/3)]"
-          >
-            {/* Stagger across a row so the photos float in one after another. */}
-            {renderTile(k + 1, undefined, (k % 3) * 150)}
-          </li>
-        ))}
-      </ul>
-      <div aria-hidden className="hairline my-16" />
-      <div className="mx-auto max-w-md">
-        {renderTile(story.length - 1, "Today")}
+    <section id="our-story" className={BURGUNDY_PANEL}>
+      <div className="story-page">
+        <header className="story-header px-6 pb-2 pt-8 text-center sm:pt-10">
+          <h2 className="font-display text-[clamp(1.75rem,3.6vw,2.75rem)] font-medium uppercase leading-[1.1] tracking-[0.14em]">
+            Our Story
+          </h2>
+          <div className="hairline mt-4" />
+          <p className="mt-4 font-display text-xl font-normal italic">
+            Twelve years together.
+          </p>
+        </header>
+
+        <div
+          ref={stageRef}
+          className={`story-stage ${active !== shown ? "is-swapping" : ""}`}
+          tabIndex={0}
+          role="group"
+          aria-roledescription="carousel"
+          aria-label="Our story, year by year"
+          onKeyDown={onStageKeyDown}
+        >
+          {/* Year to the left of the centre photo, caption to its right. */}
+          <div className="story-text" aria-live="polite">
+            <div className="story-flank story-flank-left">
+              <h3 className="font-display text-[clamp(1.75rem,2.6vw,2.5rem)] lining-nums leading-none tracking-[0.12em]">
+                {text.year}
+              </h3>
+              {label && <span className="eyebrow mt-2 block">{label}</span>}
+            </div>
+            <div className="story-flank story-flank-right">
+              <p className="font-description text-[0.9375rem] font-extralight leading-snug">
+                {text.caption}
+              </p>
+            </div>
+          </div>
+
+          {/* Scrolls sideways; the photos stay put inside it (sticky) and are
+              placed on the arc from how far it has scrolled. */}
+          <div ref={scrollerRef} className="story-scroller">
+            <div
+              className="story-rail"
+              style={{ "--count": N } as CSSProperties}
+            >
+              <div ref={areaRef} className="story-area">
+                  {story.map((moment, i) => (
+                    <button
+                      key={moment.year}
+                      ref={(el) => {
+                        cardRefs.current[i] = el;
+                      }}
+                      type="button"
+                      className="story-card"
+                      style={arcStyle(offsetFrom(i, 0), FALLBACK_UNIT)}
+                      tabIndex={i === active ? 0 : -1}
+                      aria-label={
+                        i === active
+                          ? `${moment.year}: view larger photo`
+                          : `Go to ${moment.year}`
+                      }
+                      onClick={() => onCardClick(i)}
+                    >
+                      <span className="story-art">
+                        {moment.photo && (
+                          <img
+                            src={moment.photo}
+                            alt=""
+                            draggable={false}
+                            style={
+                              moment.focus
+                                ? { objectPosition: moment.focus }
+                                : undefined
+                            }
+                          />
+                        )}
+                      </span>
+                    </button>
+                  ))}
+              </div>
+              {/* One snap point per photo, a card's worth of scroll apart. */}
+              {story.map((moment, i) => (
+                <span
+                  key={moment.year}
+                  aria-hidden="true"
+                  className="story-snap"
+                  style={{ "--i": i } as CSSProperties}
+                />
+              ))}
+            </div>
+          </div>
+
+          <span className="sr-only">
+            Swipe or scroll sideways, drag, or use the left and right arrow
+            keys to move between years. Select the centre photo to see it
+            larger.
+          </span>
+          <div className="story-counter eyebrow">
+            <button
+              type="button"
+              className="story-arrow"
+              aria-label="Previous year"
+              disabled={active === 0}
+              onClick={() => stepCarousel(-1)}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M15 5l-7 7 7 7" />
+              </svg>
+            </button>
+            <span aria-hidden="true">
+              {pad(active + 1)} / {pad(N)}
+            </span>
+            <button
+              type="button"
+              className="story-arrow"
+              aria-label="Next year"
+              disabled={active === N - 1}
+              onClick={() => stepCarousel(1)}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+        </div>
       </div>
 
-      {current && open !== null && (
+      {viewing && open !== null && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={`Our story, ${current.year}`}
+          aria-label={`Our story, ${viewing.year}`}
           className="story-lightbox fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[rgb(18_6_10/0.94)] p-4"
-          onClick={() => setOpen(null)}
+          onClick={closeViewer}
         >
           <div
             className="relative w-full max-w-2xl text-center text-[rgb(224_213_205)]"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Same framed-print treatment as the gallery tiles. */}
+            {/* Framed like a print: a thin ivory line with a mat around the photo. */}
             <div className="mx-auto inline-block max-w-full border border-[rgb(224_213_205/0.5)] p-3">
-              {current.photo ? (
+              {viewing.photo ? (
                 <img
-                  src={current.photo}
-                  alt={`Sophia and Rohit, ${current.year}`}
+                  src={viewing.photo}
+                  alt={`Sophia and Rohit, ${viewing.year}`}
                   className="block max-h-[58vh] w-auto max-w-full object-contain"
                 />
               ) : (
@@ -125,29 +466,29 @@ export function OurStory() {
 
             {/* Caption plate: engraved year, hairline, then the story. */}
             <h3 className="mt-6 font-display text-base uppercase tracking-[0.3em]">
-              {current.year}
+              {viewing.year}
             </h3>
             <div aria-hidden className="mx-auto mt-3 h-px w-10 bg-[rgb(224_213_205/0.5)]" />
             <p className="mx-auto mt-4 max-w-[50ch] font-description font-extralight">
-              {current.caption}
+              {viewing.caption}
             </p>
 
             <div className="mt-8 flex items-center justify-center gap-6 font-display text-xs uppercase tracking-[0.3em]">
-              <button type="button" onClick={() => step(-1)} aria-label="Previous year" className="px-2 py-2 hover:opacity-70">
+              <button type="button" onClick={() => stepViewer(-1)} aria-label="Previous year" className="px-2 py-2 hover:opacity-70">
                 Prev
               </button>
               <span aria-hidden className="opacity-50">·</span>
-              <button type="button" onClick={() => setOpen(null)} className="px-2 py-2 hover:opacity-70">
+              <button type="button" onClick={closeViewer} className="px-2 py-2 hover:opacity-70">
                 Close
               </button>
               <span aria-hidden className="opacity-50">·</span>
-              <button type="button" onClick={() => step(1)} aria-label="Next year" className="px-2 py-2 hover:opacity-70">
+              <button type="button" onClick={() => stepViewer(1)} aria-label="Next year" className="px-2 py-2 hover:opacity-70">
                 Next
               </button>
             </div>
           </div>
         </div>
       )}
-    </Section>
+    </section>
   );
 }
