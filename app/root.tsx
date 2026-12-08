@@ -30,6 +30,16 @@ export const links: Route.LinksFunction = () => [
     href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Nunito+Sans:wght@200&family=Urbanist:ital,wght@0,100..900;1,100..900&display=swap",
   },
   { rel: "stylesheet", href: stylesheet },
+  // The names' font: fetch it straight away (the password page does this too,
+  // so it is already cached when the home page opens) instead of waiting for
+  // the stylesheet to say the hero needs it.
+  {
+    rel: "preload",
+    href: "/fonts/Manstein.ttf",
+    as: "font",
+    type: "font/ttf",
+    crossOrigin: "anonymous",
+  },
   // Tab icon: a crop of the landing photo.
   { rel: "icon", href: "/favicon.ico?v=2", sizes: "32x32" },
   { rel: "icon", type: "image/png", href: "/favicon-48.png?v=2", sizes: "48x48" },
