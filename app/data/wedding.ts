@@ -68,7 +68,7 @@ export const events: WeddingEvent[] = [
     id: "ceremony",
     day: "Friday",
     date: "September 17, 2027",
-    name: "Wedding Ceremony",
+    name: "Ceremony",
     venue: "Villa Pizzo",
     dressCode: "Black Tie Optional",
     description:
