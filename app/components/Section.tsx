@@ -27,7 +27,7 @@ export function Section({
   return (
     <section
       id={id}
-      className={`scroll-mt-20 px-6 py-24 sm:py-28 md:py-36 ${className}`}
+      className={`px-6 py-24 sm:py-28 md:py-36 ${className}`}
     >
       <div className="mx-auto max-w-5xl">
         <FadeIn className="text-center">

@@ -59,7 +59,8 @@
   /* Smooth in-page anchor scrolling, offset for the sticky nav. */
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 5rem;
+    /* Matches the fixed nav height (67px) so a section starts right under it. */
+    scroll-padding-top: 67px;
   }
 
   ::selection {
