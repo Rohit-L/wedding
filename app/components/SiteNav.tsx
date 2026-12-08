@@ -39,6 +39,9 @@ export function SiteNav() {
 
   return (
     <header
+      // Pages run edge to edge (viewport-fit=cover): keep the nav clear of a
+      // phone's status bar / notch.
+      style={{ paddingTop: "env(safe-area-inset-top)" }}
       className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
         inverted
           ? "border-b border-hairline bg-page"

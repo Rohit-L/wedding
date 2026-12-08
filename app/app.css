@@ -60,7 +60,7 @@
   html {
     scroll-behavior: smooth;
     /* Matches the fixed nav height (67px) so a section starts right under it. */
-    scroll-padding-top: 67px;
+    scroll-padding-top: calc(67px + env(safe-area-inset-top));
   }
 
   ::selection {
