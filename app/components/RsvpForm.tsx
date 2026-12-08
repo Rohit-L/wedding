@@ -361,7 +361,7 @@ function DonePanel({
   return (
     <div
       role="status"
-      className="mx-auto max-w-xl rounded-sm border border-hairline bg-page p-10 text-center"
+      className="mx-auto max-w-xl rounded-sm border border-hairline p-10 text-center"
     >
       <p className="eyebrow text-accent">RSVP received</p>
       <h3 className="mt-4 font-display text-3xl">Thank you!</h3>
@@ -391,7 +391,7 @@ function DonePanel({
       </div>
 
       <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
-        <Link to="/#top" className="btn btn-primary">
+        <Link to="/#top" className="btn btn-ghost">
           Back to home
         </Link>
         <fetcher.Form method="post" action="/rsvp">
