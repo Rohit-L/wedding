@@ -31,10 +31,10 @@ export function OurStory() {
   const current = open === null ? null : story[open];
 
   /** One framed photo with its engraved year and caption. */
-  const renderTile = (i: number, label?: string) => {
+  const renderTile = (i: number, label?: string, delay = 0) => {
     const moment = story[i];
     return (
-      <FadeIn className="text-center">
+      <FadeIn className="reveal-float text-center" delay={delay}>
         {label && <p className="eyebrow mb-5">{label}</p>}
         {/* Framed like a print: a thin ivory line with a mat around the photo. */}
         <button
@@ -86,7 +86,8 @@ export function OurStory() {
             key={story[k + 1].year}
             className="w-[calc(50%-0.5rem)] md:w-[calc((100%-3rem)/3)]"
           >
-            {renderTile(k + 1)}
+            {/* Stagger across a row so the photos float in one after another. */}
+            {renderTile(k + 1, undefined, (k % 3) * 150)}
           </li>
         ))}
       </ul>
