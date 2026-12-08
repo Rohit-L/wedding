@@ -12,7 +12,6 @@ export function Hero() {
   // names' width, but never wider than the screen (the line stays on one row).
   const DATE_TO_NAME_WIDTH_RATIO = 0.75;
   const MIN_DATE_FONT_SIZE_PX = 8;
-  const MAX_STACKED_DATE_FONT_SIZE_PX = 14;
   const SIDE_PADDING_PX = 24; // matches the section's px-6
   const MAX_DATE_FONT_SIZE_PX = 32;
 
@@ -30,16 +29,9 @@ export function Hero() {
       const targetSize = (nameWidth * DATE_TO_NAME_WIDTH_RATIO) / widthPerFontSize;
       const sectionWidth = dateEl.closest("section")?.clientWidth ?? window.innerWidth;
       const fitSize = ((sectionWidth - SIDE_PADDING_PX * 2) * 0.98) / widthPerFontSize;
-      // Stacked names (narrow screens) are much narrower than the line, so
-      // there the line just fills the screen width up to a modest cap.
-      const stacked = window.innerWidth < 768;
       setDateFontSize(
         Math.max(
-          Math.min(
-            stacked ? Infinity : targetSize,
-            fitSize,
-            stacked ? MAX_STACKED_DATE_FONT_SIZE_PX : MAX_DATE_FONT_SIZE_PX,
-          ),
+          Math.min(targetSize, fitSize, MAX_DATE_FONT_SIZE_PX),
           MIN_DATE_FONT_SIZE_PX,
         ),
       );
@@ -76,12 +68,12 @@ export function Hero() {
           padding and the scroll cue, so they land in the true vertical
           middle as one group. */}
       <div className="flex flex-1 flex-col items-center justify-center gap-8">
-        {/* On phones and other narrow screens the names stack on three lines
-            (Sophia / & / Rohit); from the md breakpoint up they sit on one. */}
+        {/* The names always sit on one line; the font size scales with the
+            viewport width so they fit at every screen size. */}
         <h1
           ref={nameRef}
           aria-label={`${couple.partnerOne} & ${couple.partnerTwo}`}
-          className="flex flex-col items-center whitespace-nowrap text-center font-heroInitial text-[clamp(3.5rem,24vw,7rem)] font-normal leading-[1.05] tracking-[0em] md:flex-row md:justify-center md:gap-[0.25em] md:text-[clamp(2rem,12vw,10rem)] md:leading-[1.2]"
+          className="flex flex-row items-center justify-center gap-[0.25em] whitespace-nowrap text-center font-heroInitial text-[clamp(2rem,12vw,10rem)] font-normal leading-[1.2] tracking-[0em]"
         >
           <span aria-hidden>{couple.partnerOne}</span>
           <span aria-hidden className="text-[0.7em]">&amp;</span>
