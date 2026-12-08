@@ -31,9 +31,9 @@ export const links: Route.LinksFunction = () => [
   },
   { rel: "stylesheet", href: stylesheet },
   // Tab icon: a crop of the landing photo.
-  { rel: "icon", href: "/favicon.ico", sizes: "32x32" },
-  { rel: "icon", type: "image/png", href: "/favicon-48.png", sizes: "48x48" },
-  { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+  { rel: "icon", href: "/favicon.ico?v=2", sizes: "32x32" },
+  { rel: "icon", type: "image/png", href: "/favicon-48.png?v=2", sizes: "48x48" },
+  { rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=2" },
 ];
 
 export const meta: Route.MetaFunction = () => [

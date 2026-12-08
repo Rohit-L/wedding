@@ -40,7 +40,7 @@ export function OurStory() {
                 type="button"
                 onClick={() => setOpen(i)}
                 aria-label={`${moment.year}: view larger photo`}
-                className="group block aspect-square w-full overflow-hidden rounded-sm bg-accent-soft"
+                className="group block aspect-square w-full overflow-hidden rounded-sm bg-accent-soft focus-visible:outline-none"
               >
                 {moment.photo && (
                   <img

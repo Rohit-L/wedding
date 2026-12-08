@@ -301,7 +301,7 @@ export type StoryMoment = {
   focus?: string;
 };
 
-/** PLACEHOLDER captions — replace with the real story, and add `photo` paths. */
+/** One entry per year: a photo, a short caption, and an optional crop focus. */
 export const story: StoryMoment[] = [
   { year: "2014", caption: "We met freshman year of college, when we lived on the same dormitory floor, and started dating in November.", photo: "/images/2014.jpg", focus: "50% 0%" },
   { year: "2015", caption: "We took a lot of classes together because we were both EECS majors. We also took our first trip together, to San Diego.", photo: "/images/2015.jpg", focus: "50% 45%" },
@@ -315,4 +315,5 @@ export const story: StoryMoment[] = [
   { year: "2023", caption: "We kept up our long distance relationship and found ways to see each other at all kinds of events.", photo: "/images/2023.jpg", focus: "50% 55%" },
   { year: "2024", caption: "Another year of long distance, but we kept finding ways to visit each other and kept traveling the world together, including trips to New Orleans, Switzerland, and Italy.", photo: "/images/2024.jpg", focus: "50% 100%" },
   { year: "2025", caption: "We took an incredible trip to Norway to see the northern lights, Rohit moved to New York, ending our long-distance relationship, and we got engaged in Hakone, Japan!", photo: "/images/2025.jpg", focus: "50% 90%" },
+  { year: "2026", caption: "We started wedding planning and celebrated our engagement. We're so excited to see everyone in 2027 for the wedding!", photo: "/images/2026.jpg", focus: "50% 85%" },
 ];
