@@ -47,25 +47,38 @@ for local dev.
 
 RSVPs work in two steps. A guest first enters **the email address their
 invitation was sent to** (it acts as the invitation's password). The site looks
-the invite up in the Google Sheet, then shows every guest on that invitation —
-accept/decline and a meal choice per guest, prefilled with any previous answers
-so a household can come back and change their response. Submitting **updates the
-matching guest rows in place** — the sheet always holds exactly one row per
-guest.
+that email up on the sheet's **Invites** tab and shows a form listing everyone
+invited under it — accept/decline (and dietary restrictions) per guest,
+prefilled with any previous answers so a household can come back and change
+their response. Submitting **adds or updates one row per guest on the Guests
+tab**.
 
-The sheet needs **two tabs**, which you pre-fill with your guest list:
+The sheet needs **two tabs**. You only maintain the second one:
 
 | Tab | Purpose | Columns |
 | --- | --- | --- |
-| **1st — Guests** | One row per person | `Timestamp`, `Name`, `Email`, `Attending`, `Meal`, `Dietary`, `Song`, `Message` |
-| **2nd — Invites** | One row per invitation | `Full Name`, `Email`, `Phone Number`, `Total Guest Count` |
+| **1st — Guests** | Responses — written by the site, one row per person who has responded | `Timestamp`, `Name`, `Email`, `Attending`, `Meal`, `Dietary`, `Song`, `Message` |
+| **2nd — Invites** | Your guest list — one row per invited person | `Full Name`, `Email`, `Phone Number` |
 
-You fill in `Name` + `Email` on the Guests tab (the same email as the guest's
-row in Invites) and the Invites tab's columns; the site writes the rest.
-`Attending`/`Meal`/`Dietary` are per-guest; `Song`/`Message` are per-household
-(written to each of the invite's rows); `Timestamp` records when the household
-last responded. Only `Email` and `Total Guest Count` are required on the
-Invites tab — extra columns are ignored. Emails are matched case-insensitively.
+On the Invites tab, add **one row per person**. The `Email` is what ties a
+household together: everyone who shares an email is on the same invitation and
+appears together on the form, listed by their `Full Name`. Only `Full Name`
+and `Email` are required — extra columns are ignored. Emails are matched
+case-insensitively.
+
+Leave the Guests tab's rows alone — the site fills it in. The first time a
+household responds, a row is added for each person (with `Name` and `Email`
+copied from the Invites tab); when they change their answers later, those same
+rows are updated in place. `Attending`/`Meal`/`Dietary` are per-guest;
+`Song`/`Message` are per-household (written to each of the household's
+rows); `Timestamp` records when the household last responded. Someone with no
+row on the Guests tab simply hasn't responded yet.
+
+Responses are matched to people by email + name. If you rename someone on the
+Invites tab after they've responded, their next submission adds a new row
+under the new name and the old row is left for you to delete — the site never
+deletes rows.
+
 If a tab's first row is blank the header row is seeded automatically; if a tab
 is missing required columns, writes fail loudly rather than corrupting your
 data.
@@ -74,9 +87,9 @@ RSVPs live on their own page at [`/rsvp`](app/routes/rsvp.tsx) (linked from the
 nav's RSVP button), with the same header and footer as the home page. The form
 posts to that route's `action` (intents `lookup` and `submit`), which validates
 everything and calls
-[`lookupInvite` / `saveInviteRsvp`](app/lib/rsvp-store.server.ts). No partial
-writes: if the submitted guests don't line up with the sheet's rows, nothing is
-written and the guest is asked to start over. After submitting, the guest sees
+[`lookupInvite` / `saveInviteRsvp`](app/lib/rsvp-store.server.ts). If the
+submitted guests aren't exactly the people on the invitation (per the Invites
+tab), nothing is written and the guest is asked to start over. After submitting, the guest sees
 a confirmation with a "Back to home" button (and can still make changes).
 
 Behavior when something isn't set up:
@@ -96,7 +109,7 @@ Behavior when something isn't set up:
    credentials → Service account). Then, on that service account, create a
    **JSON key** (Keys → Add key → JSON) and download it.
 3. **Create your Google Sheet** with the two tabs described above (Guests
-   first, Invites second) and **share it** with the service account's email
+   first, Invites second — fill in Invites, leave Guests empty) and **share it** with the service account's email
    (the `client_email` in the JSON, ending in `…iam.gserviceaccount.com`) as
    an **Editor**.
 4. **Set the environment variables** (copy [`.env.example`](.env.example) to

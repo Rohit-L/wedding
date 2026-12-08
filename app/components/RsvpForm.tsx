@@ -18,7 +18,6 @@ export type RsvpActionData =
   | {
       step: "form";
       email: string;
-      totalGuests: number;
       guests: GuestEntry[];
       note: string;
       song: string;
@@ -89,9 +88,10 @@ function FormErrorBanner({ children }: { children?: string }) {
  *
  *   1. The guest enters the email address on their invitation (it acts as the
  *      invite's "password").
- *   2. The form lists every guest on that invitation — accept/decline and a
- *      meal choice per guest, prefilled with any previous answers — and the
- *      submission updates the matching rows in the Google Sheet.
+ *   2. The form lists everyone invited under that email (names come from the
+ *      Invites tab) — accept/decline per guest, prefilled with any previous
+ *      answers — and the submission adds or updates their rows on the Guests
+ *      tab of the Google Sheet.
  *
  * Uses a fetcher so moving between steps never navigates or scrolls the page;
  * `useActionData` is read as a fallback for non-JS document posts.
@@ -212,13 +212,12 @@ function GuestFormStep({
     if (clearError) setCleared((prev) => [...prev, clearError]);
   };
 
-  const seats = `${numberWord(data.totalGuests)} ${data.totalGuests === 1 ? "seat" : "seats"}`;
+  const seats = `${numberWord(entries.length)} ${entries.length === 1 ? "seat" : "seats"}`;
 
   return (
     <fetcher.Form method="post" action="/rsvp" className="mx-auto max-w-xl">
       <input type="hidden" name="intent" value="submit" />
       <input type="hidden" name="inviteEmail" value={data.email} />
-      <input type="hidden" name="totalGuests" value={data.totalGuests} />
       <input type="hidden" name="guestCount" value={entries.length} />
 
       <div className="text-center">
@@ -226,11 +225,6 @@ function GuestFormStep({
           We've reserved {seats} for your party. Please respond for each guest
           below.
         </p>
-        {data.totalGuests !== data.guests.length && (
-          <p className="mt-2 font-description text-sm font-extralight text-muted">
-            Missing someone from this list? Please reach out to us directly.
-          </p>
-        )}
       </div>
 
       <div className="mt-10 space-y-10">

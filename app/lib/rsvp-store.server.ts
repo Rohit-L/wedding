@@ -2,15 +2,20 @@
  * Server-only RSVP persistence backed by a Google Sheet with two tabs:
  *
  *   Tab 1 — Guests:  Timestamp | Name | Email | Attending | Meal | Dietary | Song | Message
- *   Tab 2 — Invites: Full Name | Email | Phone Number | Total Guest Count
+ *   Tab 2 — Invites: Full Name | Email | Phone Number
  *
- * The couple pre-fills both tabs: one Invites row per household — the Email
- * is what guests type to open their RSVP — and one Guests row per person on
- * that invite (Name + the same Email; leave the response columns blank).
- * Submitting the form UPDATES the matching guest rows in place, so the sheet
- * always holds exactly one row per guest. Attending/Meal/Dietary are
- * per-guest; Song/Message are per-invite (written to each of its rows);
- * Timestamp records when the household last responded.
+ * The couple maintains ONLY the Invites tab: one row per invited person. The
+ * Email ties a household together — everyone sharing an email is one
+ * invitation, and that email is what guests type to open their RSVP. The form
+ * lists each of those people by their Full Name.
+ *
+ * The Guests tab is the record of responses and is written entirely by the
+ * app: the first time a household submits, one row per person is ADDED; when
+ * they come back and change their answers, those same rows are UPDATED in
+ * place, so the tab holds at most one row per invited person.
+ * Attending/Meal/Dietary are per-guest; Song/Message are per-household
+ * (written to each of its rows); Timestamp records when the household last
+ * responded.
  *
  * The `.server.ts` suffix guarantees this module (and the service-account
  * secret it reads) is never bundled into the client.
@@ -35,8 +40,8 @@ import { JWT } from "google-auth-library";
 import type { GuestEntry } from "~/components/RsvpForm";
 import { mealOptions } from "~/data/wedding";
 
-/** Tab 1 columns. "Name" + "Email" are filled by the couple; the rest are
- * written by the app on submit. */
+/** Tab 1 columns — all written by the app on submit. "Name" and "Email" are
+ * copied from the person's Invites row. */
 const GUEST_HEADERS = [
   "Timestamp",
   "Name",
@@ -48,20 +53,21 @@ const GUEST_HEADERS = [
   "Message",
 ] as const;
 
-/** Tab 2 columns, filled by the couple — one row per invitation. Only the
+/** Tab 2 columns, filled by the couple — one row per invited person. Only the
  * REQUIRED subset is validated; the rest is reference data for the couple. */
-const INVITE_HEADERS = [
-  "Full Name",
-  "Email",
-  "Phone Number",
-  "Total Guest Count",
-] as const;
-const REQUIRED_INVITE_HEADERS = ["Email", "Total Guest Count"] as const;
+const INVITE_HEADERS = ["Full Name", "Email", "Phone Number"] as const;
+const REQUIRED_INVITE_HEADERS = ["Full Name", "Email"] as const;
+
+/** One invited person, as listed on the Invites tab. */
+type Invitee = {
+  name: string;
+  /** The household email exactly as written in the sheet (trimmed). */
+  email: string;
+};
 
 export type LookupResult =
   | {
       status: "found";
-      totalGuests: number;
       guests: GuestEntry[];
       note: string;
       song: string;
@@ -73,7 +79,7 @@ export type SaveResult =
   | { status: "saved" }
   /** The invite email no longer matches a row in the Invites tab. */
   | { status: "not-found" }
-  /** The submitted guests don't line up with the sheet's guest rows. */
+  /** The submitted guests aren't exactly the people on the invitation. */
   | { status: "mismatch" }
   | { status: "error"; message: string };
 
@@ -95,6 +101,9 @@ const SAMPLE_GUESTS: GuestEntry[] = [
 ];
 
 const normalize = (value: unknown) => String(value ?? "").trim().toLowerCase();
+
+/** Name comparison key: case-insensitive, ignoring extra whitespace. */
+const nameKey = (value: unknown) => normalize(value).replace(/\s+/g, " ");
 
 /** "Yes"/"No" (any casing) → form value; anything else means "not answered". */
 function parseAttending(value: unknown): GuestEntry["attending"] {
@@ -189,17 +198,25 @@ async function openSheets(config: NonNullable<ReturnType<typeof readConfig>>) {
   return { guestsSheet, invitesSheet };
 }
 
-async function findInviteRow(
+/** The people on an invitation, in sheet order (blank names skipped). */
+async function findInvitees(
   invitesSheet: GoogleSpreadsheetWorksheet,
   email: string,
-): Promise<GoogleSpreadsheetRow | undefined> {
-  const rows = await invitesSheet.getRows();
+): Promise<Invitee[]> {
   const key = normalize(email);
-  return rows.find((row) => normalize(row.get("Email")) === key);
+  if (!key) return [];
+  const rows = await invitesSheet.getRows();
+  return rows
+    .filter((row) => normalize(row.get("Email")) === key)
+    .map((row) => ({
+      name: String(row.get("Full Name") ?? "").trim(),
+      email: String(row.get("Email") ?? "").trim(),
+    }))
+    .filter((person) => person.name !== "");
 }
 
-/** All guest rows belonging to an invite, in sheet order (blank names skipped). */
-async function findGuestRows(
+/** A household's existing response rows on the Guests tab, in sheet order. */
+async function findResponseRows(
   guestsSheet: GoogleSpreadsheetWorksheet,
   email: string,
 ): Promise<GoogleSpreadsheetRow[]> {
@@ -213,9 +230,32 @@ async function findGuestRows(
 }
 
 /**
- * Look up an invitation by its email. Returns the invite's guest list with
- * any previous answers, so a returning household sees their responses
- * prefilled and can change them.
+ * Pair each invited person with their existing response row, if they have
+ * one. Rows are matched by name; two people with the same name in one
+ * household are handled by letting each row be claimed only once.
+ *
+ * A response row whose name is no longer on the invitation (someone was
+ * renamed or removed on the Invites tab) is simply left unpaired — the app
+ * never deletes rows; that cleanup is the couple's call.
+ */
+function pairWithResponses(
+  invitees: Invitee[],
+  responseRows: GoogleSpreadsheetRow[],
+): Array<GoogleSpreadsheetRow | undefined> {
+  const claimed = new Set<GoogleSpreadsheetRow>();
+  return invitees.map((person) => {
+    const row = responseRows.find(
+      (r) => !claimed.has(r) && nameKey(r.get("Name")) === nameKey(person.name),
+    );
+    if (row) claimed.add(row);
+    return row;
+  });
+}
+
+/**
+ * Look up an invitation by its email. Returns everyone on the Invites tab
+ * with that email, each with their previous answers (if the household has
+ * responded before) so they see their responses prefilled and can change them.
  */
 export async function lookupInvite(email: string): Promise<LookupResult> {
   const config = readConfig();
@@ -235,7 +275,6 @@ export async function lookupInvite(email: string): Promise<LookupResult> {
     );
     return {
       status: "found",
-      totalGuests: SAMPLE_GUESTS.length,
       guests: SAMPLE_GUESTS.map((g) => ({ ...g })),
       note: "",
       song: "",
@@ -245,39 +284,30 @@ export async function lookupInvite(email: string): Promise<LookupResult> {
   try {
     const { guestsSheet, invitesSheet } = await openSheets(config);
 
-    const inviteRow = await findInviteRow(invitesSheet, email);
-    if (!inviteRow) return { status: "not-found" };
+    const invitees = await findInvitees(invitesSheet, email);
+    if (invitees.length === 0) return { status: "not-found" };
 
-    const guestRows = await findGuestRows(guestsSheet, email);
-    const guests: GuestEntry[] = guestRows.map((row) => ({
-      name: String(row.get("Name") ?? "").trim(),
-      attending: parseAttending(row.get("Attending")),
-      mealId: mealIdFromName(row.get("Meal")),
-      dietary: String(row.get("Dietary") ?? "").trim(),
-    }));
+    const responseRows = await findResponseRows(guestsSheet, email);
+    const paired = pairWithResponses(invitees, responseRows);
 
-    const parsedTotal = Number.parseInt(
-      String(inviteRow.get("Total Guest Count") ?? ""),
-      10,
-    );
-    const totalGuests =
-      Number.isFinite(parsedTotal) && parsedTotal > 0
-        ? parsedTotal
-        : guests.length;
+    const guests: GuestEntry[] = invitees.map((person, i) => {
+      const row = paired[i];
+      return {
+        name: person.name,
+        attending: parseAttending(row?.get("Attending")),
+        mealId: mealIdFromName(row?.get("Meal")),
+        dietary: String(row?.get("Dietary") ?? "").trim(),
+      };
+    });
 
-    if (totalGuests !== guests.length) {
-      console.warn(
-        `[RSVP] Invite "${email}": Total Guest Count (${totalGuests}) doesn't ` +
-          `match the ${guests.length} guest row(s) on the Guests tab — check the sheet.`,
-      );
-    }
+    // Song/Message are per-household — read them off any answered row.
+    const answered = paired.find((row) => row !== undefined);
 
     return {
       status: "found",
-      totalGuests,
       guests,
-      note: String(guestRows[0]?.get("Message") ?? "").trim(),
-      song: String(guestRows[0]?.get("Song") ?? "").trim(),
+      note: String(answered?.get("Message") ?? "").trim(),
+      song: String(answered?.get("Song") ?? "").trim(),
     };
   } catch (error) {
     console.error("[RSVP] Failed to look up invite:", error);
@@ -289,11 +319,12 @@ export async function lookupInvite(email: string): Promise<LookupResult> {
 }
 
 /**
- * Write an invite's responses onto its guest rows in the Guests tab.
+ * Record a household's responses on the Guests tab: update each person's
+ * existing row, or add one if they haven't responded before.
  *
- * Every guest row of the invite must be matched by a submitted response (and
- * vice versa) before anything is written — no partial updates. Rows are
- * matched by name, tolerating duplicate names by claiming each row once.
+ * The submitted guests must be exactly the people on the invitation (per the
+ * Invites tab) before anything is written — so a stale or tampered form can
+ * neither add strangers to the sheet nor leave a household half-recorded.
  */
 export async function saveInviteRsvp(
   email: string,
@@ -322,39 +353,54 @@ export async function saveInviteRsvp(
   try {
     const { guestsSheet, invitesSheet } = await openSheets(config);
 
-    const inviteRow = await findInviteRow(invitesSheet, email);
-    if (!inviteRow) return { status: "not-found" };
+    const invitees = await findInvitees(invitesSheet, email);
+    if (invitees.length === 0) return { status: "not-found" };
 
-    const guestRows = await findGuestRows(guestsSheet, email);
-    if (guestRows.length === 0 || guestRows.length !== guests.length) {
-      return { status: "mismatch" };
-    }
-
-    // Pair every submitted guest with a distinct sheet row before writing.
-    const claimed = new Set<GoogleSpreadsheetRow>();
-    const pairs: Array<[GoogleSpreadsheetRow, GuestEntry]> = [];
-    for (const guest of guests) {
-      const row = guestRows.find(
-        (r) => !claimed.has(r) && normalize(r.get("Name")) === normalize(guest.name),
+    // Match every invited person to a distinct submitted response.
+    if (guests.length !== invitees.length) return { status: "mismatch" };
+    const unclaimed = [...guests];
+    const responses: GuestEntry[] = [];
+    for (const person of invitees) {
+      const index = unclaimed.findIndex(
+        (g) => nameKey(g.name) === nameKey(person.name),
       );
-      if (!row) return { status: "mismatch" };
-      claimed.add(row);
-      pairs.push([row, guest]);
+      if (index === -1) return { status: "mismatch" };
+      responses.push(...unclaimed.splice(index, 1));
     }
+
+    const responseRows = await findResponseRows(guestsSheet, email);
+    const paired = pairWithResponses(invitees, responseRows);
 
     const respondedAt = new Date().toISOString();
-    for (const [row, guest] of pairs) {
+    const newRows: Array<Record<string, string>> = [];
+    for (const [i, person] of invitees.entries()) {
+      const guest = responses[i];
       const attending = guest.attending === "yes";
-      row.set("Attending", attending ? "Yes" : "No");
-      row.set("Meal", attending ? mealNameFromId(guest.mealId) : "");
-      row.set("Dietary", attending ? guest.dietary : "");
-      row.set("Song", extras.song);
-      row.set("Message", extras.note);
-      row.set("Timestamp", respondedAt);
-      // raw: write values as literal text — never as formulas. Without this,
-      // guest input starting with = + - or @ would be evaluated by Sheets
-      // (spreadsheet formula injection, e.g. IMPORTXML exfiltration).
-      await row.save({ raw: true });
+      const answers = {
+        Timestamp: respondedAt,
+        Attending: attending ? "Yes" : "No",
+        Meal: attending ? mealNameFromId(guest.mealId) : "",
+        Dietary: attending ? guest.dietary : "",
+        Song: extras.song,
+        Message: extras.note,
+      };
+
+      const row = paired[i];
+      if (row) {
+        row.assign(answers);
+        // raw: write values as literal text — never as formulas. Without this,
+        // guest input starting with = + - or @ would be evaluated by Sheets
+        // (spreadsheet formula injection, e.g. IMPORTXML exfiltration).
+        await row.save({ raw: true });
+      } else {
+        // Name and Email come from the Invites tab, never from the form.
+        newRows.push({ ...answers, Name: person.name, Email: person.email });
+      }
+    }
+
+    if (newRows.length > 0) {
+      // One append for all first-time responders; raw for the same reason.
+      await guestsSheet.addRows(newRows, { raw: true });
     }
 
     return { status: "saved" };

@@ -72,26 +72,21 @@ async function handleLookup(form: FormData): Promise<RsvpActionData> {
       email,
     };
   }
-  if (result.guests.length === 0) {
-    return {
-      step: "lookup",
-      error:
-        "We found your invitation, but no guests are listed on it yet — please reach out to us directly.",
-      email,
-    };
-  }
 
   return {
     step: "form",
     email,
-    totalGuests: result.totalGuests,
     guests: result.guests,
     note: result.note,
     song: result.song,
   };
 }
 
-/** Step 2 — validate the per-guest responses and write them to the sheet. */
+/**
+ * Step 2 — validate the per-guest responses and write them to the sheet.
+ * The names posted here are only used to line responses up with the people on
+ * the Invites tab; the store rejects any that aren't on the invitation.
+ */
 async function handleSubmit(form: FormData): Promise<RsvpActionData> {
   const email = String(form.get("inviteEmail") ?? "").trim();
   const guestCount = Number.parseInt(String(form.get("guestCount") ?? ""), 10);
@@ -145,14 +140,9 @@ async function handleSubmit(form: FormData): Promise<RsvpActionData> {
 
   const note = String(form.get("note") ?? "").trim().slice(0, 1000);
   const song = String(form.get("song") ?? "").trim().slice(0, 200);
-  const parsedTotal = Number.parseInt(String(form.get("totalGuests") ?? ""), 10);
-  const totalGuests =
-    Number.isFinite(parsedTotal) && parsedTotal > 0
-      ? Math.min(parsedTotal, MAX_GUESTS)
-      : guests.length;
 
   if (Object.keys(errors).length > 0) {
-    return { step: "form", email, totalGuests, guests, note, song, errors };
+    return { step: "form", email, guests, note, song, errors };
   }
 
   const result = await saveInviteRsvp(email, guests, { note, song });
@@ -168,7 +158,6 @@ async function handleSubmit(form: FormData): Promise<RsvpActionData> {
     return {
       step: "form",
       email,
-      totalGuests,
       guests,
       note,
       song,
