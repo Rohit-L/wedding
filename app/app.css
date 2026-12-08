@@ -303,6 +303,12 @@
 .story-flank-right {
   left: calc(50% + var(--half) + clamp(18px, 2.2vw, 36px));
 }
+.story-flank-right p {
+  pointer-events: auto;
+  cursor: text;
+  -webkit-user-select: text;
+  user-select: text;
+}
 .story-stage.is-swapping .story-flank {
   opacity: 0;
   transform: translateY(6px);
