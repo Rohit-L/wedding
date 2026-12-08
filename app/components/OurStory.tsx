@@ -72,7 +72,7 @@ export function OurStory() {
       title="Our Story"
       intro={
         <span className="font-display text-xl font-normal italic text-ink">
-          Our twelve years together.
+          Twelve years together.
         </span>
       }
       className={BURGUNDY_PANEL}
