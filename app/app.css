@@ -360,8 +360,12 @@
   position: relative;
   inset: auto;
   flex: none;
-  /* Just tall enough for the centre card (drawn 1.45x) and a little air. */
-  height: calc(var(--card-h) * 1.45 + 1.5rem);
+  /* Tall enough for the centre card (drawn 1.45x) and a little air, plus
+     room below for the side cards, which drop away down the arc. The extra is
+     handed back with a negative margin, so the layout is unchanged; it only
+     stops the scroller clipping the side photos. */
+  height: calc(var(--card-h) * 1.95 + 1.5rem);
+  margin-bottom: calc(var(--card-h) * -0.5);
 }
 /* Centre card's (scaled) top edge sits just below the text box. */
 .story-card { top: calc(var(--card-h) * 0.725 + 0.75rem); }

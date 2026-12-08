@@ -168,15 +168,21 @@ export function OurStory() {
       const room =
         screen - (header?.offsetHeight ?? 0) - (text?.offsetHeight ?? 0) - counterRoom;
       size = Math.min(size, (room - 24) / (1.45 * CARD_RATIO));
-      stage.style.setProperty("--size", `${Math.max(size, 72)}px`);
+      size = Math.max(size, 72);
+      stage.style.setProperty("--size", `${size}px`);
+      // The arc is drawn in proportion to the card, not the window: when the
+      // photos are held back (a very wide window, or a short one) the spacing
+      // and drop shrink with them instead of stretching out of proportion.
+      unit = Math.min(unit, size / 0.147);
 
-      if (width !== lastWidth) {
+      const nextStep = Math.round(unit * 0.24);
+      if (width !== lastWidth || nextStep !== step) {
         const index = Math.round(target);
         const first = lastWidth < 0;
         lastWidth = width;
         // One card of scroll = the gap between neighbouring cards, so the
         // photos track a finger or a drag one-to-one.
-        step = Math.round(unit * 0.24);
+        step = nextStep;
         stage.style.setProperty("--step", `${step}px`);
         // Keep the same photo centred when the scroll distances change.
         if (!first) scroller.scrollLeft = index * step;
