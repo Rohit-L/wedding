@@ -47,7 +47,7 @@ export function Travel() {
         The wedding party and family will be staying at Hotel Como and The Padel
         Resort. We suggest booking accommodations in the vicinity of these
         hotels, as shuttle service will be provided back to them at the end of
-        each wedding day. Here are some hotels we'd recommend.
+        each wedding day. We've included some nearby hotels for your convenience.
       </Step>
       <div className="mt-12 flex flex-wrap justify-center gap-x-8 gap-y-12">
         {hotels.map((hotel, i) => (
