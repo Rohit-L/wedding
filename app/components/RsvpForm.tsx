@@ -158,7 +158,7 @@ function LookupStep({
           autoComplete="email"
           required
           defaultValue={email}
-          className={inputClass}
+          className={`${inputClass} font-description font-extralight`}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "rsvp-email-error" : undefined}
         />
