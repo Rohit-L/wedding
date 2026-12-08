@@ -250,7 +250,8 @@
   box-shadow:
     0 1px 2px rgb(0 0 0 / 0.2),
     0 14px 34px -8px rgb(0 0 0 / 0.5);
-  will-change: transform;
+  /* No will-change: transform here — it pins the raster size, so a card
+     scaled up to the centre stays a blurry enlargement of its small self. */
   cursor: pointer;
   overflow: hidden;
 }
