@@ -5,7 +5,6 @@ import { BURGUNDY_PANEL } from "~/lib/panels";
 
 const N = story.length;
 /** Below this width the year and caption stack above the photos (see app.css). */
-const MOBILE_MAX = 760;
 /** Card height / width — 3:4 portrait. Keep in step with --ratio in app.css. */
 const CARD_RATIO = 4 / 3;
 /** Layout scale used for the server render, before the stage is measured. */
@@ -66,7 +65,7 @@ export function OurStory() {
   const areaRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
   /** Set by the carousel effect; scrolls the carousel so card `i` is centred. */
-  const goToRef = useRef<(i: number) => void>(() => {});
+  const goToRef = useRef<(i: number, wrap?: boolean) => void>(() => {});
   /** Index the carousel is easing towards (unrounded). */
   const targetRef = useRef(0);
   /** True while (and just after) a drag, so the drag's click is ignored. */
@@ -116,10 +115,22 @@ export function OurStory() {
     // card i sits at scrollLeft i * step (the snap points in app.css). Every
     // input just scrolls it; the browser handles swipes, momentum and snapping.
     const syncFromScroll = () => {
+      if (wrapping) return;
       target = clampIndex(scroller.scrollLeft / step);
       targetRef.current = target;
     };
-    const goTo = (i: number) => {
+    // Looping past either end: `pos` keeps easing on round to N (or -1), the
+    // same spot as card 0 (or the last card) since offsets wrap, then quietly
+    // resets to the real index.
+    let wrapping = false;
+    const goTo = (i: number, wrap = false) => {
+      if (wrap) {
+        wrapping = true;
+        target = i >= N ? N : -1;
+        targetRef.current = target;
+        return;
+      }
+      wrapping = false;
       scroller.scrollTo({
         left: clampIndex(Math.round(i)) * step,
         behavior: reduceMotion ? "auto" : "smooth",
@@ -147,15 +158,16 @@ export function OurStory() {
       const width = window.innerWidth;
       unit = Math.max(width, 820);
       let size = Math.min(Math.max(unit * 0.147, 150), 300);
-      const h = area.clientHeight;
-      // `size` is the card's width; its height is size * CARD_RATIO.
-      size = Math.min(size, (h * 0.48) / CARD_RATIO);
-      if (width > MOBILE_MAX) {
-        // Keep the text beside the centre card (which starts half the scaled
-        // card's height plus 0.35 card-widths above the card's centre line)
-        // inside the stage on short screens.
-        size = Math.min(size, (h * 0.46 - 12) / (0.725 * CARD_RATIO + 0.35));
-      }
+      // The page is about one screen tall: what is left under the heading,
+      // the caption and the counter is the room for the centre photo, which is
+      // drawn 1.45x its base size (`size` is its width; height = size * ratio).
+      const header = stage.parentElement?.querySelector<HTMLElement>(".story-header");
+      const text = stage.querySelector<HTMLElement>(".story-text");
+      const counterRoom = parseFloat(getComputedStyle(stage).paddingBottom) || 0;
+      const screen = Math.min(window.innerHeight - 67, 820);
+      const room =
+        screen - (header?.offsetHeight ?? 0) - (text?.offsetHeight ?? 0) - counterRoom;
+      size = Math.min(size, (room - 24) / (1.45 * CARD_RATIO));
       stage.style.setProperty("--size", `${Math.max(size, 72)}px`);
 
       if (width !== lastWidth) {
@@ -185,6 +197,16 @@ export function OurStory() {
         layout();
       } else if (pos !== target) {
         pos = target;
+        layout();
+      }
+      if (wrapping && Math.abs(target - pos) < 0.01) {
+        // Landed on the loop's far end: that is the card on the other end.
+        wrapping = false;
+        pos = target === N ? 0 : N - 1;
+        target = pos;
+        targetRef.current = pos;
+        scroller.scrollLeft = pos * step;
+        syncFromScroll();
         layout();
       }
       raf = requestAnimationFrame(tick);
@@ -263,6 +285,7 @@ export function OurStory() {
   // ── input: keyboard (on the stage) ──
   const onStageKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
     if (openRef.current !== null) return; // the viewer handles keys while open
+    if (targetRef.current < 0 || targetRef.current > N - 1) return; // mid-loop
     if (e.key === "ArrowRight") {
       goToRef.current(Math.round(targetRef.current) + 1);
       e.preventDefault();
@@ -274,7 +297,11 @@ export function OurStory() {
   };
 
   const stepCarousel = (dir: 1 | -1) => {
-    goToRef.current(Math.round(targetRef.current) + dir);
+    if (targetRef.current < 0 || targetRef.current > N - 1) return; // mid-loop
+    const next = Math.round(targetRef.current) + dir;
+    // Past either end, Next / Prev slide on round to the other end.
+    if (next >= N || next < 0) goToRef.current(next, true);
+    else goToRef.current(next);
   };
 
   const onCardClick = (i: number) => {
@@ -419,7 +446,6 @@ export function OurStory() {
               type="button"
               className="story-arrow"
               aria-label="Previous year"
-              disabled={active === 0}
               onClick={() => stepCarousel(-1)}
             >
               Prev
@@ -431,7 +457,6 @@ export function OurStory() {
               type="button"
               className="story-arrow"
               aria-label="Next year"
-              disabled={active === N - 1}
               onClick={() => stepCarousel(1)}
             >
               Next

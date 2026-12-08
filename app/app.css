@@ -157,12 +157,7 @@
    ────────────────────────────────────────────────────────────────────────── */
 .story-page {
   --story-nav: 67px; /* fixed nav height; matches html scroll-padding-top */
-  --story-gap: 2.5rem; /* extra room under "Twelve years together." */
-  height: min(calc(100vh - var(--story-nav) + var(--story-gap)), calc(820px + var(--story-gap)));
-  height: min(calc(100svh - var(--story-nav) + var(--story-gap)), calc(820px + var(--story-gap)));
-  min-height: 460px;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  --story-gap: 1.5rem; /* extra room under "Twelve years together." */
   overflow: hidden; /* side cards run off the edges */
   overflow: clip;
 }
@@ -180,6 +175,9 @@
   cursor: grab;
   user-select: none;
   -webkit-user-select: none;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 3.25rem; /* room for Prev / counter / Next */
 }
 .story-stage.is-dragging { cursor: grabbing; }
 .story-stage:focus-visible {
@@ -281,35 +279,43 @@
   pointer-events: none;
 }
 
-/* Text that follows the centre card: year to its left, caption to its right,
-   both starting above the card's top edge (clear of the falling side cards). */
-.story-flank {
-  --half: calc(var(--size) * 0.725); /* half the centre card's width (1.45x scale) */
-  --half-h: calc(var(--card-h) * 0.725); /* half its height */
-  --lift: calc(var(--size) * 0.12); /* how far above the card's top edge the text starts */
-  position: absolute;
-  top: calc(46% - var(--half-h) - var(--lift));
+/* Year and caption share one line under the photos: year | caption. */
+.story-text {
+  position: relative;
   z-index: 200;
-  width: min(30ch, calc(50% - var(--half) - 40px));
+  flex: none;
+  order: 2; /* under the photos */
+  height: 11.5rem; /* year, hairline and the longest caption */
+  padding: 1.25rem 1.5rem 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: stretch;
+  text-align: center;
   pointer-events: none;
   transition:
     opacity 0.28s ease,
     transform 0.28s ease;
 }
-.story-flank-left {
-  right: calc(50% + var(--half) + clamp(18px, 2.2vw, 36px));
-  text-align: right;
+.story-flank { flex: none; }
+/* Like a plaque: the year, a short hairline, then the caption, all centred. */
+.story-flank-left::after {
+  content: "";
+  display: block;
+  width: 2.5rem;
+  height: 1px;
+  margin: 0.7rem auto 0.8rem;
+  background: rgb(var(--color-ivory) / 0.5);
 }
-.story-flank-right {
-  left: calc(50% + var(--half) + clamp(18px, 2.2vw, 36px));
-}
+.story-flank-left .eyebrow { display: none; }
+.story-flank-right { max-width: 19rem; }
 .story-flank-right p {
   pointer-events: auto;
   cursor: text;
   -webkit-user-select: text;
   user-select: text;
 }
-.story-stage.is-swapping .story-flank {
+.story-stage.is-swapping .story-text {
   opacity: 0;
   transform: translateY(6px);
 }
@@ -349,42 +355,24 @@
   cursor: default;
 }
 
+.story-scroller {
+  order: 1;
+  position: relative;
+  inset: auto;
+  flex: none;
+  /* Just tall enough for the centre card (drawn 1.45x) and a little air. */
+  height: calc(var(--card-h) * 1.45 + 1.5rem);
+}
+/* Centre card's (scaled) top edge sits just below the text box. */
+.story-card { top: calc(var(--card-h) * 0.725 + 0.75rem); }
+
 @media (max-width: 760px) {
-  /* No room beside the card: year and caption stack above the photos. */
-  .story-stage {
-    display: flex;
-    flex-direction: column;
-  }
-  .story-text {
-    position: relative;
-    z-index: 200;
-    flex: none;
-    height: 12.5rem; /* year + longest caption (3 lines) */
-    padding: 3.5rem 1.25rem 0;
-    text-align: center;
-  }
-  .story-flank {
-    position: static;
-    width: auto;
-    text-align: center;
-  }
-  .story-flank-right {
-    max-width: 34ch;
-    margin: 0.5rem auto 0;
-  }
-  .story-scroller {
-    position: relative;
-    inset: auto;
-    flex: 1;
-    min-height: 0;
-  }
-  /* Centre card's (scaled) top edge sits just below the text box. */
-  .story-card { top: calc(var(--card-h) * 0.725 + 0.75rem); }
+  .story-text { padding: 1.25rem 1.25rem 0; }
 }
 
 /* Narrow phones wrap the longest caption to ~6 lines. */
 @media (max-width: 520px) {
-  .story-text { height: 11.5rem; }
+  .story-text { height: 12.5rem; }
 }
 
 /* Short phones (most have ~660px of visible height): tighten the heading and
@@ -398,13 +386,6 @@
   .story-page .story-header p {
     margin-top: 0.5rem;
   }
-  .story-text {
-    height: 10.5rem;
-    padding-top: 2.5rem;
-  }
-}
-@media (max-width: 520px) and (max-height: 720px) {
-  .story-text { height: 10rem; }
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
