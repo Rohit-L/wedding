@@ -157,14 +157,17 @@
    ────────────────────────────────────────────────────────────────────────── */
 .story-page {
   --story-nav: 67px; /* fixed nav height; matches html scroll-padding-top */
-  height: min(calc(100vh - var(--story-nav)), 820px);
-  height: min(calc(100svh - var(--story-nav)), 820px);
+  --story-gap: 2.5rem; /* extra room under "Twelve years together." */
+  height: min(calc(100vh - var(--story-nav) + var(--story-gap)), calc(820px + var(--story-gap)));
+  height: min(calc(100svh - var(--story-nav) + var(--story-gap)), calc(820px + var(--story-gap)));
   min-height: 460px;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   overflow: hidden; /* side cards run off the edges */
   overflow: clip;
 }
+
+.story-page .story-header { padding-bottom: var(--story-gap); }
 
 .story-stage {
   --size: 176px; /* base card width; measured in JS */
@@ -243,8 +246,9 @@
   height: var(--card-h);
   margin: calc(var(--card-h) / -2) 0 0 calc(var(--size) / -2);
   padding: 0;
-  border: 3px solid rgb(var(--color-ivory));
-  background: rgb(var(--color-accent-soft));
+  /* Framed like a print: a thin ivory line with a burgundy mat around the photo. */
+  border: 1px solid rgb(var(--color-ivory) / 0.5);
+  background: rgb(72 17 30);
   box-shadow:
     0 1px 2px rgb(0 0 0 / 0.2),
     0 14px 34px -8px rgb(0 0 0 / 0.5);
@@ -259,8 +263,9 @@
 }
 .story-card .story-art {
   position: absolute;
-  inset: 0;
-  transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  inset: 8px;
+  overflow: hidden;
+  transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 /* The photo grows inside its frame; the frame itself stays the same size. */
 .story-card:hover .story-art,
@@ -281,7 +286,7 @@
 .story-flank {
   --half: calc(var(--size) * 0.725); /* half the centre card's width (1.45x scale) */
   --half-h: calc(var(--card-h) * 0.725); /* half its height */
-  --lift: calc(var(--size) * 0.35); /* how far above the card's top edge the text starts */
+  --lift: calc(var(--size) * 0.12); /* how far above the card's top edge the text starts */
   position: absolute;
   top: calc(46% - var(--half-h) - var(--lift));
   z-index: 200;
@@ -311,14 +316,14 @@
   transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 1.25rem;
   font-variant-numeric: tabular-nums;
   cursor: default;
 }
 .story-arrow {
   display: grid;
   place-items: center;
-  width: 2rem;
+  min-width: 2.5rem;
   height: 2rem;
   cursor: pointer;
   transition: opacity 0.2s ease;
@@ -348,8 +353,8 @@
     position: relative;
     z-index: 200;
     flex: none;
-    height: 12.5rem;
-    padding: 1.25rem 1.25rem 0;
+    height: 12.5rem; /* year + longest caption (3 lines) */
+    padding: 3.5rem 1.25rem 0;
     text-align: center;
   }
   .story-flank {
@@ -367,7 +372,13 @@
     flex: 1;
     min-height: 0;
   }
-  .story-card { top: 42%; }
+  /* Centre card's (scaled) top edge sits just below the text box. */
+  .story-card { top: calc(var(--card-h) * 0.725 + 0.75rem); }
+}
+
+/* Narrow phones wrap the longest caption to ~6 lines. */
+@media (max-width: 520px) {
+  .story-text { height: 11.5rem; }
 }
 
 /* Short phones (most have ~660px of visible height): tighten the heading and
@@ -382,9 +393,12 @@
     margin-top: 0.5rem;
   }
   .story-text {
-    height: 11rem;
-    padding-top: 0.5rem;
+    height: 10.5rem;
+    padding-top: 2.5rem;
   }
+}
+@media (max-width: 520px) and (max-height: 720px) {
+  .story-text { height: 10rem; }
 }
 
 /* ──────────────────────────────────────────────────────────────────────────

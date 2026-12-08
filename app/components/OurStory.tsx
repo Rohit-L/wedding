@@ -24,21 +24,25 @@ function offsetFrom(i: number, pos: number) {
 
 /**
  * The arc: a card's place is a pure function of its distance `d` (in cards)
- * from the centre slot. Cards spread out, drop away and tilt along the curve;
- * the centre card stands upright and larger.
+ * from the centre slot. Cards spread out and drop away along the curve while
+ * staying level; the centre card is larger.
  */
 function arcStyle(d: number, unit: number): CSSProperties {
   const a = Math.abs(d);
   const s = Math.sign(d);
   const x = s * unit * 0.24 * Math.pow(a, 0.8); // spread, tightening outward
   const y = unit * 0.046 * a; // drop away from the centre
-  const r = s * 7.5 * Math.pow(a, 0.9); // tilt along the curve
+  const r = 0; // photos stay level: depth comes from size, drop and fade
   const k = 1 + 0.45 * Math.max(0, 1 - a); // centre card is larger
   return {
     transform: `translate(${round(x)}px, ${round(y)}px) rotate(${round(r)}deg) scale(${round(k)})`,
     zIndex: 100 - Math.round(a * 10),
-    // The cards furthest round the back fade out where the two ends meet.
-    opacity: a > N / 2 - 0.5 ? round(Math.max(0, (N / 2 - a) * 2)) : 1,
+    // Photos dim as they move away from the centre, so it is the clear focus;
+    // the cards furthest round the back fade out where the two ends meet.
+    opacity: round(
+      Math.min(1, Math.max(0.22, 1 - 0.5 * a)) *
+        (a > N / 2 - 0.5 ? Math.max(0, (N / 2 - a) * 2) : 1),
+    ),
   };
 }
 
@@ -177,7 +181,7 @@ export function OurStory() {
       const diff = target - pos;
       if (Math.abs(diff) > 0.0005) {
         // Time-based easing, so the motion is the same at any frame rate.
-        pos = reduceMotion ? target : pos + diff * (1 - Math.exp(-dt / 100));
+        pos = reduceMotion ? target : pos + diff * (1 - Math.exp(-dt / 220));
         layout();
       } else if (pos !== target) {
         pos = target;
@@ -312,9 +316,12 @@ export function OurStory() {
   const viewing = open === null ? null : story[open];
 
   return (
-    <section id="our-story" className={BURGUNDY_PANEL}>
+    <section
+      id="our-story"
+      className={`py-24 sm:py-28 md:py-36 ${BURGUNDY_PANEL}`}
+    >
       <div className="story-page">
-        <header className="story-header px-6 pb-2 pt-8 text-center sm:pt-10">
+        <header className="story-header px-6 pb-2 pt-0 text-center">
           <h2 className="font-display text-[clamp(1.75rem,3.6vw,2.75rem)] font-medium uppercase leading-[1.1] tracking-[0.14em]">
             Our Story
           </h2>
@@ -415,9 +422,7 @@ export function OurStory() {
               disabled={active === 0}
               onClick={() => stepCarousel(-1)}
             >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M15 5l-7 7 7 7" />
-              </svg>
+              Prev
             </button>
             <span aria-hidden="true">
               {pad(active + 1)} / {pad(N)}
@@ -429,9 +434,7 @@ export function OurStory() {
               disabled={active === N - 1}
               onClick={() => stepCarousel(1)}
             >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M9 5l7 7-7 7" />
-              </svg>
+              Next
             </button>
           </div>
         </div>

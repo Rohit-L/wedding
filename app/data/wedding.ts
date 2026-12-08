@@ -313,11 +313,11 @@ export type StoryMoment = {
 export const story: StoryMoment[] = [
   { year: "2014", caption: "We met freshman year of college at UC Berkeley, when we lived on the same dormitory floor, and started dating in November.", photo: "/images/2014.jpg", focus: "50% 0%" },
   { year: "2015", caption: "We took a lot of classes together because we were both EECS majors. We also took our first trip together, to San Diego.", photo: "/images/2015.jpg", focus: "50% 45%" },
-  { year: "2016", caption: "We both interned at the same company over the summer and got to spend it in Santa Barbara. We also took our first international trip together, to Mexico.", photo: "/images/2016.jpg", focus: "80% 50%" },
+  { year: "2016", caption: "We both interned at the same company over the summer and got to spend it in Santa Barbara. We also took our first international trip together, to Mexico.", photo: "/images/2016.jpg", focus: "65% 50%" },
   { year: "2017", caption: "Rohit graduated college and started working at Wish. It was also the year Rohit was introduced to Odesza, who went on to become one of his favorite artists.", photo: "/images/2017.jpg", focus: "50% 100%" },
   { year: "2018", caption: "Sophia graduated college and moved to San Jose for her job while Rohit was living in San Francisco. Sophia would drive to San Francisco almost every weekend.", photo: "/images/2018.jpg" },
   { year: "2019", caption: "We had a lot of fun going to music festivals, including our first Coachella. Sophia also moved to San Francisco, closing the gap between us.", photo: "/images/2019.jpg", focus: "50% 20%" },
-  { year: "2020", caption: "Rohit got Coco and we also started learning how to ski.", photo: "/images/2020.jpg", focus: "66% 50%" },
+  { year: "2020", caption: "Rohit got Coco and we also started learning how to ski.", photo: "/images/2020.jpg", focus: "52% 50%" },
   { year: "2021", caption: "We started long distance when Rohit moved to Los Angeles and Sophia moved to New York.", photo: "/images/2021.jpg", focus: "50% 60%" },
   { year: "2022", caption: "We took turns flying across the country to visit each other. We also went to our first Tomorrowland, which is still our favorite music festival.", photo: "/images/2022.jpg", focus: "50% 60%" },
   { year: "2023", caption: "We kept up our long distance relationship and found ways to see each other at all kinds of events.", photo: "/images/2023.jpg", focus: "50% 55%" },
