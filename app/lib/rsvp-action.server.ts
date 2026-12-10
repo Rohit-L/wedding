@@ -1,9 +1,10 @@
-import type { Route } from "./+types/rsvp";
-
-import { Rsvp } from "~/components/Rsvp";
-import { SiteNav } from "~/components/SiteNav";
+/**
+ * Server-only: the RSVP form's handler. The form lives in the RSVP section of
+ * the home page and posts here through that route's `action` (see
+ * routes/home.tsx), with an `intent` of `lookup` or `submit`.
+ */
 import type { GuestEntry, RsvpActionData } from "~/components/RsvpForm";
-import { couple, mealOptions } from "~/data/wedding";
+import { mealOptions } from "~/data/wedding";
 import { requireGuest } from "~/lib/auth.server";
 import { sendRsvpConfirmation } from "~/lib/email.server";
 import { lookupInvite, saveInviteRsvp } from "~/lib/rsvp-store.server";
@@ -11,30 +12,14 @@ import { lookupInvite, saveInviteRsvp } from "~/lib/rsvp-store.server";
 /** Sanity cap on submitted party size — real invites are far smaller. */
 const MAX_GUESTS = 20;
 
-export const meta: Route.MetaFunction = () => [
-  { title: `RSVP · ${couple.combined}` },
-  {
-    name: "description",
-    content: `Let ${couple.combined} know whether you can celebrate with them.`,
-  },
-  // Leaf meta replaces root meta entirely, so re-declare the browser-chrome
-  // color to match the rest of the site.
-  { name: "theme-color", content: "#fbfaf8" },
-];
-
-export async function loader({ request }: Route.LoaderArgs) {
-  const guest = await requireGuest(request);
-  return { showRegistry: guest.showRegistry };
-}
-
 /**
  * The RSVP always belongs to the signed-in guest: the invitation is found by
  * the email they entered at the door (in their session), never one posted
  * with the form — so nobody can open or answer another household's RSVP.
  */
-export async function action({
-  request,
-}: Route.ActionArgs): Promise<RsvpActionData> {
+export async function handleRsvpAction(
+  request: Request,
+): Promise<RsvpActionData> {
   const guest = await requireGuest(request);
 
   const form = await request.formData();
@@ -42,10 +27,10 @@ export async function action({
 
   if (intent === "lookup") return handleLookup(guest.email);
   if (intent === "submit") {
-    // The link in the confirmation email: this same site's RSVP page. Behind
-    // the host's proxy the request can read as plain http, so force https
-    // everywhere but local dev.
-    const rsvpUrl = new URL("/rsvp", request.url);
+    // The link in the confirmation email: the RSVP section of this same
+    // site's home page. Behind the host's proxy the request can read as plain
+    // http, so force https everywhere but local dev.
+    const rsvpUrl = new URL("/#rsvp", request.url);
     if (!["localhost", "127.0.0.1", "[::1]"].includes(rsvpUrl.hostname)) {
       rsvpUrl.protocol = "https:";
     }
@@ -173,15 +158,4 @@ async function handleSubmit(
     accepted: guests.filter((g) => g.attending === "yes").map((g) => g.name),
     declined: guests.filter((g) => g.attending === "no").map((g) => g.name),
   };
-}
-
-export default function RsvpPage({ loaderData }: Route.ComponentProps) {
-  return (
-    <div className="flex min-h-screen flex-col">
-      <SiteNav showRegistry={loaderData.showRegistry} />
-      <main id="main" className="flex-1 pt-20">
-        <Rsvp light={!loaderData.showRegistry} />
-      </main>
-    </div>
-  );
 }

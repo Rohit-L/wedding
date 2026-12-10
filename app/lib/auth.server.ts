@@ -56,7 +56,7 @@ function enterPath(request: Request): string {
 /**
  * Returns the signed-in guest, or throws a redirect to `/enter`. The
  * originally requested path rides along as `?redirectTo=` so the guest lands
- * back where they were headed (e.g. a `/rsvp` link from an invitation).
+ * back where they were headed.
  *
  * The email is re-checked against the Invites tab (briefly cached) each time:
  * someone taken off the list is signed out, and a change to their "Show

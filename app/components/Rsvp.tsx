@@ -4,7 +4,7 @@ import { RsvpForm } from "./RsvpForm";
 import { Section } from "./Section";
 
 /**
- * The RSVP section. It is a burgundy panel by default; `light` drops the panel
+ * The RSVP section of the home page. It is a burgundy panel by default; `light` drops the panel
  * for the plain page background. Guests who don't see the Registry get the
  * light version, so RSVP doesn't sit burgundy-on-burgundy against Our Story.
  */

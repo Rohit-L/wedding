@@ -4,8 +4,8 @@ A wedding site built with
 [React Router v7](https://reactrouter.com/) (framework mode, SSR) and
 [Tailwind CSS](https://tailwindcss.com/). The home page includes a full-bleed
 photo hero with a live countdown, the schedule of events, travel info, a
-registry, and an FAQ; the RSVP form (with per-guest meal selection) lives on
-its own page at `/rsvp`.
+registry, an FAQ, and the RSVP form, which opens the signed-in guest's
+invitation.
 
 ## Editing your details
 
@@ -106,9 +106,10 @@ If a tab's first row is blank the header row is seeded automatically; if a tab
 is missing required columns, writes fail loudly rather than corrupting your
 data.
 
-RSVPs live on their own page at [`/rsvp`](app/routes/rsvp.tsx) (linked from the
-nav's RSVP button), with the same header and footer as the home page. The form
-posts to that route's `action` (intents `lookup` and `submit`), which always
+The RSVP form is a section of the home page (`/#rsvp`, linked from the nav's
+RSVP button). It posts to the home route's `action` (intents `lookup` and
+`submit`), handled in
+[`app/lib/rsvp-action.server.ts`](app/lib/rsvp-action.server.ts), which always
 uses the signed-in guest's email (never one sent with the form), validates
 everything and calls
 [`lookupInvite` / `saveInviteRsvp`](app/lib/rsvp-store.server.ts). If the

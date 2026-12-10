@@ -28,6 +28,13 @@ export type RsvpActionData =
   /** Saved. */
   | { step: "done"; accepted: string[]; declined: string[] };
 
+/**
+ * Where the form posts: the home route's `action` (`?index` addresses an index
+ * route). The `#rsvp` only matters without JavaScript, where the reply is a
+ * full page load — it brings the guest back to this section.
+ */
+const RSVP_ACTION = "/?index#rsvp";
+
 const labelClass =
   "block text-xs font-medium uppercase tracking-[0.12em] text-muted";
 const inputClass =
@@ -104,7 +111,7 @@ export function RsvpForm() {
   // Open the guest's invitation as soon as the page is up.
   useEffect(() => {
     if (data === undefined && fetcher.state === "idle") {
-      fetcher.submit({ intent: "lookup" }, { method: "post", action: "/rsvp" });
+      fetcher.submit({ intent: "lookup" }, { method: "post", action: RSVP_ACTION });
     }
     // Once, on arrival.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -159,7 +166,7 @@ function OpeningStep() {
       </p>
       {/* Without JavaScript the invitation can't open itself. */}
       <noscript>
-        <form method="post" action="/rsvp" className="mt-6">
+        <form method="post" action={RSVP_ACTION} className="mt-6">
           <input type="hidden" name="intent" value="lookup" />
           <button type="submit" className="btn btn-ghost">
             Open your RSVP
@@ -182,7 +189,7 @@ function ErrorStep({
   return (
     <div className="mx-auto max-w-md space-y-6 text-center">
       <FormErrorBanner>{error}</FormErrorBanner>
-      <fetcher.Form method="post" action="/rsvp">
+      <fetcher.Form method="post" action={RSVP_ACTION}>
         <input type="hidden" name="intent" value="lookup" />
         <button type="submit" disabled={busy} className="btn btn-ghost">
           {busy ? "One moment…" : "Try again"}
@@ -241,7 +248,7 @@ function GuestFormStep({
 
   return (
     <div className="mx-auto max-w-xl">
-    <fetcher.Form method="post" action="/rsvp">
+    <fetcher.Form method="post" action={RSVP_ACTION}>
       <input type="hidden" name="intent" value="submit" />
       <input type="hidden" name="guestCount" value={entries.length} />
 
@@ -419,7 +426,7 @@ function DonePanel({
       </div>
 
       <div className="mt-8 flex justify-center">
-        <fetcher.Form method="post" action="/rsvp">
+        <fetcher.Form method="post" action={RSVP_ACTION}>
           <input type="hidden" name="intent" value="lookup" />
           <button type="submit" disabled={busy} className="btn btn-ghost">
             {busy ? "One moment…" : "Make a change"}

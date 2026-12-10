@@ -84,8 +84,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * Scrolls to the `#section` element after cross-page navigations (e.g. the
- * nav's "Events" link on /rsvp goes to /#events). ScrollRestoration
+ * Scrolls to the `#section` element after cross-page navigations (e.g.
+ * signing in at /enter and landing on /#rsvp). ScrollRestoration
  * handles same-page hash links but not hashes on a new pathname.
  */
 function ScrollToHash() {

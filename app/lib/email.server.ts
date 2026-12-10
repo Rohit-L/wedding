@@ -26,7 +26,7 @@ export type RsvpEmail = {
   guests: GuestEntry[];
   note: string;
   song: string;
-  /** Where the guest can change their response, e.g. https://example.com/rsvp */
+  /** Where the guest can change their response, e.g. https://example.com/#rsvp */
   rsvpUrl: string;
 };
 

@@ -10,11 +10,17 @@ import { Schedule } from "~/components/Schedule";
 import { SiteNav } from "~/components/SiteNav";
 import { Travel } from "~/components/Travel";
 import { requireGuest } from "~/lib/auth.server";
+import { handleRsvpAction } from "~/lib/rsvp-action.server";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const guest = await requireGuest(request);
   // Only what the page needs: whether this household sees the registry.
   return { showRegistry: guest.showRegistry };
+}
+
+/** The RSVP form (in the RSVP section below) posts here, as `/?index`. */
+export async function action({ request }: Route.ActionArgs) {
+  return handleRsvpAction(request);
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
