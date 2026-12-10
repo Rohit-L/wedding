@@ -600,13 +600,58 @@ body:has(.gate-page) {
   }
 }
 
-/* Arriving from the email gate: the names and date ease in over the same
+/* Arriving from the email gate: the menu and the date ease in over the same
    photo the gate was showing, so unlocking reads as the page opening. */
 @keyframes hero-in {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
 }
 .hero-in { animation: hero-in 1.1s ease-out 0.15s both; }
+/* The date waits for the names to be written (below); Hero.tsx sets the
+   exact wait to match the pen. */
+.hero-in-late { animation-delay: 0.9s; }
+
+/* The names are written in by hand. Hero.tsx draws them in an SVG behind a
+   mask made of pen strokes that follow each letter (app/data/heroPen.ts), and
+   each stroke is drawn in turn: its dash (as long as the stroke, thanks to
+   pathLength="1") slides from just off the stroke's start to cover it. Each
+   stroke's wait and duration are set inline. At rest every stroke is fully
+   drawn, so the names show whole when nothing animates. */
+@keyframes hero-pen {
+  from { stroke-dashoffset: 1.001; }
+}
+.hero-pen path {
+  stroke-dasharray: 1 2;
+  animation: hero-pen linear backwards;
+}
+/* The dots of the i's are too short to dash (Safari shows them from the
+   start), so they fade in quickly when their turn comes. */
+@keyframes hero-pen-dab {
+  from { opacity: 0; }
+}
+.hero-pen path.hero-pen-dot {
+  stroke-dasharray: none;
+  animation-name: hero-pen-dab;
+}
+/* A full cover over the mask that appears the moment the pen finishes. */
+.hero-pen-done { animation: hero-pen-dab 1ms linear backwards; }
+
+/* The hero photo drifts closer, very slowly, and then rests. It starts at its
+   true size, so arriving from the email gate (the same photo, still) is
+   seamless. */
+@keyframes hero-zoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.07); }
+}
+.hero-zoom {
+  transform-origin: 50% 42%;
+  animation: hero-zoom 28s cubic-bezier(0.3, 0.3, 0.5, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .hero-in { animation: none; }
+  .hero-in,
+  .hero-pen path,
+  .hero-pen path.hero-pen-dot,
+  .hero-pen-done,
+  .hero-zoom { animation: none; }
 }
