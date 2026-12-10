@@ -413,7 +413,7 @@ function DonePanel({
           <p>
             {allDeclined ? (
               <>
-                Thank you for letting us know. We'll miss you.
+                Thank you for letting us know. Your presence will be missed.
               </>
             ) : (
               <>
