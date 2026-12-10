@@ -84,6 +84,45 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 /**
+ * Runs `realign` each time the page's height changes, until the guest touches
+ * the page or ten seconds pass. The RSVP form opens a moment after the page
+ * does and grows by a screen or more, moving everything below it; this is how
+ * the page is kept where it should be meanwhile. Returns a function that
+ * stops it early.
+ */
+function whilePageSettles(realign: () => void) {
+  let height = document.body.offsetHeight;
+  const observer = new ResizeObserver(() => {
+    const now = document.body.offsetHeight;
+    if (now === height) return;
+    height = now;
+    realign();
+  });
+  observer.observe(document.body);
+
+  // touchmove too: a finger can already be down when this starts.
+  const inputs = ["touchstart", "touchmove", "wheel", "keydown", "pointerdown"] as const;
+  const stop = () => {
+    observer.disconnect();
+    window.clearTimeout(timer);
+    for (const type of inputs) window.removeEventListener(type, stop, true);
+  };
+  for (const type of inputs) {
+    window.addEventListener(type, stop, { capture: true, passive: true });
+  }
+  const timer = window.setTimeout(stop, 10000);
+  return stop;
+}
+
+/** How this document was reached: a fresh visit, a reload, or back/forward. */
+function arrivalType() {
+  const entry = performance.getEntriesByType("navigation")[0] as
+    | PerformanceNavigationTiming
+    | undefined;
+  return entry?.type;
+}
+
+/**
  * Scrolls to the `#section` element after cross-page navigations (e.g.
  * signing in at /enter and landing on /#rsvp). ScrollRestoration
  * handles same-page hash links but not hashes on a new pathname.
@@ -110,37 +149,78 @@ function ScrollToHash() {
     if (navigationType === "POP") {
       // Back/forward and reloads: ScrollRestoration puts the page back where
       // it was. Only a fresh visit to a link with a #section goes to it.
-      const entry = performance.getEntriesByType("navigation")[0] as
-        | PerformanceNavigationTiming
-        | undefined;
-      if (!first || entry?.type !== "navigate") return;
+      if (!first || arrivalType() !== "navigate") return;
       target.scrollIntoView({ behavior: "instant" });
     } else {
       target.scrollIntoView();
     }
 
+    // Only when the section itself has moved: one above the RSVP form stays
+    // where it is, and is left alone.
     const top = () => target.getBoundingClientRect().top + window.scrollY;
     let was = top();
-    const settle = new ResizeObserver(() => {
+    return whilePageSettles(() => {
       const now = top();
       if (Math.abs(now - was) < 1) return;
       was = now;
       target.scrollIntoView({ behavior: "instant" });
     });
-    settle.observe(document.body);
-
-    const inputs = ["touchstart", "wheel", "keydown", "pointerdown"] as const;
-    const stop = () => {
-      settle.disconnect();
-      window.clearTimeout(timer);
-      for (const type of inputs) window.removeEventListener(type, stop, true);
-    };
-    for (const type of inputs) {
-      window.addEventListener(type, stop, { capture: true, passive: true });
-    }
-    const timer = window.setTimeout(stop, 10000);
-    return stop;
   }, [hash, key, navigationType]);
+  return null;
+}
+
+const LEFT_AT = "left-at";
+
+/**
+ * Keeps a reloaded page where the guest left it. ScrollRestoration puts the
+ * page back before the RSVP form has opened; when it then opens, a browser
+ * that keeps the same content in view moves the page down by the form's
+ * height, a screen or more past where the guest was. So the position is noted
+ * on the way out and held on the way back in.
+ */
+function KeepPlaceOnReload() {
+  const { key } = useLocation();
+  const keyRef = useRef(key);
+  keyRef.current = key;
+  useEffect(() => {
+    const note = () => {
+      try {
+        sessionStorage.setItem(
+          LEFT_AT,
+          JSON.stringify({ key: keyRef.current, href: location.href, y: window.scrollY }),
+        );
+      } catch {
+        // Private browsing can refuse storage; the page just isn't held.
+      }
+    };
+    window.addEventListener("pagehide", note);
+
+    let stop: (() => void) | undefined;
+    const arrival = arrivalType();
+    if (arrival === "reload" || arrival === "back_forward") {
+      try {
+        const left = JSON.parse(sessionStorage.getItem(LEFT_AT) ?? "null");
+        // The first screen has nothing above it that grows.
+        if (
+          left?.key === keyRef.current &&
+          left.href === location.href &&
+          left.y >= window.innerHeight
+        ) {
+          stop = whilePageSettles(() => {
+            if (Math.abs(window.scrollY - left.y) > 1) {
+              window.scrollTo({ top: left.y, behavior: "instant" });
+            }
+          });
+        }
+      } catch {
+        // Unreadable note: leave the page where the browser put it.
+      }
+    }
+    return () => {
+      window.removeEventListener("pagehide", note);
+      stop?.();
+    };
+  }, []);
   return null;
 }
 
@@ -157,6 +237,7 @@ export default function App() {
   return (
     <>
       <ScrollToHash />
+      <KeepPlaceOnReload />
       <Outlet />
     </>
   );
