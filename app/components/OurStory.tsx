@@ -76,8 +76,11 @@ export function OurStory() {
   const areaRef = useRef<HTMLDivElement>(null);
   const rulerRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  /** Set by the carousel effect; scrolls the carousel so card `i` is centred. */
-  const goToRef = useRef<(i: number, wrap?: boolean) => void>(() => {});
+  /** Set by the carousel effect; scrolls the carousel so card `i` is centred
+   *  (round whichever end is nearer, so it loops). */
+  const goToRef = useRef<(i: number) => void>(() => {});
+  /** Set by the carousel effect; moves one card on, looping past either end. */
+  const stepRef = useRef<(dir: 1 | -1) => void>(() => {});
   /** Index the carousel is easing towards (unrounded). */
   const targetRef = useRef(0);
   /** True while (and just after) a drag, so the drag's click is ignored. */
@@ -121,44 +124,59 @@ export function OurStory() {
     let step = 1; // sideways scroll distance per card
     let lastWidth = -1;
 
-    const clampIndex = (i: number) => Math.min(N - 1, Math.max(0, i));
+    // The scroller holds three laps of the photos (see the snap points below),
+    // and starts on the middle one: card i of the middle lap sits at scrollLeft
+    // (i + N) * step. Scrolling off either lap's end just lands on the next
+    // lap, and once it settles the scroller is moved back by whole laps — the
+    // cards look identical a lap away — so the carousel never runs out.
+    // `target` / `pos` are counted in cards from the middle lap's first card,
+    // so they run past 0..N-1; the arc wraps them (see offsetFrom).
+    const minIndex = -N;
+    const maxIndex = 2 * N - 1;
+    const clampIndex = (i: number) => Math.min(maxIndex, Math.max(minIndex, i));
 
-    // The scroller's horizontal scroll position is the single source of truth:
-    // card i sits at scrollLeft i * step (the snap points in app.css). Every
-    // input just scrolls it; the browser handles swipes, momentum and snapping.
+    // The scroller's horizontal scroll position is the single source of truth.
+    // Every input just scrolls it; the browser handles swipes, momentum and
+    // snapping.
     const syncFromScroll = () => {
-      if (wrapping) return;
-      target = clampIndex(scroller.scrollLeft / step);
+      target = scroller.scrollLeft / step - N;
       targetRef.current = target;
     };
-    // Looping past either end: `pos` keeps easing on round to N (or -1), the
-    // same spot as card 0 (or the last card) since offsets wrap, then quietly
-    // resets to the real index.
-    let wrapping = false;
-    const goTo = (i: number, wrap = false) => {
-      if (wrap) {
-        wrapping = true;
-        target = i >= N ? N : -1;
-        targetRef.current = target;
-        return;
-      }
-      if (wrapping) {
-        // Asked for a card while still looping round: finish the loop at once
-        // (the cards don't move — offsets wrap) so the scroll starts from the
-        // end the carousel is arriving at, not the one it left.
-        wrapping = false;
-        const landed = target >= N ? 0 : N - 1;
-        pos += landed - target;
-        target = landed;
-        targetRef.current = landed;
-        scroller.scrollLeft = landed * step;
-      }
+
+    // Move the scroller (and everything counted from it) by whole laps so it is
+    // back on the middle one. Nothing visible changes. Not done mid-glide: a
+    // scroll that is set while it is animating stops the animation.
+    let dragStartShift: (shift: number) => void = () => {};
+    const recenter = () => {
+      const shift = -Math.floor(target / N) * N;
+      if (!shift) return;
+      scroller.scrollLeft += shift * step;
+      pos += shift;
+      target += shift;
+      targetRef.current = target;
+      dragStartShift(shift * step);
+    };
+    let idle = 0;
+    const onScroll = () => {
+      syncFromScroll();
+      window.clearTimeout(idle);
+      // Settled (or, very rarely, about to run off the end of the three laps).
+      if (target < minIndex + 2 || target > maxIndex - 2) recenter();
+      else idle = window.setTimeout(recenter, 160);
+    };
+
+    const goTo = (i: number) => {
       scroller.scrollTo({
-        left: clampIndex(Math.round(i)) * step,
+        left: (clampIndex(Math.round(i)) + N) * step,
         behavior: reduceMotion ? "auto" : "smooth",
       });
     };
-    goToRef.current = goTo;
+    // Card `i` (0..N-1) by the shorter way round.
+    goToRef.current = (i) => {
+      const here = Math.round(target);
+      goTo(here + offsetFrom(i, here));
+    };
+    stepRef.current = (dir) => goTo(Math.round(target) + dir);
 
     const layout = () => {
       for (let i = 0; i < N; i++) {
@@ -207,14 +225,14 @@ export function OurStory() {
       const nextStep = Math.round(unit * 0.24);
       if (width !== lastWidth || nextStep !== step) {
         const index = Math.round(target);
-        const first = lastWidth < 0;
         lastWidth = width;
         // One card of scroll = the gap between neighbouring cards, so the
         // photos track a finger or a drag one-to-one.
         step = nextStep;
         stage.style.setProperty("--step", `${step}px`);
-        // Keep the same photo centred when the scroll distances change.
-        if (!first) scroller.scrollLeft = index * step;
+        // Keep the same photo centred when the scroll distances change (and
+        // start on the middle lap).
+        scroller.scrollLeft = (index + N) * step;
       }
       syncFromScroll();
     };
@@ -234,16 +252,6 @@ export function OurStory() {
         pos = target;
         layout();
       }
-      if (wrapping && Math.abs(target - pos) < 0.01) {
-        // Landed on the loop's far end: that is the card on the other end.
-        wrapping = false;
-        pos = target === N ? 0 : N - 1;
-        target = pos;
-        targetRef.current = pos;
-        scroller.scrollLeft = pos * step;
-        syncFromScroll();
-        layout();
-      }
       raf = requestAnimationFrame(tick);
     };
 
@@ -251,6 +259,9 @@ export function OurStory() {
     let dragging = false;
     let startX = 0;
     let startScroll = 0;
+    dragStartShift = (by) => {
+      startScroll += by;
+    };
     let resnap = 0;
     const onPointerDown = (e: PointerEvent) => {
       if (e.pointerType !== "mouse" || e.button !== 0) return;
@@ -307,7 +318,7 @@ export function OurStory() {
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("pointerup", endDrag);
     window.addEventListener("pointercancel", endDrag);
-    scroller.addEventListener("scroll", syncFromScroll, { passive: true });
+    scroller.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
 
     measure();
@@ -318,12 +329,13 @@ export function OurStory() {
     return () => {
       cancelAnimationFrame(raf);
       window.clearTimeout(resnap);
+      window.clearTimeout(idle);
       scroller.removeEventListener("pointerdown", onPointerDown);
       scroller.removeEventListener("pointermove", onHover);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", endDrag);
       window.removeEventListener("pointercancel", endDrag);
-      scroller.removeEventListener("scroll", syncFromScroll);
+      scroller.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
     };
   }, []);
@@ -331,24 +343,18 @@ export function OurStory() {
   // ── input: keyboard (on the stage) ──
   const onStageKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
     if (openRef.current !== null) return; // the viewer handles keys while open
-    if (targetRef.current < 0 || targetRef.current > N - 1) return; // mid-loop
     if (e.key === "ArrowRight") {
-      goToRef.current(Math.round(targetRef.current) + 1);
+      stepRef.current(1);
       e.preventDefault();
     }
     if (e.key === "ArrowLeft") {
-      goToRef.current(Math.round(targetRef.current) - 1);
+      stepRef.current(-1);
       e.preventDefault();
     }
   };
 
-  const stepCarousel = (dir: 1 | -1) => {
-    if (targetRef.current < 0 || targetRef.current > N - 1) return; // mid-loop
-    const next = Math.round(targetRef.current) + dir;
-    // Past either end, Next / Prev slide on round to the other end.
-    if (next >= N || next < 0) goToRef.current(next, true);
-    else goToRef.current(next);
-  };
+  // Next / Prev loop past either end.
+  const stepCarousel = (dir: 1 | -1) => stepRef.current(dir);
 
   /**
    * Open the viewer. On an iPhone, Safari colours the strip behind the clock
@@ -380,12 +386,8 @@ export function OurStory() {
   // turns with each Prev / Next instead of catching up when the viewer closes.
   useEffect(() => {
     if (open === null) return;
-    const at = mod(Math.round(targetRef.current), N);
-    if (at === open) return;
     // Stepping across either end loops round, like the carousel's own arrows.
-    if (at === N - 1 && open === 0) goToRef.current(N, true);
-    else if (at === 0 && open === N - 1) goToRef.current(-1, true);
-    else goToRef.current(open);
+    goToRef.current(open);
   }, [open]);
 
   /** Close the viewer; the carousel is already on the photo it was showing. */
@@ -543,15 +545,16 @@ export function OurStory() {
             >
               <div
                 className="story-rail"
-                style={{ "--count": N } as CSSProperties}
+                style={{ "--count": N * 3 } as CSSProperties}
               >
-                {/* One snap point per photo, a card's worth of scroll apart. */}
-                {story.map((moment, i) => (
+                {/* One snap point per photo, three laps of them, a card's worth
+                    of scroll apart (see the carousel effect). */}
+                {Array.from({ length: N * 3 }, (_, j) => (
                   <span
-                    key={moment.year}
+                    key={j}
                     aria-hidden="true"
                     className="story-snap"
-                    style={{ "--i": i } as CSSProperties}
+                    style={{ "--i": j } as CSSProperties}
                   />
                 ))}
               </div>
@@ -604,7 +607,7 @@ export function OurStory() {
             onClick={(e) => e.stopPropagation()}
           >
             {/* Framed like a print: a thin ivory line with a mat around the photo. */}
-            <div className="mx-auto inline-block max-w-full border border-[rgb(224_213_205/0.5)] p-3">
+            <div className="mx-auto inline-block max-w-full">
               {viewing.photo ? (
                 <img
                   ref={viewerPhotoRef}

@@ -283,8 +283,8 @@
   height: var(--card-h);
   margin: calc(var(--card-h) / -2) 0 0 calc(var(--size) / -2);
   padding: 0;
-  /* Framed like a print: a thin ivory line with a burgundy mat around the photo. */
-  border: 1px solid rgb(var(--color-ivory) / 0.5);
+  /* No frame: the photo fills the card edge to edge. */
+  border: 0;
   background: rgb(72 17 30);
   box-shadow:
     0 1px 2px rgb(0 0 0 / 0.2),
@@ -301,7 +301,7 @@
 }
 .story-card .story-art {
   position: absolute;
-  inset: 8px;
+  inset: 0;
   overflow: hidden;
   transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
