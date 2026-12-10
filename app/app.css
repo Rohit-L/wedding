@@ -439,6 +439,16 @@
   .story-card .story-art { transition: none; }
 }
 
+/* The email gate is a full-screen dark photo. Mobile Safari paints the strips
+   behind its status bar and toolbar (and any overscroll) with the page's own
+   background, so while the gate is showing that has to be dark too — otherwise
+   the photo sits between two white bars. Keep in step with GATE_BACKDROP in
+   routes/enter.tsx. */
+html:has(.gate-page),
+body:has(.gate-page) {
+  background-color: #12110f;
+}
+
 /* Arriving from the email gate: the names and date ease in over the same
    photo the gate was showing, so unlocking reads as the page opening. */
 @keyframes hero-in {

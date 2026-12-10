@@ -20,8 +20,16 @@ type ActionData = { error: string; email: string } | undefined;
 
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
+/** The dark the photo fades to at its bottom edge; see `.gate-page` in app.css. */
+const GATE_BACKDROP = "#12110f";
+
 export function meta() {
-  return [{ title: `${couple.combined} · Private Celebration` }];
+  return [
+    { title: `${couple.combined} · Private Celebration` },
+    // Older iOS Safari colours its bars from this; newer ones use the page
+    // background, which `.gate-page` darkens.
+    { name: "theme-color", content: GATE_BACKDROP },
+  ];
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -90,7 +98,7 @@ export default function Enter() {
 
   return (
     <main
-      className="relative z-0 min-h-screen overflow-hidden text-center text-ivory"
+      className="gate-page relative z-0 min-h-screen overflow-hidden text-center text-ivory"
       // lvh: cover the tallest screen on phones (100vh can fall short there).
       style={{
         textShadow: "0 2px 20px rgb(0 0 0 / 35%)",
