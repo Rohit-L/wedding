@@ -130,7 +130,17 @@ export function OurStory() {
         targetRef.current = target;
         return;
       }
-      wrapping = false;
+      if (wrapping) {
+        // Asked for a card while still looping round: finish the loop at once
+        // (the cards don't move — offsets wrap) so the scroll starts from the
+        // end the carousel is arriving at, not the one it left.
+        wrapping = false;
+        const landed = target >= N ? 0 : N - 1;
+        pos += landed - target;
+        target = landed;
+        targetRef.current = landed;
+        scroller.scrollLeft = landed * step;
+      }
       scroller.scrollTo({
         left: clampIndex(Math.round(i)) * step,
         behavior: reduceMotion ? "auto" : "smooth",
@@ -321,7 +331,19 @@ export function OurStory() {
     setOpen((i) => (i === null ? i : (i + dir + N) % N));
   }, []);
 
-  /** Close the viewer and bring the carousel round to the photo it was on. */
+  // Keep the carousel underneath on the photo the viewer is showing, so it
+  // turns with each Prev / Next instead of catching up when the viewer closes.
+  useEffect(() => {
+    if (open === null) return;
+    const at = mod(Math.round(targetRef.current), N);
+    if (at === open) return;
+    // Stepping across either end loops round, like the carousel's own arrows.
+    if (at === N - 1 && open === 0) goToRef.current(N, true);
+    else if (at === 0 && open === N - 1) goToRef.current(-1, true);
+    else goToRef.current(open);
+  }, [open]);
+
+  /** Close the viewer; the carousel is already on the photo it was showing. */
   const closeViewer = useCallback(() => {
     const i = openRef.current;
     setOpen(null);
