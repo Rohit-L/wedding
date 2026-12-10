@@ -29,6 +29,13 @@
 /* Space-separated RGB triplets (not hex) so Tailwind's `/opacity` modifiers,
    e.g. `border-accent/30`, can compose them into `rgb(var(...) / alpha)`. */
 :root {
+  /* One palette only: browsers that darken light pages for a phone in dark
+     mode (Safari's Adaptive Dark Mode) leave these colours as they are. The
+     first line is for browsers that don't know `only`. Also a meta tag in
+     root.tsx. */
+  color-scheme: light;
+  color-scheme: light only;
+
   --color-page: 250 248 244;
   --color-surface: 250 248 244;
   --color-ink: 0 0 0;

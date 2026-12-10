@@ -61,6 +61,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        {/* The site has one palette. Without this, Safari's Adaptive Dark Mode
+            (iOS 27.3) recolours the cream sections dark gray on a phone in
+            dark mode. Also declared in app.css. */}
+        <meta name="color-scheme" content="light only" />
         <Meta />
         <Links />
         {/* Without JS, scroll-reveal elements must still be visible. */}
