@@ -50,13 +50,8 @@ export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
   const inverted = scrolled || open || !isHome;
 
   useEffect(() => {
-    // On an iPhone the home page starts scrolled up a little, so its photo
-    // runs under the clock (see IosLift): that head start doesn't count.
-    const hero = document.querySelector(".hero-screen");
-    const lift =
-      (hero && parseFloat(getComputedStyle(hero).getPropertyValue("--ios-lift"))) || 0;
     const onScroll = () => {
-      const past = window.scrollY > lift + 24;
+      const past = window.scrollY > 24;
       setScrolled(past);
       if (past) setIntro(false);
     };

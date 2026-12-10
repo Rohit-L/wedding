@@ -1,5 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { IosLift } from "~/components/IosLift";
+import { useLayoutEffect, useRef, useState } from "react";
 import { couple, heroImage, wedding } from "~/data/wedding";
 
 export function Hero() {
@@ -47,45 +46,7 @@ export function Hero() {
     return () => observer.disconnect();
   }, []);
 
-  // iPhone Safari fills whatever lies outside the page with the page's
-  // background, which on this page is the photo's dark (see `.hero-screen` in
-  // app.css). At the very end of the page the space under Safari's toolbar is
-  // outside the page, so for that last stretch the page takes its own colour
-  // back; otherwise a dark bar shows below the cream FAQ.
-  //
-  // Not on an iPhone Duo's outer screen, though, where Safari keeps its buttons
-  // in a strip down the side that is filled with the same colour: that strip
-  // stays dark to the very end, and the dark under the toolbar joins it. Two
-  // ways to tell that screen, since a phone need not report both alike: the
-  // page is narrower than the screen, or it is an upright phone's page far
-  // squatter than any other iPhone's (382 x 580-618 there; the others are at
-  // least 1.7 times as tall as wide).
-  useEffect(() => {
-    const root = document.documentElement;
-    const update = () => {
-      const { innerWidth: wide, innerHeight: tall } = window;
-      const narrower = window.screen.width - wide > 40;
-      const squat =
-        wide > 375 && wide < 480 && tall > wide && tall / wide < 1.66;
-      const sideStrip = narrower || squat;
-      root.classList.toggle(
-        "page-end",
-        !sideStrip &&
-          window.scrollY + window.innerHeight >= root.scrollHeight - 120,
-      );
-    };
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-      root.classList.remove("page-end");
-    };
-  }, []);
-
   return (
-    <>
     <section
       id="top"
       // Its height is set by `.hero-screen` in app.css (min-h-screen is the
@@ -104,8 +65,8 @@ export function Hero() {
       />
       {/* Darkening scrim so light text stays legible over any photo. */}
       <div aria-hidden className="absolute inset-0 -z-10 bg-black/40" />
-      {/* iPhone only (see `.ios-edge` in app.css): the photo's top edge melts
-          into the colour Safari paints behind the clock. */}
+      {/* iPhone only (see `.ios-edge` in app.css): the photo's top edge fades
+          into the dark Safari paints behind the clock. */}
       <div aria-hidden className="ios-edge ios-edge-top absolute inset-x-0 top-0 -z-10 h-24" />
 
       {/* Names and date sit together in the remaining space between the top
@@ -134,8 +95,5 @@ export function Hero() {
       </div>
 
     </section>
-    {/* iPhone: start with the photo running under the clock. */}
-    <IosLift />
-    </>
   );
 }

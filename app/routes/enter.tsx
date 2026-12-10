@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Form,
   redirect,
@@ -8,7 +8,6 @@ import {
 } from "react-router";
 
 import type { Route } from "./+types/enter";
-import { IosLift } from "~/components/IosLift";
 import { couple, lockScreenImage } from "~/data/wedding";
 import {
   clearGuestCookie,
@@ -100,47 +99,6 @@ export default function Enter() {
   // read it once the page is up and send it with the form.
   const [hash, setHash] = useState("");
   useEffect(() => setHash(window.location.hash), []);
-  // iPhone: the photo is taller than the screen so that it runs under the
-  // clock and Safari's toolbar (see `.gate-page` in app.css), which leaves the
-  // page able to scroll a little although nothing is out of view. So a finger
-  // doesn't move it — except while the keyboard is up, the page is zoomed, or
-  // the form doesn't fit the screen, when dragging is how the form is reached.
-  // Once the keyboard has gone the page settles back where it started.
-  const formRef = useRef<HTMLFormElement>(null);
-  useEffect(() => {
-    const page = document.querySelector(".gate-page");
-    const lift = page
-      ? parseFloat(getComputedStyle(page).getPropertyValue("--ios-lift"))
-      : 0;
-    if (!(lift > 0)) return;
-    const view = window.visualViewport;
-    // The whole window is showing: no keyboard over it, not zoomed in.
-    const whole = () =>
-      !view || (view.scale <= 1.01 && view.height >= window.innerHeight - 1);
-    const fits = () => {
-      const form = formRef.current?.getBoundingClientRect();
-      return !!form && form.top >= 0 && form.bottom <= window.innerHeight;
-    };
-    const hold = (event: TouchEvent) => {
-      if (event.touches.length === 1 && event.cancelable && whole() && fits()) {
-        event.preventDefault();
-      }
-    };
-    let wasWhole = whole();
-    const settle = () => {
-      const now = whole();
-      if (now && !wasWhole && Math.abs(window.scrollY - lift) > 1) {
-        window.scrollTo({ top: lift, behavior: "smooth" });
-      }
-      wasWhole = now;
-    };
-    document.addEventListener("touchmove", hold, { passive: false });
-    view?.addEventListener("resize", settle);
-    return () => {
-      document.removeEventListener("touchmove", hold);
-      view?.removeEventListener("resize", settle);
-    };
-  }, []);
   // A recognised email redirects away from /enter: while that loads, the form
   // fades out over the photo (the home page's hero uses the same photo).
   const navigation = useNavigation();
@@ -151,10 +109,9 @@ export default function Enter() {
     navigation.location.pathname !== "/enter";
 
   return (
-    <>
     <main
       // Its height is set by `.gate-page` in app.css (min-h-screen is the
-      // fallback for browsers without the lvh unit).
+      // fallback for browsers without the dvh unit).
       className="gate-page relative z-0 min-h-screen overflow-hidden text-center text-ivory"
       style={{
         textShadow: "0 2px 20px rgb(0 0 0 / 35%)",
@@ -177,14 +134,14 @@ export default function Enter() {
         aria-hidden
         className={`absolute inset-x-0 bottom-0 -z-10 h-[75%] bg-gradient-to-t from-black/90 via-black/60 to-transparent transition-opacity duration-500 ease-out ${unlocking ? "opacity-0" : ""}`}
       />
-      {/* iPhone only (see `.ios-edge` in app.css): if the page is dragged
-          back down or up, the photo's top and bottom edges melt into the page
-          colour Safari paints beyond them, so neither reads as a bar. */}
+      {/* iPhone only (see `.ios-edge` in app.css): the photo's top and bottom
+          edges fade into the dark Safari paints behind the clock and under
+          its toolbar. */}
       <div aria-hidden className="ios-edge ios-edge-top absolute inset-x-0 top-0 -z-10 h-24" />
       <div aria-hidden className="ios-edge ios-edge-bottom absolute inset-x-0 bottom-0 -z-10 h-24" />
 
-      {/* Sized (`.gate-form-area` in app.css) to keep the form above a phone's
-          browser toolbar; the photo behind it is taller. */}
+      {/* As tall as the visible screen (`.gate-form-area` in app.css), so the
+          form sits at its foot, above a phone's browser toolbar. */}
       <div
         className="gate-form-area flex flex-col items-center justify-end px-6"
         style={{
@@ -192,7 +149,6 @@ export default function Enter() {
         }}
       >
       <Form
-        ref={formRef}
         method="post"
         // The theme variables are re-pointed to ivory here, as on the burgundy
         // panels, so the field and button below can use the same classes as
@@ -253,8 +209,5 @@ export default function Enter() {
       </Form>
       </div>
     </main>
-    {/* iPhone: start with the photo running under the clock. */}
-    <IosLift />
-    </>
   );
 }

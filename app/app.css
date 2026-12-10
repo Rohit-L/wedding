@@ -62,8 +62,7 @@
   }
   /* Smooth in-page anchor scrolling, but only once the page has loaded
      (root.tsx adds the class). The position restored on a reload should land
-     at once, not glide there from the top; on an iPhone the glide also fought
-     the head start in IosLift.tsx, and the page shook. */
+     at once, not glide there from the top. */
   html.smooth-scroll {
     scroll-behavior: smooth;
   }
@@ -473,42 +472,42 @@ body:has(.gate-page) {
   background-color: #12110f;
 }
 
-/* The two full-screen photos: the email gate and the home page's hero. lvh is
-   the tallest the screen gets once a phone's browser bars slide away, so the
-   photo always covers it (100vh can fall short on phones); each element's
-   min-h-screen class is the fallback for browsers without the unit. */
-.gate-page,
+/* The home page's hero photo. lvh is the tallest the screen gets once a
+   phone's browser bars slide away, so the photo always covers it (100vh can
+   fall short on phones); its min-h-screen class is the fallback for browsers
+   without the unit. */
 .hero-screen {
   min-height: 100lvh;
 }
-/* The gate's form sits at the bottom of the visible screen (dvh), above a
-   phone's browser toolbar. */
+/* The email gate is exactly as tall as the visible screen (dvh), so it has
+   nowhere to scroll, and its form sits at the foot of that, above a phone's
+   browser toolbar. The body's own min-h-screen is 100vh, which on a phone is
+   the taller screen with the browser's bars away, so it gives way here. */
+.gate-page,
 .gate-form-area {
   min-height: 100vh;
   min-height: 100dvh;
 }
+body:has(.gate-page) {
+  min-height: 0;
+}
 
-/* iPhone Safari (worked out in the iOS simulator; nothing here applies to any
-   other browser):
-   - The strip behind the clock shows only the page's flat colour while the page
-     is at its very top; fixed, oversized or background-image layers never reach
-     it. Once the page has scrolled by the strip's height, the page itself is
-     drawn there.
-   - The page is drawn under the floating toolbar as far as the page goes, but
-     the screen is about 60px taller than 100lvh at the top of a page. On an
-     iPhone 18 Pro that leaves the photo 2px to spare; on the outer screen of
-     an iPhone Duo, which has no strip behind the clock, it came up a hairline
-     short and the next section showed as a line along the bottom. So the
-     photos get a little more (--ios-spare).
-   - Where a fixed bar sits at the top of the screen (the nav), the strip
-     takes that bar's colour instead — and keeps the last colour it saw for
-     as long as that element exists, even once the bar is transparent again
-     (so SiteNav.tsx swaps in a new header element when it changes).
-   So: the photos are made tall enough to run under the toolbar; their pages
-   start scrolled up by --ios-lift (see components/IosLift.tsx) so the photo
-   runs under the clock too; and if the page is dragged back to where a photo's
-   edge meets the page colour, the edge fades into it (.ios-edge) instead of
-   ending in a bar. */
+/* iPhone Safari (nothing here applies to any other browser). It fills what it
+   does not draw the page into with the page's flat background: the strip
+   behind the clock while a page sits at its very top, the space under its
+   floating toolbar past the end of a page, the side strip that holds its
+   buttons on an iPhone Duo's outer screen, and whatever shows when a page is
+   pulled past either end. On the two pages that open with a dark photo that
+   background is the same dark, and the photo's edges fade into it (.ios-edge)
+   so that it reads as the photo's own shadow, not as a bar. On the home page
+   it stays that dark all the way down — the sections' own cream comes from
+   <main> — so it also shows as a dark strip under the toolbar at the very end
+   of the page, below the FAQ.
+
+   Where a fixed bar sits at the top of the screen (the nav), the strip behind
+   the clock takes that bar's colour instead — and keeps the last colour it
+   saw for as long as that element exists, even once the bar is transparent
+   again (so SiteNav.tsx swaps in a new header element when it changes). */
 .ios-edge {
   display: none;
 }
@@ -522,29 +521,15 @@ body:has(.gate-page) {
   .ios-edge {
     display: block;
   }
-  :root {
-    --ios-lift: 64px;
-    --ios-spare: 24px;
-  }
-  .gate-page,
+  /* Safari draws a page about 60px further down than 100lvh, under its
+     floating toolbar, so the hero photo is that much taller (and a little
+     over): otherwise the next section shows as a band along the bottom of
+     the opening screen. */
   .hero-screen {
-    min-height: calc(100lvh + 60px + var(--ios-lift) + var(--ios-spare));
+    min-height: calc(100lvh + 84px);
   }
-  .gate-form-area {
-    min-height: calc(100dvh + var(--ios-lift));
-  }
-  /* Safari fills what it does not draw the page into with the page's flat
-     background: the strip behind the clock at the very top, the side strip
-     that holds its buttons on an iPhone Duo's outer screen, and whatever shows
-     past either end of the page. On the home page that is the dark of the
-     hero photo's faded edge nearly all the way down (so the Duo's side strip
-     stays one colour as the page scrolls); the sections' own cream comes from
-     <main> instead. Only at the very end, where the space under the toolbar
-     is past the page and would show as a dark bar below the cream FAQ, does
-     the page take its own colour back (Hero.tsx adds .page-end) — except
-     where there is such a side strip, which stays dark to the end. */
-  html:has(.hero-screen):not(.page-end),
-  html:has(.hero-screen):not(.page-end) body {
+  html:has(.hero-screen),
+  html:has(.hero-screen) body {
     background-color: #12110f;
   }
   html:has(.hero-screen) main {
