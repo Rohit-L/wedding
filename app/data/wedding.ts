@@ -65,7 +65,7 @@ export const events: WeddingEvent[] = [
     dressCode: "Cocktail",
     optional: true,
     description:
-      "Join us for an evening of cocktails to welcome all our guests. We are so grateful for how far all of you have traveled to celebrate with us.",
+      "Join us for an evening of cocktails to welcome all our guests. We are so grateful to all of you for traveling to celebrate with us.",
   },
   {
     id: "welcome-aperitivo",
@@ -152,13 +152,11 @@ export const events: WeddingEvent[] = [
 /** Short notes shown under a dress code's heading on the Dress Code section. */
 export const dressCodeNotes: Record<string, string> = {
   Cocktail:
-    "Smart clothing, like a suit or dress shirt and tie, and knee-length dresses. Please refrain from wearing white and red.",
+    "Smart clothing, like a suit or dress shirt and tie, and knee-length dresses.",
   "Black Tie Optional":
-    "We invite you to dress elegantly for our first day of celebration. Gentlemen are encouraged to wear tuxedos or dark suits, and ladies are invited to wear long dresses. Please refrain from wearing white and red.",
-  // TODO(Sophia): clean up the wording of this Indian Formal note — it was
-  // merged from two drafts (the gentlemen's outfit list and the earlier note).
+    "We invite you to dress elegantly for our first day of celebration. Gentlemen are encouraged to wear tuxedos or dark suits, and ladies are invited to wear long dresses.",
   "Indian Formal":
-    "Our Saturday celebration honors Indian tradition and festivity. Gentlemen are invited to wear an Indo-Western suit, a Jodhpuri (bandhgala) suit, or a dressy kurta set paired with a Nehru jacket, and ladies are welcome to wear lehengas or sarees. Formal attire from your own culture is also welcome. We'd love to see you in festive colors, but please avoid white and red. If you need any help with the dress code, just reach out to us.",
+    "Our Saturday celebration honors Indian tradition and festivity, and we encourage bright and vibrant colors. Gentlemen are invited to wear an Indo-Western suit, a Jodhpuri (bandhgala) suit, or a dressy kurta set paired with a Nehru jacket, and ladies are welcome to wear lehengas or sarees. Formal attire from your own culture, like a qipao, is also welcome. If you need any help with the dress code, just reach out to us.",
 };
 
 /** Where to rent or buy attire, shown under a dress code's note. */
