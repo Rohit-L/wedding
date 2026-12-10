@@ -160,10 +160,18 @@
 
 /* ──────────────────────────────────────────────────────────────────────────
    Our Story — arc carousel. .story-page is about one screen tall. Inside the
-   stage, .story-scroller scrolls sideways (swipe, trackpad, drag) with one
-   snap point per photo, while .story-area stays put inside it (sticky) and
-   OurStory.tsx places each card on the arc from how far it has scrolled.
-   Vertical scrolling is left to the page.
+   stage, .story-photos holds two layers of the same size: .story-area with the
+   cards, and over it .story-scroller, which is empty and scrolls sideways
+   (swipe, trackpad, drag) with one snap point per photo. OurStory.tsx places
+   each card on the arc from how far the scroller has scrolled, and hands a
+   tap on the scroller to the card underneath. Vertical scrolling is left to
+   the page.
+
+   The cards are deliberately not inside the scroller, held still with
+   position: sticky. iPhone Safari takes a sticky box that crosses the bottom
+   of the screen for a bar fixed there: it paints the strip under its toolbar
+   in that box's colour (a card's burgundy) and keeps it for the rest of the
+   visit, over every other section.
    ────────────────────────────────────────────────────────────────────────── */
 .story-page {
   --story-nav: 67px; /* fixed nav height; matches html scroll-padding-top */
@@ -210,9 +218,25 @@
 .story-stage::before { left: 0; background: linear-gradient(to right, rgb(var(--bg)), transparent); }
 .story-stage::after { right: 0; background: linear-gradient(to left, rgb(var(--bg)), transparent); }
 
+.story-photos {
+  order: 1; /* above the text */
+  position: relative;
+  flex: none;
+  /* Tall enough for the centre card (drawn 1.45x) and a little air, plus
+     room below for the side cards, which drop away down the arc, so a swipe
+     that starts on one still lands on the scroller. The extra is handed back
+     with a negative margin, so the layout is unchanged. */
+  height: calc(var(--card-h) * 1.95 + 1.5rem);
+  margin-bottom: calc(var(--card-h) * -0.5);
+}
+.story-area {
+  position: absolute;
+  inset: 0;
+}
 .story-scroller {
   position: absolute;
   inset: 0;
+  z-index: 120; /* over the cards (z ≤ 100), under the edge fades and the text */
   container-type: inline-size; /* lets the rail measure it with cqw */
   overflow-x: auto;
   overflow-y: hidden;
@@ -228,12 +252,6 @@
 .story-rail {
   position: relative;
   width: calc(100cqw + var(--step) * (var(--count) - 1));
-  height: 100%;
-}
-.story-area {
-  position: sticky;
-  left: 0;
-  width: 100cqw;
   height: 100%;
 }
 .story-snap {
@@ -362,18 +380,6 @@
   cursor: default;
 }
 
-.story-scroller {
-  order: 1;
-  position: relative;
-  inset: auto;
-  flex: none;
-  /* Tall enough for the centre card (drawn 1.45x) and a little air, plus
-     room below for the side cards, which drop away down the arc. The extra is
-     handed back with a negative margin, so the layout is unchanged; it only
-     stops the scroller clipping the side photos. */
-  height: calc(var(--card-h) * 1.95 + 1.5rem);
-  margin-bottom: calc(var(--card-h) * -0.5);
-}
 /* Centre card's (scaled) top edge sits just below the text box. */
 .story-card { top: calc(var(--card-h) * 0.725 + 0.75rem); }
 

@@ -47,6 +47,15 @@ function arcStyle(d: number, unit: number): CSSProperties {
   };
 }
 
+/** Index of the frontmost card at a point on the screen, or -1. */
+function cardAt(cards: (HTMLButtonElement | null)[], x: number, y: number) {
+  for (const el of document.elementsFromPoint(x, y)) {
+    const i = cards.indexOf(el as HTMLButtonElement);
+    if (i >= 0) return i;
+  }
+  return -1;
+}
+
 /** Label under the year, for the two ends of the story. */
 function labelFor(i: number) {
   if (i === 0) return "The Beginning";
@@ -248,6 +257,7 @@ export function OurStory() {
       if (!draggedRef.current && Math.abs(dx) > 6) {
         draggedRef.current = true;
         window.clearTimeout(resnap);
+        scroller.style.cursor = "";
         stage.classList.add("is-dragging");
         // Snapping would fight the drag; it comes back once the drag settles.
         scroller.classList.add("is-free");
@@ -271,12 +281,21 @@ export function OurStory() {
       }, 0);
     };
 
+    // The scroller covers the photos, so it shows their pointer cursor for
+    // them.
+    const onHover = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || draggedRef.current) return;
+      const over = cardAt(cardRefs.current, e.clientX, e.clientY) >= 0;
+      scroller.style.cursor = over ? "pointer" : "";
+    };
+
     const onResize = () => {
       measure();
       layout();
     };
 
     scroller.addEventListener("pointerdown", onPointerDown);
+    scroller.addEventListener("pointermove", onHover);
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("pointerup", endDrag);
     window.addEventListener("pointercancel", endDrag);
@@ -292,6 +311,7 @@ export function OurStory() {
       cancelAnimationFrame(raf);
       window.clearTimeout(resnap);
       scroller.removeEventListener("pointerdown", onPointerDown);
+      scroller.removeEventListener("pointermove", onHover);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", endDrag);
       window.removeEventListener("pointercancel", endDrag);
@@ -460,57 +480,69 @@ export function OurStory() {
             </div>
           </div>
 
-          {/* Scrolls sideways; the photos stay put inside it (sticky) and are
-              placed on the arc from how far it has scrolled. */}
-          <div ref={scrollerRef} className="story-scroller">
-            <div
-              className="story-rail"
-              style={{ "--count": N } as CSSProperties}
-            >
-              <div ref={areaRef} className="story-area">
-                  {story.map((moment, i) => (
-                    <button
-                      key={moment.year}
-                      ref={(el) => {
-                        cardRefs.current[i] = el;
-                      }}
-                      type="button"
-                      className="story-card"
-                      style={arcStyle(offsetFrom(i, 0), FALLBACK_UNIT)}
-                      tabIndex={i === active ? 0 : -1}
-                      aria-label={
-                        i === active
-                          ? `${moment.year}: view larger photo`
-                          : `Go to ${moment.year}`
-                      }
-                      onClick={() => onCardClick(i)}
-                    >
-                      <span className="story-art">
-                        {moment.photo && (
-                          <img
-                            src={moment.photo}
-                            alt=""
-                            draggable={false}
-                            style={
-                              moment.focus
-                                ? { objectPosition: moment.focus }
-                                : undefined
-                            }
-                          />
-                        )}
-                      </span>
-                    </button>
-                  ))}
-              </div>
-              {/* One snap point per photo, a card's worth of scroll apart. */}
+          <div className="story-photos">
+            {/* The photos, placed on the arc from how far the scroller over
+                them has scrolled. */}
+            <div ref={areaRef} className="story-area">
               {story.map((moment, i) => (
-                <span
+                <button
                   key={moment.year}
-                  aria-hidden="true"
-                  className="story-snap"
-                  style={{ "--i": i } as CSSProperties}
-                />
+                  ref={(el) => {
+                    cardRefs.current[i] = el;
+                  }}
+                  type="button"
+                  className="story-card"
+                  style={arcStyle(offsetFrom(i, 0), FALLBACK_UNIT)}
+                  tabIndex={i === active ? 0 : -1}
+                  aria-label={
+                    i === active
+                      ? `${moment.year}: view larger photo`
+                      : `Go to ${moment.year}`
+                  }
+                  onClick={() => onCardClick(i)}
+                >
+                  <span className="story-art">
+                    {moment.photo && (
+                      <img
+                        src={moment.photo}
+                        alt=""
+                        draggable={false}
+                        style={
+                          moment.focus
+                            ? { objectPosition: moment.focus }
+                            : undefined
+                        }
+                      />
+                    )}
+                  </span>
+                </button>
               ))}
+            </div>
+            {/* Lies over the photos and scrolls sideways, so a swipe that starts
+                on a photo moves the carousel; a tap goes to the photo under it.
+                (The photos are not inside it: see the note in app.css.) */}
+            <div
+              ref={scrollerRef}
+              className="story-scroller"
+              onClick={(e) => {
+                const i = cardAt(cardRefs.current, e.clientX, e.clientY);
+                if (i >= 0) onCardClick(i);
+              }}
+            >
+              <div
+                className="story-rail"
+                style={{ "--count": N } as CSSProperties}
+              >
+                {/* One snap point per photo, a card's worth of scroll apart. */}
+                {story.map((moment, i) => (
+                  <span
+                    key={moment.year}
+                    aria-hidden="true"
+                    className="story-snap"
+                    style={{ "--i": i } as CSSProperties}
+                  />
+                ))}
+              </div>
             </div>
           </div>
 
