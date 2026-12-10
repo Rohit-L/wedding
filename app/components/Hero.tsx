@@ -54,13 +54,20 @@ export function Hero() {
   // back; otherwise a dark bar shows below the cream FAQ.
   //
   // Not on an iPhone Duo's outer screen, though, where Safari keeps its buttons
-  // in a strip down the side that is filled with the same colour (the page is
-  // then narrower than the screen): that strip stays dark to the very end, and
-  // the dark under the toolbar joins it.
+  // in a strip down the side that is filled with the same colour: that strip
+  // stays dark to the very end, and the dark under the toolbar joins it. Two
+  // ways to tell that screen, since a phone need not report both alike: the
+  // page is narrower than the screen, or it is an upright phone's page far
+  // squatter than any other iPhone's (382 x 580-618 there; the others are at
+  // least 1.7 times as tall as wide).
   useEffect(() => {
     const root = document.documentElement;
     const update = () => {
-      const sideStrip = window.screen.width - window.innerWidth > 40;
+      const { innerWidth: wide, innerHeight: tall } = window;
+      const narrower = window.screen.width - wide > 40;
+      const squat =
+        wide > 375 && wide < 480 && tall > wide && tall / wide < 1.66;
+      const sideStrip = narrower || squat;
       root.classList.toggle(
         "page-end",
         !sideStrip &&
