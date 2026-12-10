@@ -188,7 +188,7 @@
 
 .story-stage {
   --size: 176px; /* base card width; measured in JS */
-  --ratio: 1.3333; /* card height / width (3:4 portrait); matches CARD_RATIO */
+  --ratio: 1.41; /* card height / width; matches CARD_RATIO */
   --card-h: calc(var(--size) * var(--ratio));
   --bg: 72 17 30; /* the burgundy panel, for the edge fades */
   position: relative;
@@ -276,9 +276,16 @@
   height: var(--card-h);
   margin: calc(var(--card-h) / -2) 0 0 calc(var(--size) / -2);
   padding: 0;
-  /* Framed like a print: a thin ivory line with a burgundy mat around the photo. */
-  border: 1px solid rgb(var(--color-ivory) / 0.5);
-  background: rgb(72 17 30);
+  /* An instant photo: a white card with an even border round the photo and a
+     taller strip under it, which carries the year and the photo's number.
+     Both are in proportion to the card, so they scale with it — and leave the
+     photo itself 3:4 (0.9 wide; 1.41 - 0.05 - 0.16 = 1.2 tall). */
+  --edge: calc(var(--size) * 0.05);
+  --foot: calc(var(--size) * 0.16);
+  border: 0;
+  border-radius: calc(var(--size) * 0.022);
+  background: rgb(250 248 244);
+  color: rgb(51 49 43);
   box-shadow:
     0 1px 2px rgb(0 0 0 / 0.2),
     0 14px 34px -8px rgb(0 0 0 / 0.5);
@@ -294,7 +301,8 @@
 }
 .story-card .story-art {
   position: absolute;
-  inset: 8px;
+  inset: var(--edge) var(--edge) var(--foot);
+  border-radius: 1.5px;
   overflow: hidden;
   transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
@@ -308,13 +316,33 @@
   pointer-events: none;
 }
 
-/* Year and caption share one line under the photos: year | caption. */
+/* The strip under the photo: year on the left, the photo's number on the
+   right. The type is sized from the card (the centre card is drawn 1.45x),
+   within limits that keep it readable on a phone and modest on a desktop. */
+.story-label {
+  position: absolute;
+  left: var(--edge);
+  right: var(--edge);
+  bottom: 0;
+  height: var(--foot);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: clamp(7.5px, calc(var(--size) * 0.042), 11.5px);
+  line-height: 1;
+  letter-spacing: 0.16em;
+  font-variant-numeric: lining-nums tabular-nums;
+  pointer-events: none;
+}
+.story-label > :last-child { opacity: 0.55; }
+
+/* The caption under the photos. */
 .story-text {
   position: relative;
   z-index: 200;
   flex: none;
   order: 2; /* under the photos */
-  height: 11.5rem; /* year, hairline and the longest caption */
+  height: 7.5rem; /* the longest caption (four lines) and a little air */
   padding: 1.25rem 1.5rem 0;
   display: flex;
   flex-direction: column;
@@ -327,16 +355,6 @@
     transform 0.28s ease;
 }
 .story-flank { flex: none; }
-/* Like a plaque: the year, a short hairline, then the caption, all centred. */
-.story-flank-left::after {
-  content: "";
-  display: block;
-  width: 2.5rem;
-  height: 1px;
-  margin: 0.7rem auto 0.8rem;
-  background: rgb(var(--color-ivory) / 0.5);
-}
-.story-flank-left .eyebrow { display: none; }
 .story-flank-right { max-width: 19rem; }
 .story-flank-right p {
   pointer-events: auto;
@@ -391,9 +409,9 @@
   .story-text { padding: 1.25rem 1.25rem 0; }
 }
 
-/* Narrow phones wrap the longest caption to ~6 lines. */
+/* Narrow phones wrap the longest caption to five lines. */
 @media (max-width: 520px) {
-  .story-text { height: 12.5rem; }
+  .story-text { height: 8.5rem; }
 }
 
 /* Short phones (most have ~660px of visible height): tighten the heading and
