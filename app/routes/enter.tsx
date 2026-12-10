@@ -126,19 +126,22 @@ export default function Enter() {
       >
       <Form
         method="post"
-        className={`w-[22rem] max-w-full transition-opacity duration-500 ease-out ${unlocking ? "opacity-0" : ""}`}
+        // The theme variables are re-pointed to ivory here, as on the burgundy
+        // panels, so the field and button below can use the same classes as
+        // the RSVP form and come out light-on-dark.
+        className={`w-[22rem] max-w-full text-ink transition-opacity duration-500 ease-out [--btn-hover-bg:var(--color-ivory)] [--btn-hover-text:51_49_43] [--color-accent:var(--color-ivory)] [--color-border:var(--color-ivory)] [--color-ink:var(--color-ivory)] [--color-muted:var(--color-ivory)] ${unlocking ? "opacity-0" : ""}`}
         style={{ textShadow: "0 1px 12px rgb(0 0 0 / 45%)" }}
       >
         {redirectTo && (
           <input type="hidden" name="redirectTo" value={redirectTo} />
         )}
-        <p className="text-xs font-medium uppercase tracking-[0.22em] text-ivory">
-          Welcome
-        </p>
-        <p className="mt-4 text-balance font-description text-lg leading-relaxed text-ivory">
+        {/* The script face used for guest names and the Travel headings. */}
+        <p className="font-heroInitial text-[clamp(2.75rem,15vw,3.5rem)] leading-none">Welcome</p>
+        <p className="mt-5 text-balance text-[0.8125rem] font-medium uppercase leading-relaxed tracking-[0.14em]">
           Let&rsquo;s find your invitation
         </p>
-        {/* At least 16px text, so iOS Safari doesn't zoom in on focus. */}
+        {/* The RSVP form's field (`inputClass` in RsvpForm.tsx), centred. Text
+            stays at least 16px, so iOS Safari doesn't zoom in on focus. */}
         <input
           id="email"
           name="email"
@@ -152,7 +155,7 @@ export default function Enter() {
           placeholder="Email address"
           aria-label="Email address"
           defaultValue={actionData?.email}
-          className="mt-6 w-full rounded-sm border border-ivory/60 bg-black/35 px-3 py-3 text-center font-description text-lg text-ivory backdrop-blur-sm placeholder:text-ivory/70 focus:border-ivory focus:bg-black/45 focus:outline-none focus:ring-0"
+          className="mt-6 w-full border-0 border-b border-hairline/60 bg-transparent py-2 text-center font-description font-extralight text-ink placeholder:text-muted focus:border-accent focus:outline-none focus:ring-0"
           aria-invalid={actionData?.error ? true : undefined}
           aria-describedby={actionData?.error ? "email-error" : undefined}
         />
@@ -160,7 +163,7 @@ export default function Enter() {
           <p
             id="email-error"
             role="alert"
-            className="mt-4 text-balance font-description text-[0.9375rem] leading-snug text-ivory"
+            className="mt-4 text-balance font-description text-[0.9375rem] leading-snug"
           >
             {actionData.error}
           </p>
@@ -168,7 +171,7 @@ export default function Enter() {
         <button
           type="submit"
           disabled={checking}
-          className="btn mt-4 w-full border border-ivory bg-ivory text-[#33312b] hover:bg-transparent hover:text-ivory disabled:opacity-70"
+          className="btn btn-ghost mt-8 disabled:opacity-70"
           style={{ textShadow: "none" }}
         >
           {checking ? "One moment…" : "Enter"}
