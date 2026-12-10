@@ -33,7 +33,7 @@ const labelClass =
 const inputClass =
   "mt-2 w-full border-0 border-b border-hairline bg-transparent py-2 font-description font-extralight text-ink placeholder:text-muted focus:border-accent focus:outline-none focus:ring-0";
 const cardClass =
-  "flex min-h-[3rem] w-full items-center justify-center rounded-sm border border-ink bg-transparent px-4 py-3 text-center text-[0.8125rem] font-medium uppercase tracking-[0.08em] transition-colors peer-checked:bg-ink peer-checked:text-[rgb(72_17_30)] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink";
+  "flex min-h-[3rem] w-full items-center justify-center rounded-sm border border-ink bg-transparent px-4 py-3 text-center text-[0.8125rem] font-medium uppercase tracking-[0.08em] transition-colors peer-[:not(:checked)]:hover:bg-ink/15 peer-checked:bg-ink peer-checked:text-[rgb(72_17_30)] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink";
 
 const NUMBER_WORDS = [
   "zero",
@@ -138,7 +138,7 @@ function SwitchEmail() {
       <input type="hidden" name="intent" value="switch" />
       <button
         type="submit"
-        className="font-description text-sm font-extralight text-muted underline decoration-hairline underline-offset-4 hover:text-ink"
+        className="font-description text-sm font-extralight text-muted underline decoration-hairline underline-offset-4 transition-colors hover:text-ink hover:decoration-ink"
       >
         Not your invitation? Use a different email
       </button>

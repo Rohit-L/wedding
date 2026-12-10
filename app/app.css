@@ -102,7 +102,17 @@
     @apply bg-accent text-page hover:bg-accent-strong hover:-translate-y-px;
   }
   .btn-ghost {
-    @apply border border-ink text-ink hover:bg-accent-soft;
+    @apply border border-ink text-ink;
+  }
+  /* Hover fill. A section can re-point the two --btn-hover-* variables (the
+     burgundy panels invert to ivory, see lib/panels.ts); the default is the
+     pale blush. Only where a real pointer can hover, so it doesn't stick after
+     a tap on a phone. */
+  @media (hover: hover) {
+    .btn-ghost:hover:not(:disabled) {
+      background-color: rgb(var(--btn-hover-bg, var(--color-accent-soft)));
+      color: rgb(var(--btn-hover-text, var(--color-ink)));
+    }
   }
 }
 
