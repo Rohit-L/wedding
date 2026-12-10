@@ -28,8 +28,8 @@ export function Schedule() {
       className={BURGUNDY_PANEL}
     >
       <div className="grid gap-14 md:grid-cols-3 md:gap-8 lg:gap-10">
-        {groups.map((group) => (
-          <FadeIn key={`${group.heading}-${group.sub}`}>
+        {groups.map((group, i) => (
+          <FadeIn key={`${group.heading}-${group.sub}`} delay={i * 120}>
             <div>
               <h3 className="font-heroInitial text-3xl">
                 {group.heading}
@@ -43,7 +43,9 @@ export function Schedule() {
                 Attire · {group.items[0].dressCode}
               </p>
 
-              <ol className="mt-8 space-y-8 border-l border-hairline pl-8">
+              {/* The rule down the left draws itself and the events follow
+                  one by one (`.draw-line`, `.reveal-kids` in app.css). */}
+              <ol className="draw-line reveal-kids mt-8 space-y-8 pl-8">
                 {group.items.map((event) => (
                   <li key={event.id}>
                     <h4 className="font-display text-xl">

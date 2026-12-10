@@ -12,7 +12,7 @@ export function Faq() {
       intro="Still have a question? Reach out to us any time — we're happy to help."
     >
       <FadeIn className="mx-auto max-w-3xl">
-        <div className="border-t border-hairline">
+        <div className="reveal-kids border-t border-hairline">
           {faqs.map((faq) => (
             <FaqItem key={faq.question} faq={faq} />
           ))}

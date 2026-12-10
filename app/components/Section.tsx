@@ -4,7 +4,7 @@ import { FadeIn } from "./FadeIn";
 /**
  * Standard section shell: an optional uppercase eyebrow, a display-font title, a
  * short accent hairline, an optional intro, then the section body. The header
- * is centered and revealed on scroll.
+ * is centered and revealed on scroll, piece by piece (`.reveal-seq` in app.css).
  */
 export function Section({
   id,
@@ -30,7 +30,7 @@ export function Section({
       className={`px-6 py-24 sm:py-28 md:py-36 ${className}`}
     >
       <div className="mx-auto max-w-5xl">
-        <FadeIn className="text-center">
+        <FadeIn className="reveal-seq text-center">
           {eyebrow && <p className="eyebrow">{eyebrow}</p>}
           <h2 className={`font-display text-[clamp(1.75rem,3.6vw,2.75rem)] font-medium uppercase leading-[1.1] tracking-[0.14em] ${eyebrow ? "mt-4" : ""}`}>
             {title}

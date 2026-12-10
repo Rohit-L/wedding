@@ -23,9 +23,14 @@ function Step({ title, children }: { title: string; children?: ReactNode }) {
   );
 }
 
-/** Thin vertical line joining one step to the next. */
+/** Thin vertical line joining one step to the next; it grows downwards as it
+ *  scrolls into view (`.grow-line` in app.css). */
 function Connector() {
-  return <div aria-hidden className="mx-auto my-8 h-8 w-px bg-ink/50" />;
+  return (
+    <FadeIn className="reveal-line">
+      <div aria-hidden className="grow-line mx-auto my-8 h-8 w-px bg-ink/50" />
+    </FadeIn>
+  );
 }
 
 export function Travel() {

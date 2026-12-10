@@ -131,14 +131,15 @@
    Scroll-reveal — elements fade & rise into view.
    Progressive enhancement: a `.reveal` element starts hidden, and the FadeIn
    component adds `.is-visible` once it scrolls into view. We force visibility
-   for users without JS (see <noscript> in root.tsx) and for reduced-motion.
+   for users without JS (see <noscript> in root.tsx, which lists the same
+   selectors as the reduced-motion block below) and for reduced-motion.
    ────────────────────────────────────────────────────────────────────────── */
 .reveal {
   opacity: 0;
-  transform: translateY(12px);
+  transform: translateY(28px);
   transition:
-    opacity 0.7s ease-out,
-    transform 0.7s ease-out;
+    opacity 0.9s cubic-bezier(0.22, 0.61, 0.36, 1),
+    transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity, transform;
 }
 .reveal.is-visible {
@@ -146,11 +147,94 @@
   transform: none;
 }
 
+/* A section's header arrives in order instead of as one block: the title
+   rises, the short rule under it draws out from its centre, then the intro
+   follows. The wrapper itself stays put; its children do the moving. */
+.reveal.reveal-seq {
+  opacity: 1;
+  transform: none;
+}
+.reveal-seq > * {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.9s cubic-bezier(0.22, 0.61, 0.36, 1),
+    transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal-seq > .hairline {
+  opacity: 1;
+  transform: scaleX(0);
+  transition: transform 1.1s cubic-bezier(0.65, 0, 0.35, 1) 0.3s;
+}
+.reveal-seq > h2 { transition-delay: 0.08s; }
+.reveal-seq > p:not(.eyebrow) { transition-delay: 0.45s; }
+.reveal-seq.is-visible > * {
+  opacity: 1;
+  transform: none;
+}
+
+/* Inside a revealed block, `.reveal-kids` brings its children in one after
+   another (a day's events, the FAQ's questions). */
+.reveal .reveal-kids > * {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.7s ease-out,
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal.is-visible .reveal-kids > * {
+  opacity: 1;
+  transform: none;
+}
+.reveal.is-visible .reveal-kids > :nth-child(1) { transition-delay: 0.2s; }
+.reveal.is-visible .reveal-kids > :nth-child(2) { transition-delay: 0.32s; }
+.reveal.is-visible .reveal-kids > :nth-child(3) { transition-delay: 0.44s; }
+.reveal.is-visible .reveal-kids > :nth-child(4) { transition-delay: 0.56s; }
+.reveal.is-visible .reveal-kids > :nth-child(5) { transition-delay: 0.68s; }
+.reveal.is-visible .reveal-kids > :nth-child(6) { transition-delay: 0.8s; }
+.reveal.is-visible .reveal-kids > :nth-child(n + 7) { transition-delay: 0.92s; }
+
+/* Lines that draw themselves from the top once their block is revealed:
+   `.draw-line` is the rule down the left of a day's events (in place of a
+   border), `.grow-line` the short connector between the Logistics steps. */
+.draw-line {
+  position: relative;
+}
+.draw-line::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgb(var(--color-border));
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 1.3s cubic-bezier(0.65, 0, 0.35, 1) 0.15s;
+}
+.reveal.reveal-line {
+  opacity: 1;
+  transform: none;
+}
+.grow-line {
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.reveal.is-visible .draw-line::before,
+.reveal.is-visible .grow-line {
+  transform: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .reveal {
+  .reveal,
+  .reveal-seq > *,
+  .reveal-kids > *,
+  .grow-line,
+  .draw-line::before {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
@@ -646,6 +730,38 @@ body:has(.gate-page) {
 .hero-zoom {
   transform-origin: 50% 42%;
   animation: hero-zoom 28s cubic-bezier(0.3, 0.3, 0.5, 1) both;
+}
+
+/* As the opening screen scrolls away, the photo falls behind the page (it
+   moves at about three quarters of the page's speed) and the names and date
+   drift up ahead of it and fade, like a title dissolving. Both follow the
+   scroll position itself, over the first screen's worth of scrolling, so
+   there is no script and nothing to lag; browsers without scroll-driven
+   animations simply scroll the hero as before. The photo keeps its slow zoom
+   (on `transform`); this moves it with `translate`, so the two add up. */
+@keyframes hero-parallax {
+  to { translate: 0 25%; }
+}
+@keyframes hero-drift {
+  55% { opacity: 0; }
+  to { opacity: 0; translate: 0 -30vh; }
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-zoom {
+      animation-name: hero-zoom, hero-parallax;
+      animation-duration: 28s, auto;
+      animation-timing-function: cubic-bezier(0.3, 0.3, 0.5, 1), linear;
+      animation-fill-mode: both;
+      animation-timeline: auto, scroll(root block);
+      animation-range: normal, 0px 100lvh;
+    }
+    .hero-drift {
+      animation: hero-drift linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 100lvh;
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
