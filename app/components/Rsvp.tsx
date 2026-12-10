@@ -3,13 +3,18 @@ import { rsvpDeadline } from "~/data/wedding";
 import { RsvpForm } from "./RsvpForm";
 import { Section } from "./Section";
 
-export function Rsvp() {
+/**
+ * The RSVP section. It is a burgundy panel by default; `light` drops the panel
+ * for the plain page background. Guests who don't see the Registry get the
+ * light version, so RSVP doesn't sit burgundy-on-burgundy against Our Story.
+ */
+export function Rsvp({ light = false }: { light?: boolean }) {
   return (
     <Section
       id="rsvp"
       title="RSVP"
       intro={`We'd be honored to have you celebrate with us. Please respond for each guest in your party by ${rsvpDeadline}.`}
-      className={BURGUNDY_PANEL}
+      className={light ? "" : BURGUNDY_PANEL}
     >
       <RsvpForm />
     </Section>

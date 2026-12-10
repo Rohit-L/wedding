@@ -163,7 +163,7 @@ export default function RsvpPage({ loaderData }: Route.ComponentProps) {
     <div className="flex min-h-screen flex-col">
       <SiteNav showRegistry={loaderData.showRegistry} />
       <main id="main" className="flex-1 pt-20">
-        <Rsvp />
+        <Rsvp light={!loaderData.showRegistry} />
       </main>
     </div>
   );

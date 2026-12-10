@@ -27,7 +27,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         <Schedule />
         <DressCode />
         <Travel />
-        <Rsvp />
+        <Rsvp light={!showRegistry} />
         {showRegistry && <Registry />}
         <OurStory />
         <Faq />
