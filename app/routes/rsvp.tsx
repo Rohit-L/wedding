@@ -5,6 +5,7 @@ import { SiteNav } from "~/components/SiteNav";
 import type { GuestEntry, RsvpActionData } from "~/components/RsvpForm";
 import { couple, mealOptions } from "~/data/wedding";
 import { requireGuest } from "~/lib/auth.server";
+import { sendRsvpConfirmation } from "~/lib/email.server";
 import { lookupInvite, saveInviteRsvp } from "~/lib/rsvp-store.server";
 
 /** Sanity cap on submitted party size — real invites are far smaller. */
@@ -40,7 +41,16 @@ export async function action({
   const intent = String(form.get("intent") ?? "");
 
   if (intent === "lookup") return handleLookup(guest.email);
-  if (intent === "submit") return handleSubmit(form, guest.email);
+  if (intent === "submit") {
+    // The link in the confirmation email: this same site's RSVP page. Behind
+    // the host's proxy the request can read as plain http, so force https
+    // everywhere but local dev.
+    const rsvpUrl = new URL("/rsvp", request.url);
+    if (!["localhost", "127.0.0.1", "[::1]"].includes(rsvpUrl.hostname)) {
+      rsvpUrl.protocol = "https:";
+    }
+    return handleSubmit(form, guest.email, rsvpUrl.href);
+  }
   return { step: "error", error: "Something went wrong — please try again." };
 }
 
@@ -71,13 +81,15 @@ async function handleLookup(email: string): Promise<RsvpActionData> {
 }
 
 /**
- * Step 2 — validate the per-guest responses and write them to the sheet.
+ * Step 2 — validate the per-guest responses, write them to the sheet, then
+ * email the household a confirmation.
  * The names posted here are only used to line responses up with the people on
  * the Invites tab; the store rejects any that aren't on the invitation.
  */
 async function handleSubmit(
   form: FormData,
   email: string,
+  rsvpUrl: string,
 ): Promise<RsvpActionData> {
   const guestCount = Number.parseInt(String(form.get("guestCount") ?? ""), 10);
   if (
@@ -150,6 +162,11 @@ async function handleSubmit(
         "Sorry — we couldn't save your RSVP just now. Please try again in a moment.",
     };
   }
+
+  // Saved — now email the household a copy. Awaited so the send finishes
+  // before the serverless function is frozen, but it never fails the RSVP:
+  // sendRsvpConfirmation logs and swallows its own errors.
+  await sendRsvpConfirmation({ to: email, guests, note, song, rsvpUrl });
 
   return {
     step: "done",

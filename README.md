@@ -150,6 +150,37 @@ The secrets are only ever read in
 [`app/lib/rsvp-store.server.ts`](app/lib/rsvp-store.server.ts); the `.server.ts`
 suffix keeps them out of the client bundle.
 
+## RSVP confirmation emails
+
+After a household RSVPs (or changes their response), the site emails the
+invitation's address a summary: who accepted and declined, any dietary
+restrictions, song request and note, and a link back to make changes.
+
+The email is sent from your own Gmail account over Gmail's SMTP server, so
+each one appears in that account's Sent folder and replies come back to its
+inbox. It is a courtesy on top of the RSVP: it only goes out once the response
+is saved to the sheet, and if it fails to send the guest still sees their
+confirmation (the failure is logged).
+
+### One-time setup
+
+1. Turn on **2-Step Verification** for the Gmail account
+   (<https://myaccount.google.com/security>).
+2. Create an **app password** at <https://myaccount.google.com/apppasswords>
+   — a 16-character password just for this site, which you can revoke any
+   time without touching the account's real password.
+3. **Set the environment variables** in `.env` for local dev and in your
+   Vercel project settings for production:
+
+   - `GMAIL_USER` — the Gmail address to send from.
+   - `GMAIL_APP_PASSWORD` — the app password from step 2.
+
+Leave them unset and no emails are sent. Note that with them set in `.env`,
+RSVPs submitted on your local dev server send real emails too.
+
+The credentials are only read in
+[`app/lib/email.server.ts`](app/lib/email.server.ts).
+
 ## Development
 
 ```bash
