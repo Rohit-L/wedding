@@ -74,6 +74,7 @@ export function OurStory() {
   const stageRef = useRef<HTMLDivElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const areaRef = useRef<HTMLDivElement>(null);
+  const rulerRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
   /** Set by the carousel effect; scrolls the carousel so card `i` is centred. */
   const goToRef = useRef<(i: number, wrap?: boolean) => void>(() => {});
@@ -185,7 +186,14 @@ export function OurStory() {
       const header = stage.parentElement?.querySelector<HTMLElement>(".story-header");
       const text = stage.querySelector<HTMLElement>(".story-text");
       const counterRoom = parseFloat(getComputedStyle(stage).paddingBottom) || 0;
-      const screen = Math.min(window.innerHeight - 67, 820);
+      // The screen's height with the browser's bars showing (the ruler is
+      // 100svh tall), not window.innerHeight: on a phone that grows when the
+      // address bar shrinks away mid-scroll, and the photos grew with it.
+      const tall = rulerRef.current?.offsetHeight || window.innerHeight;
+      // Short screens get a tighter heading (see .story-page[data-short]).
+      // Set before the heading is measured below.
+      stage.parentElement?.toggleAttribute("data-short", tall <= 720);
+      const screen = Math.min(tall - 67, 820);
       const room =
         screen - (header?.offsetHeight ?? 0) - (text?.offsetHeight ?? 0) - counterRoom;
       size = Math.min(size, (room - 24) / (1.45 * CARD_RATIO));
@@ -446,6 +454,10 @@ export function OurStory() {
       className={`py-24 sm:py-28 md:py-36 ${BURGUNDY_PANEL}`}
     >
       <div className="story-page">
+        {/* Measures 100svh for the carousel; clipped so it takes no room. */}
+        <div aria-hidden="true" className="story-ruler">
+          <div ref={rulerRef} />
+        </div>
         <header className="story-header px-6 pb-2 pt-0 text-center">
           <h2 className="font-display text-[clamp(1.75rem,3.6vw,2.75rem)] font-medium uppercase leading-[1.1] tracking-[0.14em]">
             Our Story

@@ -398,17 +398,30 @@
 }
 
 /* Short phones (most have ~660px of visible height): tighten the heading and
-   text so the portrait photos keep a usable amount of room. */
-@media (max-width: 760px) and (max-height: 720px) {
-  .story-page .story-header {
+   text so the portrait photos keep a usable amount of room. The carousel sets
+   data-short from the screen's height with the browser's bars showing; a
+   max-height query would flip as a phone's address bar shrinks and grows. */
+@media (max-width: 760px) {
+  .story-page[data-short] .story-header {
     padding-top: 1rem;
     padding-bottom: 0;
   }
-  .story-page .story-header .hairline,
-  .story-page .story-header p {
+  .story-page[data-short] .story-header .hairline,
+  .story-page[data-short] .story-header p {
     margin-top: 0.5rem;
   }
 }
+
+/* A hidden ruler one small-viewport-height tall, read by the carousel. */
+.story-ruler {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+.story-ruler > div { height: 100svh; }
 
 /* ──────────────────────────────────────────────────────────────────────────
    FAQ — answers slide open and closed. The grid row animates between 0fr and
