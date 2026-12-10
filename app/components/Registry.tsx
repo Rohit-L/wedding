@@ -10,7 +10,7 @@ export function Registry() {
     <Section
       id="registry"
       title="Registry"
-      intro="We don't have a wedding registry. Celebrating with our family and closest friends is a gift in itself. However, if you'd like to give a gift, you can contribute to our honeymoon fund."
+      intro="We don't have a registry, as celebrating with our family and closest friends is the greatest gift we could ask for. Should you wish to give something, we'd be grateful for a contribution to our honeymoon fund."
     >
       <FadeIn className="mx-auto max-w-md">
         <div className="rounded-sm border border-hairline p-10 text-center">
