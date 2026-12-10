@@ -479,6 +479,14 @@ body:has(.gate-page) {
 .hero-screen {
   min-height: 100lvh;
 }
+/* The photo itself, on the hero and on the email gate. It is sized from the
+   screen, not from its page, and to the same height on both: the gate is
+   shorter than the hero, and a photo sized to each would jump in size as a
+   guest signs in. The gate simply shows less of the bottom of it. */
+.screen-photo {
+  height: 100%;
+  height: max(100%, 100lvh);
+}
 /* The email gate is exactly as tall as the visible screen (dvh), so it has
    nowhere to scroll, and its form sits at the foot of that, above a phone's
    browser toolbar. The body's own min-h-screen is 100vh, which on a phone is
@@ -527,6 +535,9 @@ body:has(.gate-page) {
      the opening screen. */
   .hero-screen {
     min-height: calc(100lvh + 84px);
+  }
+  .screen-photo {
+    height: max(100%, calc(100lvh + 84px));
   }
   html:has(.hero-screen),
   html:has(.hero-screen) body {
