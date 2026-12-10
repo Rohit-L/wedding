@@ -75,9 +75,9 @@ export function Hero() {
           into the dark Safari paints behind the clock. */}
       <div aria-hidden className="ios-edge ios-edge-top absolute inset-x-0 top-0 -z-10 h-24" />
 
-      {/* Names and date sit together as one group: in the lower part of the
-          screen on phones (clear of the couple), centred on larger screens. */}
-      <div className="hero-in flex flex-1 flex-col items-center justify-end gap-6 md:justify-center md:gap-8">
+      {/* Names and date sit together as one group in the middle of the screen
+          (not lower: on a phone the browser's bottom bar covers that). */}
+      <div className="hero-in flex flex-1 flex-col items-center justify-center gap-6 md:gap-8">
         {/* The names always sit on one line; the font size scales with the
             viewport width so they fit at every screen size. */}
         <h1
