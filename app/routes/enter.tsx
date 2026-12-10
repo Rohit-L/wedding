@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Form,
   redirect,
@@ -100,6 +100,47 @@ export default function Enter() {
   // read it once the page is up and send it with the form.
   const [hash, setHash] = useState("");
   useEffect(() => setHash(window.location.hash), []);
+  // iPhone: the photo is taller than the screen so that it runs under the
+  // clock and Safari's toolbar (see `.gate-page` in app.css), which leaves the
+  // page able to scroll a little although nothing is out of view. So a finger
+  // doesn't move it — except while the keyboard is up, the page is zoomed, or
+  // the form doesn't fit the screen, when dragging is how the form is reached.
+  // Once the keyboard has gone the page settles back where it started.
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    const page = document.querySelector(".gate-page");
+    const lift = page
+      ? parseFloat(getComputedStyle(page).getPropertyValue("--ios-lift"))
+      : 0;
+    if (!(lift > 0)) return;
+    const view = window.visualViewport;
+    // The whole window is showing: no keyboard over it, not zoomed in.
+    const whole = () =>
+      !view || (view.scale <= 1.01 && view.height >= window.innerHeight - 1);
+    const fits = () => {
+      const form = formRef.current?.getBoundingClientRect();
+      return !!form && form.top >= 0 && form.bottom <= window.innerHeight;
+    };
+    const hold = (event: TouchEvent) => {
+      if (event.touches.length === 1 && event.cancelable && whole() && fits()) {
+        event.preventDefault();
+      }
+    };
+    let wasWhole = whole();
+    const settle = () => {
+      const now = whole();
+      if (now && !wasWhole && Math.abs(window.scrollY - lift) > 1) {
+        window.scrollTo({ top: lift, behavior: "smooth" });
+      }
+      wasWhole = now;
+    };
+    document.addEventListener("touchmove", hold, { passive: false });
+    view?.addEventListener("resize", settle);
+    return () => {
+      document.removeEventListener("touchmove", hold);
+      view?.removeEventListener("resize", settle);
+    };
+  }, []);
   // A recognised email redirects away from /enter: while that loads, the form
   // fades out over the photo (the home page's hero uses the same photo).
   const navigation = useNavigation();
@@ -151,6 +192,7 @@ export default function Enter() {
         }}
       >
       <Form
+        ref={formRef}
         method="post"
         // The theme variables are re-pointed to ivory here, as on the burgundy
         // panels, so the field and button below can use the same classes as
