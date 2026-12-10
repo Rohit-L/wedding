@@ -15,7 +15,7 @@ All content lives in one place — edit [`app/data/wedding.ts`](app/data/wedding
 - **Hero photo** — `heroImage`. Leave it empty for an elegant placeholder
   gradient, or point it at a real photo, e.g. `/images/hero.jpg` (drop the
   file in `public/images/`).
-- **Password gate photo** — `lockScreenImage`, shown behind the `/enter`
+- **Email gate photo** — `lockScreenImage`, shown behind the `/enter`
   screen. Defaults to `/images/enter.jpg` — drop a photo at that path in
   `public/images/` and it's picked up automatically; falls back to a
   placeholder gradient until then.
@@ -29,24 +29,40 @@ The visual theme (the "Editorial" palette and fonts) is defined as CSS
 variables at the top of [`app/app.css`](app/app.css) — change those to
 re-theme the whole site.
 
-## Password gate
+## Email gate
 
-The whole site sits behind a password screen at
-[`app/routes/enter.tsx`](app/routes/enter.tsx) — every other route requires an
-unlocked session (checked in each route's `loader`/`action` via
-[`requireUnlocked`](app/lib/auth.server.ts)). The password is the
-`SITE_PASSWORD` constant in `app/lib/auth.server.ts` (currently `"coco"`) —
-edit it there to change it. This keeps out search engines and casual passers-by;
-it isn't meant to withstand a determined attacker.
+The whole site sits behind an email screen at
+[`app/routes/enter.tsx`](app/routes/enter.tsx). A guest enters **the email
+address their invitation was sent to**; if it is on the sheet's **Invites** tab
+they are signed in (a signed session cookie remembers the email for 180 days).
+Every other route requires that session (checked in each route's
+`loader`/`action` via [`requireGuest`](app/lib/auth.server.ts)).
 
-Set `SESSION_SECRET` (see [`.env.example`](.env.example)) to a long random
-string in production so the "unlocked" cookie can't be forged. It's optional
-for local dev.
+The email does three things:
+
+- **Lets them in.** An email that isn't on the Invites tab is turned away.
+  Someone removed from the tab later is signed out on their next visit.
+- **Opens their RSVP.** The RSVP form loads for that email automatically — no
+  second lookup. A "Use a different email" link under the form signs them out.
+- **Decides whether they see the Registry.** The Registry section and its nav
+  link only appear when the invitation's `Show Registry` cell says `Yes` (see
+  below).
+
+This keeps out search engines and casual passers-by; it isn't meant to
+withstand someone who knows a guest's email.
+
+**Set `SESSION_SECRET`** (see [`.env.example`](.env.example)) to a long random
+string in production. The session cookie carries the guest's email, so without
+a secret it could be forged to open any household's RSVP. It's optional for
+local dev.
+
+Without Google Sheets configured, local dev accepts any email (as the sample
+invite, registry shown); production refuses to let anyone in.
 
 ## RSVP: invites & guests → Google Sheet
 
-RSVPs work in two steps. A guest first enters **the email address their
-invitation was sent to** (it acts as the invitation's password). The site looks
+A guest has already entered **the email address their invitation was sent
+to** at the email gate, so the RSVP opens for them automatically. The site looks
 that email up on the sheet's **Invites** tab and shows a form listing everyone
 invited under it — accept/decline (and dietary restrictions) per guest,
 prefilled with any previous answers so a household can come back and change
@@ -58,13 +74,20 @@ The sheet needs **two tabs**. You only maintain the second one:
 | Tab | Purpose | Columns |
 | --- | --- | --- |
 | **1st — Guests** | Responses — written by the site, one row per person who has responded | `Timestamp`, `Name`, `Email`, `Attending`, `Meal`, `Dietary`, `Song`, `Message` |
-| **2nd — Invites** | Your guest list — one row per invited person | `Full Name`, `Email`, `Phone Number` |
+| **2nd — Invites** | Your guest list — one row per invited person | `Full Name`, `Email`, `Show Registry` |
 
 On the Invites tab, add **one row per person**. The `Email` is what ties a
 household together: everyone who shares an email is on the same invitation and
 appears together on the form, listed by their `Full Name`. Only `Full Name`
 and `Email` are required — extra columns are ignored. Emails are matched
 case-insensitively.
+
+`Show Registry` controls who sees the Registry section: put `Yes` to show it
+and `No` to hide it. Anything other than `Yes` (including a blank cell) hides
+it, and a household only sees it when **every** person on the invitation says
+`Yes`. If the column is missing altogether, the registry is hidden from
+everyone. The Invites tab is re-read at most once a minute, so a change takes
+up to a minute to reach guests who are already on the site.
 
 Leave the Guests tab's rows alone — the site fills it in. The first time a
 household responds, a row is added for each person (with `Name` and `Email`
@@ -85,16 +108,17 @@ data.
 
 RSVPs live on their own page at [`/rsvp`](app/routes/rsvp.tsx) (linked from the
 nav's RSVP button), with the same header and footer as the home page. The form
-posts to that route's `action` (intents `lookup` and `submit`), which validates
+posts to that route's `action` (intents `lookup` and `submit`), which always
+uses the signed-in guest's email (never one sent with the form), validates
 everything and calls
 [`lookupInvite` / `saveInviteRsvp`](app/lib/rsvp-store.server.ts). If the
 submitted guests aren't exactly the people on the invitation (per the Invites
-tab), nothing is written and the guest is asked to start over. After submitting, the guest sees
+tab), nothing is written and the guest is asked to try again. After submitting, the guest sees
 a confirmation with a "Back to home" button (and can still make changes).
 
 Behavior when something isn't set up:
 
-- **Local dev with no credentials** — any email brings up a *sample invitation*
+- **Local dev with no credentials** — any email gets in and brings up a *sample invitation*
   (two placeholder guests) so you can exercise the whole flow, and submissions
   are logged to the server console.
 - **Production with missing credentials or a failed write** — the guest sees a

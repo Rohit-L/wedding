@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
 
-const LINKS = [
+const ALL_LINKS = [
   { hash: "#events", label: "Events" },
   { hash: "#dress-code", label: "Dress Code" },
   { hash: "#logistics", label: "Logistics" },
@@ -20,8 +20,13 @@ const LINKS = [
  *
  * Section links target the home page's anchors, so from other pages they
  * navigate to `/#section`.
+ *
+ * The Registry link only appears for guests who are shown that section.
  */
-export function SiteNav() {
+export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
+  const links = showRegistry
+    ? ALL_LINKS
+    : ALL_LINKS.filter((link) => link.hash !== "#registry");
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
@@ -69,7 +74,7 @@ export function SiteNav() {
 
         {/* Desktop links, centered */}
         <ul className="col-start-2 hidden items-center gap-6 whitespace-nowrap md:flex">
-          {LINKS.map((link) => (
+          {links.map((link) => (
             <li key={link.hash}>
               <Link
                 to={sectionTo(link.hash)}
@@ -90,7 +95,7 @@ export function SiteNav() {
           id="mobile-menu"
           className="border-t border-hairline bg-page px-6 py-4 md:hidden"
         >
-          {LINKS.map((link) => (
+          {links.map((link) => (
             <li key={link.hash}>
               <Link
                 to={sectionTo(link.hash)}

@@ -429,7 +429,7 @@
   .story-card .story-art { transition: none; }
 }
 
-/* Arriving from the password gate: the names and date ease in over the same
+/* Arriving from the email gate: the names and date ease in over the same
    photo the gate was showing, so unlocking reads as the page opening. */
 @keyframes hero-in {
   from { opacity: 0; transform: translateY(8px); }

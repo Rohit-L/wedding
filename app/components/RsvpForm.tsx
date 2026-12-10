@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link, useActionData, useFetcher } from "react-router";
+import { useEffect, useState } from "react";
+import { Form, Link, useActionData, useFetcher } from "react-router";
 import type { FetcherWithComponents } from "react-router";
 
 /** One guest's response, as shown in the form and written to the sheet. */
@@ -12,12 +12,11 @@ export type GuestEntry = {
 };
 
 export type RsvpActionData =
-  /** Step 1 — the email lookup failed (bad email / unknown invite / outage). */
-  | { step: "lookup"; error: string; email: string }
-  /** Step 2 — the invite's guests, plus validation errors on a failed submit. */
+  /** The invitation couldn't be opened or saved (outage, stale form). */
+  | { step: "error"; error: string }
+  /** The invite's guests, plus validation errors on a failed submit. */
   | {
       step: "form";
-      email: string;
       guests: GuestEntry[];
       note: string;
       song: string;
@@ -26,8 +25,8 @@ export type RsvpActionData =
       /** Non-field error, e.g. the Google Sheet write failed. */
       formError?: string;
     }
-  /** Step 3 — saved. */
-  | { step: "done"; email: string; accepted: string[]; declined: string[] };
+  /** Saved. */
+  | { step: "done"; accepted: string[]; declined: string[] };
 
 const labelClass =
   "block text-xs font-medium uppercase tracking-[0.12em] text-muted";
@@ -84,14 +83,14 @@ function FormErrorBanner({ children }: { children?: string }) {
 }
 
 /**
- * Two-step RSVP flow:
+ * The RSVP for the signed-in guest. They already gave their email at the door
+ * (/enter), so there is no lookup step: on arrival this asks the server for
+ * their invitation and shows the form straight away.
  *
- *   1. The guest enters the email address on their invitation (it acts as the
- *      invite's "password").
- *   2. The form lists everyone invited under that email (names come from the
+ *   1. The form lists everyone invited under their email (names come from the
  *      Invites tab) — accept/decline per guest, prefilled with any previous
- *      answers — and the submission adds or updates their rows on the Guests
- *      tab of the Google Sheet.
+ *      answers.
+ *   2. Submitting adds or updates their rows on the Guests tab of the sheet.
  *
  * Uses a fetcher so moving between steps never navigates or scrolls the page;
  * `useActionData` is read as a fallback for non-JS document posts.
@@ -102,73 +101,99 @@ export function RsvpForm() {
   const data = fetcher.data ?? navigationData;
   const busy = fetcher.state !== "idle";
 
-  const view = data;
+  // Open the guest's invitation as soon as the page is up.
+  useEffect(() => {
+    if (data === undefined && fetcher.state === "idle") {
+      fetcher.submit({ intent: "lookup" }, { method: "post", action: "/rsvp" });
+    }
+    // Once, on arrival.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  if (view === undefined || view.step === "lookup") {
-    return (
-      <LookupStep
-        fetcher={fetcher}
-        error={view?.error}
-        email={view?.email ?? ""}
-      />
-    );
+  if (data === undefined) return <OpeningStep />;
+
+  if (data.step === "error") {
+    return <ErrorStep fetcher={fetcher} error={data.error} busy={busy} />;
   }
 
-  if (view.step === "form") {
+  if (data.step === "form") {
     return (
       <GuestFormStep
         // Remount (resetting local state) when the invite's guest set changes.
-        key={`${view.email}|${view.guests.map((g) => g.name).join("|")}`}
-        data={view}
+        key={data.guests.map((g) => g.name).join("|")}
+        data={data}
         fetcher={fetcher}
         busy={busy}
       />
     );
   }
 
-  return <DonePanel data={view} fetcher={fetcher} busy={busy} />;
+  return <DonePanel data={data} fetcher={fetcher} busy={busy} />;
 }
 
-/* ── Step 1 — find the invitation ──────────────────────────────────────── */
-
-function LookupStep({
-  fetcher,
-  error,
-  email,
-}: {
-  fetcher: FetcherWithComponents<RsvpActionData>;
-  error?: string;
-  email: string;
-}) {
+/** Signs the guest out so they can enter a different invitation's email. */
+function SwitchEmail() {
   return (
-    <fetcher.Form
-      method="post"
-      action="/rsvp"
-      className="mx-auto max-w-md text-center"
-    >
-      <input type="hidden" name="intent" value="lookup" />
-      <div className="text-left">
-        <label htmlFor="rsvp-email" className={labelClass}>
-          Email on your invitation
-        </label>
-        <input
-          id="rsvp-email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          required
-          defaultValue={email}
-          className={inputClass}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? "rsvp-email-error" : undefined}
-        />
-        <ErrorText id="rsvp-email-error">{error}</ErrorText>
-      </div>
-    </fetcher.Form>
+    <Form method="post" action="/enter" className="text-center">
+      <input type="hidden" name="intent" value="switch" />
+      <button
+        type="submit"
+        className="font-description text-sm font-extralight text-muted underline decoration-hairline underline-offset-4 hover:text-ink"
+      >
+        Not your invitation? Use a different email
+      </button>
+    </Form>
   );
 }
 
-/* ── Step 2 — respond for every guest ──────────────────────────────────── */
+/* ── Opening the invitation ────────────────────────────────────────────── */
+
+function OpeningStep() {
+  return (
+    <div className="mx-auto max-w-md text-center">
+      <p
+        role="status"
+        className="font-description font-extralight text-muted"
+      >
+        Finding your invitation…
+      </p>
+      {/* Without JavaScript the invitation can't open itself. */}
+      <noscript>
+        <form method="post" action="/rsvp" className="mt-6">
+          <input type="hidden" name="intent" value="lookup" />
+          <button type="submit" className="btn btn-ghost">
+            Open your RSVP
+          </button>
+        </form>
+      </noscript>
+    </div>
+  );
+}
+
+function ErrorStep({
+  fetcher,
+  error,
+  busy,
+}: {
+  fetcher: FetcherWithComponents<RsvpActionData>;
+  error: string;
+  busy: boolean;
+}) {
+  return (
+    <div className="mx-auto max-w-md space-y-6 text-center">
+      <FormErrorBanner>{error}</FormErrorBanner>
+      <fetcher.Form method="post" action="/rsvp">
+        <input type="hidden" name="intent" value="lookup" />
+        <button type="submit" disabled={busy} className="btn btn-ghost">
+          {busy ? "One moment…" : "Try again"}
+        </button>
+      </fetcher.Form>
+      <SwitchEmail />
+    </div>
+  );
+}
+
+/* ── Respond for every guest ──────────────────────────────────── */
 
 function GuestFormStep({
   data,
@@ -215,9 +240,9 @@ function GuestFormStep({
   const seats = `${numberWord(entries.length)} ${entries.length === 1 ? "seat" : "seats"}`;
 
   return (
-    <fetcher.Form method="post" action="/rsvp" className="mx-auto max-w-xl">
+    <div className="mx-auto max-w-xl">
+    <fetcher.Form method="post" action="/rsvp">
       <input type="hidden" name="intent" value="submit" />
-      <input type="hidden" name="inviteEmail" value={data.email} />
       <input type="hidden" name="guestCount" value={entries.length} />
 
       <div className="text-center">
@@ -341,10 +366,14 @@ function GuestFormStep({
         </div>
       </div>
     </fetcher.Form>
+      <div className="mt-8">
+        <SwitchEmail />
+      </div>
+    </div>
   );
 }
 
-/* ── Step 3 — confirmation ─────────────────────────────────────────────── */
+/* ── Confirmation ─────────────────────────────────────────────── */
 
 function DonePanel({
   data,
@@ -396,7 +425,6 @@ function DonePanel({
         </Link>
         <fetcher.Form method="post" action="/rsvp">
           <input type="hidden" name="intent" value="lookup" />
-          <input type="hidden" name="email" value={data.email} />
           <button type="submit" disabled={busy} className="btn btn-ghost">
             {busy ? "One moment…" : "Make a change"}
           </button>

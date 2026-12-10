@@ -9,24 +9,26 @@ import { Rsvp } from "~/components/Rsvp";
 import { Schedule } from "~/components/Schedule";
 import { SiteNav } from "~/components/SiteNav";
 import { Travel } from "~/components/Travel";
-import { requireUnlocked } from "~/lib/auth.server";
+import { requireGuest } from "~/lib/auth.server";
 
 export async function loader({ request }: Route.LoaderArgs) {
-  await requireUnlocked(request);
-  return null;
+  const guest = await requireGuest(request);
+  // Only what the page needs: whether this household sees the registry.
+  return { showRegistry: guest.showRegistry };
 }
 
-export default function Home() {
+export default function Home({ loaderData }: Route.ComponentProps) {
+  const { showRegistry } = loaderData;
   return (
     <>
-      <SiteNav />
+      <SiteNav showRegistry={showRegistry} />
       <main id="main">
         <Hero />
         <Schedule />
         <DressCode />
         <Travel />
         <Rsvp />
-        <Registry />
+        {showRegistry && <Registry />}
         <OurStory />
         <Faq />
       </main>

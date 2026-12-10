@@ -1,13 +1,16 @@
 /**
- * Server-only RSVP persistence backed by a Google Sheet with two tabs:
+ * Server-only guest list and RSVP persistence, backed by a Google Sheet with
+ * two tabs:
  *
  *   Tab 1 — Guests:  Timestamp | Name | Email | Attending | Meal | Dietary | Song | Message
- *   Tab 2 — Invites: Full Name | Email | Phone Number
+ *   Tab 2 — Invites: Full Name | Email | Show Registry
  *
  * The couple maintains ONLY the Invites tab: one row per invited person. The
  * Email ties a household together — everyone sharing an email is one
- * invitation, and that email is what guests type to open their RSVP. The form
- * lists each of those people by their Full Name.
+ * invitation, and that email is what guests type to enter the site (see
+ * auth.server.ts). It also opens their RSVP, which lists each of those people
+ * by their Full Name. "Show Registry" (Yes/No) decides whether that household
+ * sees the Registry section.
  *
  * The Guests tab is the record of responses and is written entirely by the
  * app: the first time a household submits, one row per person is ADDED; when
@@ -54,8 +57,10 @@ const GUEST_HEADERS = [
 ] as const;
 
 /** Tab 2 columns, filled by the couple — one row per invited person. Only the
- * REQUIRED subset is validated; the rest is reference data for the couple. */
-const INVITE_HEADERS = ["Full Name", "Email", "Phone Number"] as const;
+ * REQUIRED subset is validated: without a "Show Registry" column the site
+ * still works, with the registry hidden from everyone. */
+const SHOW_REGISTRY_HEADER = "Show Registry";
+const INVITE_HEADERS = ["Full Name", "Email", SHOW_REGISTRY_HEADER] as const;
 const REQUIRED_INVITE_HEADERS = ["Full Name", "Email"] as const;
 
 /** One invited person, as listed on the Invites tab. */
@@ -64,6 +69,21 @@ type Invitee = {
   /** The household email exactly as written in the sheet (trimmed). */
   email: string;
 };
+
+/** One invitation (household): everyone on the Invites tab sharing an email. */
+type InviteRecord = {
+  /** The household email as first written in the sheet (trimmed). */
+  email: string;
+  /** Everyone on the invitation, in sheet order. */
+  names: string[];
+  /** True only when every person on the invitation is marked "Yes". */
+  showRegistry: boolean;
+};
+
+export type InviteResult =
+  | { status: "found"; email: string; showRegistry: boolean }
+  | { status: "not-found" }
+  | { status: "error"; message: string };
 
 export type LookupResult =
   | {
@@ -104,6 +124,12 @@ const normalize = (value: unknown) => String(value ?? "").trim().toLowerCase();
 
 /** Name comparison key: case-insensitive, ignoring extra whitespace. */
 const nameKey = (value: unknown) => normalize(value).replace(/\s+/g, " ");
+
+/** A "Show Registry" cell: only an explicit yes (or a ticked checkbox) counts,
+ * so a blank or unrecognised value keeps the registry hidden. */
+function parseYes(value: unknown): boolean {
+  return ["yes", "y", "true", "1"].includes(normalize(value));
+}
 
 /** "Yes"/"No" (any casing) → form value; anything else means "not answered". */
 function parseAttending(value: unknown): GuestEntry["attending"] {
@@ -167,8 +193,10 @@ async function ensureHeaders(
   }
 }
 
-/** Open the doc and both tabs, validating each tab's header row. */
-async function openSheets(config: NonNullable<ReturnType<typeof readConfig>>) {
+type SheetsConfig = NonNullable<ReturnType<typeof readConfig>>;
+
+/** Open the doc and find both tabs (their header rows are not loaded yet). */
+async function openDoc(config: SheetsConfig) {
   const auth = new JWT({
     email: config.email,
     key: config.key,
@@ -187,6 +215,13 @@ async function openSheets(config: NonNullable<ReturnType<typeof readConfig>>) {
     );
   }
 
+  return { guestsSheet, invitesSheet };
+}
+
+/** Open the doc and both tabs, validating each tab's header row. */
+async function openSheets(config: SheetsConfig) {
+  const { guestsSheet, invitesSheet } = await openDoc(config);
+
   await ensureHeaders(guestsSheet, GUEST_HEADERS, GUEST_HEADERS, "Guests");
   await ensureHeaders(
     invitesSheet,
@@ -196,6 +231,129 @@ async function openSheets(config: NonNullable<ReturnType<typeof readConfig>>) {
   );
 
   return { guestsSheet, invitesSheet };
+}
+
+/**
+ * The Invites tab as a lookup by (lower-cased) email. Every page load checks
+ * the guest's invitation, so the tab is read at most once a minute per server
+ * instance rather than on each request; `maxAgeMs` lets a caller insist on a
+ * fresher copy. Writes never use this — they re-read the sheet (openSheets).
+ */
+const INVITE_CACHE_MS = 60_000;
+let inviteCache: { at: number; byEmail: Map<string, InviteRecord> } | null =
+  null;
+let inviteLoad: Promise<Map<string, InviteRecord>> | null = null;
+
+async function readInvites(
+  config: SheetsConfig,
+): Promise<Map<string, InviteRecord>> {
+  const { invitesSheet } = await openDoc(config);
+  await ensureHeaders(
+    invitesSheet,
+    INVITE_HEADERS,
+    REQUIRED_INVITE_HEADERS,
+    "Invites",
+  );
+  const hasRegistryColumn =
+    invitesSheet.headerValues.includes(SHOW_REGISTRY_HEADER);
+  if (!hasRegistryColumn) {
+    console.warn(
+      `[Invites] No "${SHOW_REGISTRY_HEADER}" column on the Invites tab — the registry is hidden from everyone.`,
+    );
+  }
+
+  const byEmail = new Map<string, InviteRecord>();
+  for (const row of await invitesSheet.getRows()) {
+    const email = String(row.get("Email") ?? "").trim();
+    const name = String(row.get("Full Name") ?? "").trim();
+    if (!email || !name) continue;
+    const allowed =
+      hasRegistryColumn && parseYes(row.get(SHOW_REGISTRY_HEADER));
+    const record = byEmail.get(normalize(email));
+    if (record) {
+      record.names.push(name);
+      record.showRegistry = record.showRegistry && allowed;
+    } else {
+      byEmail.set(normalize(email), {
+        email,
+        names: [name],
+        showRegistry: allowed,
+      });
+    }
+  }
+  return byEmail;
+}
+
+async function loadInvites(
+  config: SheetsConfig,
+  maxAgeMs = INVITE_CACHE_MS,
+): Promise<Map<string, InviteRecord>> {
+  if (inviteCache && Date.now() - inviteCache.at < maxAgeMs) {
+    return inviteCache.byEmail;
+  }
+  // Share one read between requests that arrive while it is in flight.
+  inviteLoad ??= readInvites(config)
+    .then((byEmail) => {
+      inviteCache = { at: Date.now(), byEmail };
+      return byEmail;
+    })
+    .finally(() => {
+      inviteLoad = null;
+    });
+  return inviteLoad;
+}
+
+/** A household's invitation, re-reading the sheet once if it isn't in the
+ * cached copy (so someone only just added to the Invites tab gets in). */
+async function findInviteRecord(
+  config: SheetsConfig,
+  email: string,
+): Promise<InviteRecord | undefined> {
+  const key = normalize(email);
+  if (!key) return undefined;
+  return (
+    (await loadInvites(config)).get(key) ??
+    (await loadInvites(config, 5_000)).get(key)
+  );
+}
+
+/**
+ * Find the invitation for an email: used at the door (/enter) and on every
+ * page load to check the guest is still invited and whether they see the
+ * registry.
+ */
+export async function findInvite(email: string): Promise<InviteResult> {
+  const config = readConfig();
+  if (!config) {
+    if (isProduction()) {
+      console.error(
+        "[Invites] Google Sheets is not configured in production — cannot check:",
+        email,
+      );
+      return {
+        status: "error",
+        message: "Google Sheets credentials are not configured.",
+      };
+    }
+    // Dev without a sheet: any email is the sample invite, registry included.
+    return { status: "found", email: email.trim(), showRegistry: true };
+  }
+
+  try {
+    const record = await findInviteRecord(config, email);
+    if (!record) return { status: "not-found" };
+    return {
+      status: "found",
+      email: record.email,
+      showRegistry: record.showRegistry,
+    };
+  } catch (error) {
+    console.error("[Invites] Failed to check the invite list:", error);
+    return {
+      status: "error",
+      message: error instanceof Error ? error.message : "Unknown error",
+    };
+  }
 }
 
 /** The people on an invitation, in sheet order (blank names skipped). */
@@ -282,11 +440,17 @@ export async function lookupInvite(email: string): Promise<LookupResult> {
   }
 
   try {
-    const { guestsSheet, invitesSheet } = await openSheets(config);
+    // Who is invited comes from the (briefly cached) Invites tab; their
+    // answers are always read fresh from the Guests tab.
+    const record = await findInviteRecord(config, email);
+    if (!record) return { status: "not-found" };
+    const invitees: Invitee[] = record.names.map((name) => ({
+      name,
+      email: record.email,
+    }));
 
-    const invitees = await findInvitees(invitesSheet, email);
-    if (invitees.length === 0) return { status: "not-found" };
-
+    const { guestsSheet } = await openDoc(config);
+    await ensureHeaders(guestsSheet, GUEST_HEADERS, GUEST_HEADERS, "Guests");
     const responseRows = await findResponseRows(guestsSheet, email);
     const paired = pairWithResponses(invitees, responseRows);
 

@@ -8,7 +8,7 @@ export function Rsvp() {
     <Section
       id="rsvp"
       title="RSVP"
-      intro={`We'd be honored to have you celebrate with us. Enter the email your invitation was sent to in order to RSVP for each guest in your party. We kindly ask you to respond by ${rsvpDeadline}.`}
+      intro={`We'd be honored to have you celebrate with us. Please respond for each guest in your party by ${rsvpDeadline}.`}
       className={BURGUNDY_PANEL}
     >
       <RsvpForm />

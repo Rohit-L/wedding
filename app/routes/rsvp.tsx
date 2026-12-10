@@ -4,10 +4,9 @@ import { Rsvp } from "~/components/Rsvp";
 import { SiteNav } from "~/components/SiteNav";
 import type { GuestEntry, RsvpActionData } from "~/components/RsvpForm";
 import { couple, mealOptions } from "~/data/wedding";
-import { requireUnlocked } from "~/lib/auth.server";
+import { requireGuest } from "~/lib/auth.server";
 import { lookupInvite, saveInviteRsvp } from "~/lib/rsvp-store.server";
 
-const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 /** Sanity cap on submitted party size — real invites are far smaller. */
 const MAX_GUESTS = 20;
 
@@ -23,59 +22,48 @@ export const meta: Route.MetaFunction = () => [
 ];
 
 export async function loader({ request }: Route.LoaderArgs) {
-  await requireUnlocked(request);
-  return null;
+  const guest = await requireGuest(request);
+  return { showRegistry: guest.showRegistry };
 }
 
+/**
+ * The RSVP always belongs to the signed-in guest: the invitation is found by
+ * the email they entered at the door (in their session), never one posted
+ * with the form — so nobody can open or answer another household's RSVP.
+ */
 export async function action({
   request,
 }: Route.ActionArgs): Promise<RsvpActionData> {
-  await requireUnlocked(request);
+  const guest = await requireGuest(request);
 
   const form = await request.formData();
   const intent = String(form.get("intent") ?? "");
 
-  if (intent === "lookup") return handleLookup(form);
-  if (intent === "submit") return handleSubmit(form);
-  return {
-    step: "lookup",
-    error: "Something went wrong — please try again.",
-    email: "",
-  };
+  if (intent === "lookup") return handleLookup(guest.email);
+  if (intent === "submit") return handleSubmit(form, guest.email);
+  return { step: "error", error: "Something went wrong — please try again." };
 }
 
-/** Step 1 — find the invitation for the entered email. */
-async function handleLookup(form: FormData): Promise<RsvpActionData> {
-  const email = String(form.get("email") ?? "").trim();
-  if (!EMAIL_RE.test(email)) {
-    return {
-      step: "lookup",
-      error: "That email doesn't look quite right — please try again.",
-      email,
-    };
-  }
-
+/** Step 1 — open the signed-in guest's invitation. */
+async function handleLookup(email: string): Promise<RsvpActionData> {
   const result = await lookupInvite(email);
   if (result.status === "not-found") {
     return {
-      step: "lookup",
+      step: "error",
       error:
-        "We couldn't find an invitation for that email. Try the address your invitation was sent to, or reach out to us directly.",
-      email,
+        "We couldn't find your invitation just now. Please try again, or reach out to us directly.",
     };
   }
   if (result.status === "error") {
     return {
-      step: "lookup",
+      step: "error",
       error:
-        "Sorry — we couldn't look that up just now. Please try again in a moment.",
-      email,
+        "Sorry — we couldn't open your RSVP just now. Please try again in a moment.",
     };
   }
 
   return {
     step: "form",
-    email,
     guests: result.guests,
     note: result.note,
     song: result.song,
@@ -87,19 +75,19 @@ async function handleLookup(form: FormData): Promise<RsvpActionData> {
  * The names posted here are only used to line responses up with the people on
  * the Invites tab; the store rejects any that aren't on the invitation.
  */
-async function handleSubmit(form: FormData): Promise<RsvpActionData> {
-  const email = String(form.get("inviteEmail") ?? "").trim();
+async function handleSubmit(
+  form: FormData,
+  email: string,
+): Promise<RsvpActionData> {
   const guestCount = Number.parseInt(String(form.get("guestCount") ?? ""), 10);
   if (
-    !EMAIL_RE.test(email) ||
     !Number.isFinite(guestCount) ||
     guestCount < 1 ||
     guestCount > MAX_GUESTS
   ) {
     return {
-      step: "lookup",
-      error: "Something went wrong — please enter your email and try again.",
-      email: EMAIL_RE.test(email) ? email : "",
+      step: "error",
+      error: "Something went wrong — please try again.",
     };
   }
 
@@ -115,11 +103,10 @@ async function handleSubmit(form: FormData): Promise<RsvpActionData> {
 
     if (!name) {
       // Names come from our own hidden fields — a blank one means tampering
-      // or a stale form. Send the guest back to the lookup step.
+      // or a stale form. Have the guest reopen their invitation.
       return {
-        step: "lookup",
-        error: "Something went wrong — please enter your email and try again.",
-        email,
+        step: "error",
+        error: "Something went wrong — please try again.",
       };
     }
 
@@ -142,22 +129,20 @@ async function handleSubmit(form: FormData): Promise<RsvpActionData> {
   const song = String(form.get("song") ?? "").trim().slice(0, 200);
 
   if (Object.keys(errors).length > 0) {
-    return { step: "form", email, guests, note, song, errors };
+    return { step: "form", guests, note, song, errors };
   }
 
   const result = await saveInviteRsvp(email, guests, { note, song });
   if (result.status === "not-found" || result.status === "mismatch") {
     return {
-      step: "lookup",
+      step: "error",
       error:
-        "Your invitation looks different than expected — please enter your email and try again.",
-      email,
+        "Your invitation looks different than expected — please try again.",
     };
   }
   if (result.status === "error") {
     return {
       step: "form",
-      email,
       guests,
       note,
       song,
@@ -168,16 +153,15 @@ async function handleSubmit(form: FormData): Promise<RsvpActionData> {
 
   return {
     step: "done",
-    email,
     accepted: guests.filter((g) => g.attending === "yes").map((g) => g.name),
     declined: guests.filter((g) => g.attending === "no").map((g) => g.name),
   };
 }
 
-export default function RsvpPage() {
+export default function RsvpPage({ loaderData }: Route.ComponentProps) {
   return (
     <div className="flex min-h-screen flex-col">
-      <SiteNav />
+      <SiteNav showRegistry={loaderData.showRegistry} />
       <main id="main" className="flex-1 pt-20">
         <Rsvp />
       </main>

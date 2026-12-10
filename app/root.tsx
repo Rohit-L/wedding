@@ -23,14 +23,14 @@ export const links: Route.LinksFunction = () => [
   },
   // Urbanist (countdown) + Cormorant Garamond (display) + Libre Baskerville
   // (body).
-  // The couple's names (hero and password pages) use a self-hosted font
+  // The couple's names (hero and email gate pages) use a self-hosted font
   // (see app.css) since it isn't on Google Fonts.
   {
     rel: "stylesheet",
     href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Nunito+Sans:wght@200&family=Urbanist:ital,wght@0,100..900;1,100..900&display=swap",
   },
   { rel: "stylesheet", href: stylesheet },
-  // The names' font: fetch it straight away (the password page does this too,
+  // The names' font: fetch it straight away (the email gate does this too,
   // so it is already cached when the home page opens) instead of waiting for
   // the stylesheet to say the hero needs it.
   {
