@@ -90,7 +90,7 @@ export default function Enter() {
 
   return (
     <main
-      className="relative flex min-h-screen z-0 flex-col items-center justify-center overflow-hidden px-6 text-center text-ivory"
+      className="relative z-0 min-h-screen overflow-hidden text-center text-ivory"
       // lvh: cover the tallest screen on phones (100vh can fall short there).
       style={{
         textShadow: "0 2px 20px rgb(0 0 0 / 35%)",
@@ -107,17 +107,38 @@ export default function Enter() {
       />
       <div aria-hidden className="absolute inset-0 -z-10 bg-black/40" />
 
+      {/* The photo darkens towards the bottom, where the form sits: the text
+          stays readable and the couple stay in view above it. Fades out with
+          the form on the way in. */}
+      <div
+        aria-hidden
+        className={`absolute inset-x-0 bottom-0 -z-10 h-[75%] bg-gradient-to-t from-black/90 via-black/60 to-transparent transition-opacity duration-500 ease-out ${unlocking ? "opacity-0" : ""}`}
+      />
+
+      {/* dvh: keep the form above a phone's browser toolbar (the photo behind
+          it is sized to the taller lvh). */}
+      <div
+        className="flex flex-col items-center justify-end px-6"
+        style={{
+          minHeight: "100dvh",
+          paddingBottom: "calc(env(safe-area-inset-bottom) + clamp(2rem, 7vh, 4.5rem))",
+        }}
+      >
       <Form
         method="post"
-        className={`w-80 max-w-full transition-opacity duration-500 ease-out ${unlocking ? "opacity-0" : checking ? "opacity-60" : ""}`}
+        className={`w-[22rem] max-w-full transition-opacity duration-500 ease-out ${unlocking ? "opacity-0" : ""}`}
+        style={{ textShadow: "0 1px 12px rgb(0 0 0 / 45%)" }}
       >
         {redirectTo && (
           <input type="hidden" name="redirectTo" value={redirectTo} />
         )}
-        <label htmlFor="email" className="sr-only">
-          The email your invitation was sent to
-        </label>
-        {/* 16px text, so iOS Safari doesn't zoom in on focus. */}
+        <p className="text-xs font-medium uppercase tracking-[0.22em] text-ivory">
+          Welcome
+        </p>
+        <p className="mt-4 text-balance font-description text-lg leading-relaxed text-ivory">
+          Let&rsquo;s find your invitation
+        </p>
+        {/* At least 16px text, so iOS Safari doesn't zoom in on focus. */}
         <input
           id="email"
           name="email"
@@ -129,21 +150,31 @@ export default function Enter() {
           required
           autoFocus
           placeholder="Email address"
+          aria-label="Email address"
           defaultValue={actionData?.email}
-          className="w-full border-0 border-b border-ivory/40 bg-transparent py-2 text-center text-base text-ivory placeholder:text-ivory/70 focus:border-ivory focus:outline-none focus:ring-0"
+          className="mt-6 w-full rounded-sm border border-ivory/60 bg-black/35 px-3 py-3 text-center font-description text-lg text-ivory backdrop-blur-sm placeholder:text-ivory/70 focus:border-ivory focus:bg-black/45 focus:outline-none focus:ring-0"
           aria-invalid={actionData?.error ? true : undefined}
-          aria-describedby={actionData?.error ? "email-error" : "email-hint"}
+          aria-describedby={actionData?.error ? "email-error" : undefined}
         />
-        {actionData?.error ? (
-          <p id="email-error" role="alert" className="mt-3 text-sm text-ivory/90">
+        {actionData?.error && (
+          <p
+            id="email-error"
+            role="alert"
+            className="mt-4 text-balance font-description text-[0.9375rem] leading-snug text-ivory"
+          >
             {actionData.error}
           </p>
-        ) : (
-          <p id="email-hint" className="mt-3 text-sm text-ivory/80">
-            Enter the email your invitation was sent to.
-          </p>
         )}
+        <button
+          type="submit"
+          disabled={checking}
+          className="btn mt-4 w-full border border-ivory bg-ivory text-[#33312b] hover:bg-transparent hover:text-ivory disabled:opacity-70"
+          style={{ textShadow: "none" }}
+        >
+          {checking ? "One moment…" : "Enter"}
+        </button>
       </Form>
+      </div>
     </main>
   );
 }
