@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Form, Link, useActionData, useFetcher } from "react-router";
+import { Form, useActionData, useFetcher } from "react-router";
 import type { FetcherWithComponents } from "react-router";
 
 /** One guest's response, as shown in the form and written to the sheet. */
@@ -419,10 +419,7 @@ function DonePanel({
         )}
       </div>
 
-      <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
-        <Link to="/#top" className="btn btn-ghost">
-          Back to home
-        </Link>
+      <div className="mt-8 flex justify-center">
         <fetcher.Form method="post" action="/rsvp">
           <input type="hidden" name="intent" value="lookup" />
           <button type="submit" disabled={busy} className="btn btn-ghost">
