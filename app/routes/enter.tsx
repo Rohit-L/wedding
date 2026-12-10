@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import {
   Form,
   redirect,
@@ -77,9 +78,15 @@ export async function action({ request }: Route.ActionArgs): Promise<ActionData 
     };
   }
 
-  // Send the guest back to wherever they were headed before the gate
-  // (e.g. a /rsvp link from an invitation). Validated to same-site paths.
-  return redirect(safeRedirect(form.get("redirectTo")), {
+  // Send the guest back to wherever they were headed before the gate,
+  // validated to same-site paths. A link to a section (the /#rsvp link in the
+  // RSVP confirmation email) keeps its #section: the browser never sends that
+  // part to the server, so the form posts it alongside (see `hash` below).
+  const target = safeRedirect(form.get("redirectTo"));
+  const hash = String(form.get("hash") ?? "");
+  const section =
+    /^#[\w-]{1,40}$/.test(hash) && !target.includes("#") ? hash : "";
+  return redirect(target + section, {
     headers: { "Set-Cookie": await createGuestCookie(invite.email) },
   });
 }
@@ -88,6 +95,11 @@ export default function Enter() {
   const actionData = useActionData() as ActionData;
   const [searchParams] = useSearchParams();
   const redirectTo = searchParams.get("redirectTo") ?? "";
+  // Being redirected here from /#rsvp leaves the #rsvp on this page's address
+  // (browsers carry it across the redirect). Only the browser can see it, so
+  // read it once the page is up and send it with the form.
+  const [hash, setHash] = useState("");
+  useEffect(() => setHash(window.location.hash), []);
   // A recognised email redirects away from /enter: while that loads, the form
   // fades out over the photo (the home page's hero uses the same photo).
   const navigation = useNavigation();
@@ -149,6 +161,7 @@ export default function Enter() {
         {redirectTo && (
           <input type="hidden" name="redirectTo" value={redirectTo} />
         )}
+        {hash && <input type="hidden" name="hash" value={hash} />}
         {/* The script face used for guest names and the Travel headings. */}
         <p className="font-heroInitial text-[clamp(2.75rem,15vw,3.5rem)] leading-none">Welcome</p>
         {/* This box is as wide as the prompt's text, and the field fills it
