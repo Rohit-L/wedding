@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import {
   isRouteErrorResponse,
   Links,
@@ -87,15 +87,59 @@ export function Layout({ children }: { children: React.ReactNode }) {
  * Scrolls to the `#section` element after cross-page navigations (e.g.
  * signing in at /enter and landing on /#rsvp). ScrollRestoration
  * handles same-page hash links but not hashes on a new pathname.
+ *
+ * It then keeps that section in place while the page above it settles: the
+ * RSVP form opens a moment after the page does and grows by a screen or more,
+ * which left a link to a later section (/#our-story) showing the RSVP form
+ * instead. Some browsers correct for that themselves; this does it for the
+ * rest, until the guest touches the page.
  */
 function ScrollToHash() {
   const { hash, key } = useLocation();
   const navigationType = useNavigationType();
+  // True until the guest has moved on from the page they arrived at.
+  const arrivedAt = useRef(key);
+  const movedOn = useRef(false);
   useEffect(() => {
-    // Only scroll on PUSH/REPLACE. On POP (back/forward, initial load)
-    // ScrollRestoration restores the saved position — don't clobber it.
-    if (navigationType === "POP" || !hash) return;
-    document.getElementById(hash.slice(1))?.scrollIntoView();
+    if (key !== arrivedAt.current) movedOn.current = true;
+    const first = !movedOn.current;
+    if (!hash) return;
+    const target = document.getElementById(hash.slice(1));
+    if (!target) return;
+
+    if (navigationType === "POP") {
+      // Back/forward and reloads: ScrollRestoration puts the page back where
+      // it was. Only a fresh visit to a link with a #section goes to it.
+      const entry = performance.getEntriesByType("navigation")[0] as
+        | PerformanceNavigationTiming
+        | undefined;
+      if (!first || entry?.type !== "navigate") return;
+      target.scrollIntoView({ behavior: "instant" });
+    } else {
+      target.scrollIntoView();
+    }
+
+    const top = () => target.getBoundingClientRect().top + window.scrollY;
+    let was = top();
+    const settle = new ResizeObserver(() => {
+      const now = top();
+      if (Math.abs(now - was) < 1) return;
+      was = now;
+      target.scrollIntoView({ behavior: "instant" });
+    });
+    settle.observe(document.body);
+
+    const inputs = ["touchstart", "wheel", "keydown", "pointerdown"] as const;
+    const stop = () => {
+      settle.disconnect();
+      window.clearTimeout(timer);
+      for (const type of inputs) window.removeEventListener(type, stop, true);
+    };
+    for (const type of inputs) {
+      window.addEventListener(type, stop, { capture: true, passive: true });
+    }
+    const timer = window.setTimeout(stop, 10000);
+    return stop;
   }, [hash, key, navigationType]);
   return null;
 }
