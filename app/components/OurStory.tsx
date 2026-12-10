@@ -4,11 +4,9 @@ import { story } from "~/data/wedding";
 import { BURGUNDY_PANEL } from "~/lib/panels";
 
 const N = story.length;
-/**
- * Card height / width: an instant photo, a 3:4 picture with a white border
- * and a taller strip under it. Keep in step with --ratio in app.css.
- */
-const CARD_RATIO = 1.41;
+/** Below this width the year and caption stack above the photos (see app.css). */
+/** Card height / width — 3:4 portrait. Keep in step with --ratio in app.css. */
+const CARD_RATIO = 4 / 3;
 /** Layout scale used for the server render, before the stage is measured. */
 const FALLBACK_UNIT = 1200;
 /** The viewer's photo never shrinks below this height (px); it scrolls instead. */
@@ -40,11 +38,10 @@ function arcStyle(d: number, unit: number): CSSProperties {
   return {
     transform: `translate(${round(x)}px, ${round(y)}px) rotate(${round(r)}deg) scale(${round(k)})`,
     zIndex: 100 - Math.round(a * 10),
-    // Photos dim as they move away from the centre, so it is the clear focus
-    // (gently: a white card that fades far into the panel turns muddy);
+    // Photos dim as they move away from the centre, so it is the clear focus;
     // the cards furthest round the back fade out where the two ends meet.
     opacity: round(
-      Math.min(1, Math.max(0.22, 1 - 0.3 * a)) *
+      Math.min(1, Math.max(0.22, 1 - 0.5 * a)) *
         (a > N / 2 - 0.5 ? Math.max(0, (N / 2 - a) * 2) : 1),
     ),
   };
@@ -59,13 +56,19 @@ function cardAt(cards: (HTMLButtonElement | null)[], x: number, y: number) {
   return -1;
 }
 
+/** Label under the year, for the two ends of the story. */
+function labelFor(i: number) {
+  if (i === 0) return "The Beginning";
+  if (i === N - 1) return "Today";
+  return null;
+}
+
 /**
  * One photo per year on an arc. The carousel moves sideways: a horizontal
  * scroll or swipe, a mouse drag, the arrow keys, the arrows by the counter or
  * tapping a side photo all walk it a photo at a time, while vertical scrolling
- * is left to the page. Each photo carries its year and number on the white
- * strip under it; the centre photo's caption sits below, and tapping it opens
- * the full photo.
+ * is left to the page. The centre photo's year and caption sit beside it, and
+ * tapping it opens the full photo.
  */
 export function OurStory() {
   const stageRef = useRef<HTMLDivElement>(null);
@@ -442,6 +445,7 @@ export function OurStory() {
   }, [open, fitViewer]);
 
   const text = story[shown];
+  const label = labelFor(shown);
   const viewing = open === null ? null : story[open];
 
   return (
@@ -473,10 +477,14 @@ export function OurStory() {
           aria-label="Our story, year by year"
           onKeyDown={onStageKeyDown}
         >
-          {/* The centre photo's caption. Its year is printed on the photo, so
-              here it is only read out. */}
+          {/* Year to the left of the centre photo, caption to its right. */}
           <div className="story-text" aria-live="polite">
-            <h3 className="sr-only">{text.year}</h3>
+            <div className="story-flank story-flank-left">
+              <h3 className="font-display text-[clamp(1.75rem,2.6vw,2.5rem)] lining-nums leading-none tracking-[0.12em]">
+                {text.year}
+              </h3>
+              {label && <span className="eyebrow mt-2 block">{label}</span>}
+            </div>
             <div className="story-flank story-flank-right">
               <p className="font-description text-[0.9375rem] font-extralight leading-snug">
                 {text.caption}
@@ -518,10 +526,6 @@ export function OurStory() {
                         }
                       />
                     )}
-                  </span>
-                  <span aria-hidden="true" className="story-label font-display font-medium">
-                    <span>{moment.year}</span>
-                    <span>{pad(i + 1)}</span>
                   </span>
                 </button>
               ))}
@@ -599,10 +603,8 @@ export function OurStory() {
             className="relative m-auto w-full max-w-2xl text-center text-[rgb(224_213_205)]"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* The same instant print as the carousel's cards (`.story-print`
-                in app.css): the whole photo, uncropped, with its year and
-                number on the white strip under it. */}
-            <div className="story-print">
+            {/* Framed like a print: a thin ivory line with a mat around the photo. */}
+            <div className="mx-auto inline-block max-w-full border border-[rgb(224_213_205/0.5)] p-3">
               {viewing.photo ? (
                 <img
                   ref={viewerPhotoRef}
@@ -616,13 +618,14 @@ export function OurStory() {
                   Photo
                 </div>
               )}
-              <div className="story-print-label font-display font-medium">
-                <h3>{viewing.year}</h3>
-                <span aria-hidden="true">{pad(open + 1)}</span>
-              </div>
             </div>
 
-            <p className="mx-auto mt-6 max-w-[50ch] font-description font-extralight">
+            {/* Caption plate: engraved year, hairline, then the story. */}
+            <h3 className="mt-6 font-display text-base uppercase tracking-[0.3em]">
+              {viewing.year}
+            </h3>
+            <div aria-hidden className="mx-auto mt-3 h-px w-10 bg-[rgb(224_213_205/0.5)]" />
+            <p className="mx-auto mt-4 max-w-[50ch] font-description font-extralight">
               {viewing.caption}
             </p>
 
