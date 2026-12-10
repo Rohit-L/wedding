@@ -543,6 +543,9 @@ export function OurStory() {
         </div>
       </div>
 
+      {/* iPhone Safari only (app.css): gives the strip under Safari's toolbar the
+          viewer's colour. Hidden everywhere else. */}
+      <div aria-hidden className="story-foot hidden" />
       {viewing && open !== null && (
         <div
           role="dialog"

@@ -530,6 +530,21 @@ body:has(.gate-page) {
   html.story-open .site-nav > * {
     visibility: hidden;
   }
+  /* The strip under the toolbar works the same way from a bar fixed to the
+     bottom of the screen, and without one Safari leaves the page's colour
+     there the first time the viewer opens. So a bar of the viewer's dark
+     (.story-foot, beside the viewer in OurStory.tsx) appears along with the
+     dark nav, and the viewer then opens over it. */
+  html.story-open .story-foot {
+    display: block;
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 950;
+    height: 48px;
+    background-color: rgb(18 6 10);
+    pointer-events: none;
+  }
   .story-lightbox {
     animation: none;
   }

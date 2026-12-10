@@ -66,13 +66,25 @@ export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
   }, []);
 
   // Opening or closing the menu over the photo swaps the header on an iPhone,
-  // and the new Menu button would lose focus: hand it back.
+  // and the new Menu button would lose focus: hand it back. Safari also leaves
+  // a faint band behind the clock, where the solid bar was, until the page
+  // next moves — so once the menu has closed over the photo, the page is
+  // nudged a pixel and back.
   const toggle = useRef<HTMLButtonElement>(null);
   const toggled = useRef(false);
   useEffect(() => {
     if (!toggled.current) return;
     toggled.current = false;
-    if (ios) toggle.current?.focus({ preventScroll: true });
+    if (!ios) return;
+    toggle.current?.focus({ preventScroll: true });
+    if (inverted) return;
+    const y = window.scrollY;
+    requestAnimationFrame(() => {
+      window.scrollTo({ top: y + 1, behavior: "instant" });
+      window.setTimeout(() => window.scrollTo({ top: y, behavior: "instant" }), 150);
+    });
+    // Follows a tap on the Menu button only, so `inverted` is read as it stood
+    // on that render and isn't a dependency.
   }, [open, ios]);
 
   const sectionTo = (hash: string) => (isHome ? hash : `/${hash}`);
