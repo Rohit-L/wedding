@@ -47,19 +47,33 @@ export function Hero() {
     return () => observer.disconnect();
   }, []);
 
-  // iPhone Safari colours the strip behind the clock from the page background.
-  // At the top of the page that should match the photo (see `.hero-screen` in
-  // app.css); once the hero is on its way out, hand the page its own colour
-  // back, so the far end of the page doesn't bounce against a dark one.
+  // iPhone Safari fills whatever lies outside the page with the page's
+  // background, which on this page is the photo's dark (see `.hero-screen` in
+  // app.css). At the very end of the page the space under Safari's toolbar is
+  // outside the page, so for that last stretch the page takes its own colour
+  // back; otherwise a dark bar shows below the cream FAQ.
+  //
+  // Not on an iPhone Duo's outer screen, though, where Safari keeps its buttons
+  // in a strip down the side that is filled with the same colour (the page is
+  // then narrower than the screen): that strip stays dark to the very end, and
+  // the dark under the toolbar joins it.
   useEffect(() => {
     const root = document.documentElement;
-    const onScroll = () =>
-      root.classList.toggle("past-hero", window.scrollY > window.innerHeight / 2);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
+    const update = () => {
+      const sideStrip = window.screen.width - window.innerWidth > 40;
+      root.classList.toggle(
+        "page-end",
+        !sideStrip &&
+          window.scrollY + window.innerHeight >= root.scrollHeight - 120,
+      );
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
     return () => {
-      window.removeEventListener("scroll", onScroll);
-      root.classList.remove("past-hero");
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+      root.classList.remove("page-end");
     };
   }, []);
 

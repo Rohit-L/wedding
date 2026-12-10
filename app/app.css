@@ -520,12 +520,22 @@ body:has(.gate-page) {
   .gate-form-area {
     min-height: calc(100dvh + var(--ios-lift));
   }
-  /* At the very top of the home page the strip above the hero matches the
-     photo's faded edge rather than the cream page. Hero.tsx adds .past-hero
-     once the page has scrolled on, so the rest keeps its own colour. */
-  html:has(.hero-screen):not(.past-hero),
-  html:has(.hero-screen):not(.past-hero) body {
+  /* Safari fills what it does not draw the page into with the page's flat
+     background: the strip behind the clock at the very top, the side strip
+     that holds its buttons on an iPhone Duo's outer screen, and whatever shows
+     past either end of the page. On the home page that is the dark of the
+     hero photo's faded edge nearly all the way down (so the Duo's side strip
+     stays one colour as the page scrolls); the sections' own cream comes from
+     <main> instead. Only at the very end, where the space under the toolbar
+     is past the page and would show as a dark bar below the cream FAQ, does
+     the page take its own colour back (Hero.tsx adds .page-end) — except
+     where there is such a side strip, which stays dark to the end. */
+  html:has(.hero-screen):not(.page-end),
+  html:has(.hero-screen):not(.page-end) body {
     background-color: #12110f;
+  }
+  html:has(.hero-screen) main {
+    @apply bg-page;
   }
   /* The Our Story photo viewer. Safari carries a full-screen fixed layer into
      both strips only if it is solid and cannot scroll (overflow: auto anywhere
