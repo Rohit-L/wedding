@@ -85,12 +85,23 @@ export function Hero() {
           <span aria-hidden>{couple.partnerTwo}</span>
         </h1>
 
+        {/* Phones: date and place stack on two lines at a fixed readable size.
+            md and up: one line whose size follows the names (--date-fs). */}
         <p
           ref={dateRef}
-          className="whitespace-nowrap text-center text-[clamp(0.9rem,2.2vw,1.75rem)] uppercase leading-[1.5] tracking-[0.14em] text-ivory/90 md:tracking-[0.22em]"
-          style={dateFontSize ? { fontSize: `${dateFontSize}px` } : undefined}
+          className="flex flex-col items-center whitespace-nowrap text-center text-base uppercase leading-[1.6] tracking-[0.14em] text-ivory/90 md:block md:text-[length:var(--date-fs,clamp(0.9rem,2.2vw,1.75rem))] md:leading-[1.5] md:tracking-[0.22em]"
+          style={
+            dateFontSize
+              ? ({ "--date-fs": `${dateFontSize}px` } as React.CSSProperties)
+              : undefined
+          }
         >
-          {wedding.dateLong} | {wedding.city}
+          <span>{wedding.dateLong}</span>
+          <span aria-hidden className="hidden md:inline">
+            {" "}
+            |{" "}
+          </span>
+          <span>{wedding.city}</span>
         </p>
       </div>
 
