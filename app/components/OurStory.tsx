@@ -599,8 +599,10 @@ export function OurStory() {
             className="relative m-auto w-full max-w-2xl text-center text-[rgb(224_213_205)]"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Framed like a print: a thin ivory line with a mat around the photo. */}
-            <div className="mx-auto inline-block max-w-full border border-[rgb(224_213_205/0.5)] p-3">
+            {/* The same instant print as the carousel's cards (`.story-print`
+                in app.css): the whole photo, uncropped, with its year and
+                number on the white strip under it. */}
+            <div className="story-print">
               {viewing.photo ? (
                 <img
                   ref={viewerPhotoRef}
@@ -614,14 +616,13 @@ export function OurStory() {
                   Photo
                 </div>
               )}
+              <div className="story-print-label font-display font-medium">
+                <h3>{viewing.year}</h3>
+                <span aria-hidden="true">{pad(open + 1)}</span>
+              </div>
             </div>
 
-            {/* Caption plate: engraved year, hairline, then the story. */}
-            <h3 className="mt-6 font-display text-base uppercase tracking-[0.3em]">
-              {viewing.year}
-            </h3>
-            <div aria-hidden className="mx-auto mt-3 h-px w-10 bg-[rgb(224_213_205/0.5)]" />
-            <p className="mx-auto mt-4 max-w-[50ch] font-description font-extralight">
+            <p className="mx-auto mt-6 max-w-[50ch] font-description font-extralight">
               {viewing.caption}
             </p>
 

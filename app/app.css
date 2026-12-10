@@ -336,6 +336,36 @@
 }
 .story-label > :last-child { opacity: 0.55; }
 
+/* The full-size viewer's photo is the same instant print. It is as wide as
+   its photo, which is shown whole, so its border and strip are sized from the
+   screen instead of from the card. */
+.story-print {
+  --edge: clamp(12px, 3vw, 22px);
+  --foot: clamp(40px, 9.5vw, 66px);
+  display: inline-block;
+  max-width: 100%;
+  padding: var(--edge) var(--edge) 0;
+  border-radius: clamp(6px, 1.4vw, 11px);
+  background: rgb(250 248 244);
+  color: rgb(51 49 43);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.3),
+    0 24px 60px -12px rgb(0 0 0 / 0.6);
+  vertical-align: top;
+}
+.story-print > :first-child { border-radius: 2px; }
+.story-print-label {
+  height: var(--foot);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: clamp(12px, 3vw, 16px);
+  line-height: 1;
+  letter-spacing: 0.16em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.story-print-label > :last-child { opacity: 0.55; }
+
 /* The caption under the photos. */
 .story-text {
   position: relative;
