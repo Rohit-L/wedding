@@ -32,7 +32,7 @@ export const wedding = {
 export const heroImage: string = "/images/landing.jpg";
 
 /**
- * Full-bleed background photo for the password gate (`/enter`), e.g.
+ * Full-bleed background photo for the email gate (`/enter`), e.g.
  * `/images/enter.jpg` (drop the file in `public/images/`). Leave empty for
  * an elegant placeholder gradient until you have a real photo to use.
  */
@@ -47,6 +47,8 @@ export type WeddingEvent = {
   venue?: string;
   dressCode: string;
   description?: string;
+  /** Guests are welcome but not expected; the schedule tags it "Optional". */
+  optional?: boolean;
 };
 
 /**
@@ -61,8 +63,19 @@ export const events: WeddingEvent[] = [
     name: "Welcome Cocktails",
     venue: "Location TBD",
     dressCode: "Cocktail",
+    optional: true,
     description:
       "Join us for an evening of cocktails to welcome all our guests. We are so grateful for how far all of you have traveled to celebrate with us.",
+  },
+  {
+    id: "welcome-aperitivo",
+    day: "Friday",
+    date: "September 17, 2027",
+    name: "Welcome Aperitivo",
+    venue: "Villa Pizzo",
+    dressCode: "Black Tie Optional",
+    description:
+      "Enjoy a drink on arrival at Villa Pizzo before the ceremony begins.",
   },
   {
     id: "ceremony",
@@ -102,7 +115,7 @@ export const events: WeddingEvent[] = [
     venue: "Castello Durini",
     dressCode: "Indian Formal",
     description:
-      "The groom's entrance, with music and dancing. Family and friends of the groom escort him to the wedding venue. This is a lively and celebratory event.",
+      "The groom's entrance, with music and dancing. Family and friends of the groom escort him to the wedding venue. This is a lively and celebratory event. Light bites and beverages will be served.",
   },
   {
     id: "jai-mala",
@@ -122,7 +135,7 @@ export const events: WeddingEvent[] = [
     venue: "Castello Durini",
     dressCode: "Indian Formal",
     description:
-      "Drinks and light bites on the grounds of Castello Durini.",
+      "Drinks and hors d'oeuvres on the grounds of Castello Durini.",
   },
   {
     id: "saturday-reception",
@@ -142,8 +155,10 @@ export const dressCodeNotes: Record<string, string> = {
     "Smart clothing, like a suit or dress shirt and tie, and knee-length dresses. Please refrain from wearing white and red.",
   "Black Tie Optional":
     "We invite you to dress elegantly for our first day of celebration. Gentlemen are encouraged to wear tuxedos or dark suits, and ladies are invited to wear long dresses. Please refrain from wearing white and red.",
+  // TODO(Sophia): clean up the wording of this Indian Formal note — it was
+  // merged from two drafts (the gentlemen's outfit list and the earlier note).
   "Indian Formal":
-    "Our second day celebrates Indian tradition and festivity. Gentlemen may wear kurtas, and ladies are welcome to wear lehengas or sarees. We encourage bright, vibrant attire, and formal attire from your own culture is welcome too. Please avoid white and red. If you need any help with the dress code, just reach out to us.",
+    "Our Saturday celebration honors Indian tradition and festivity. Gentlemen are invited to wear an Indo-Western suit, a Jodhpuri (bandhgala) suit, or a dressy kurta set paired with a Nehru jacket, and ladies are welcome to wear lehengas or sarees. Formal attire from your own culture is also welcome. We'd love to see you in festive colors, but please avoid white and red. If you need any help with the dress code, just reach out to us.",
 };
 
 /** Where to rent or buy attire, shown under a dress code's note. */

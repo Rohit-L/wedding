@@ -24,7 +24,7 @@ export function Schedule() {
     <Section
       id="events"
       title="Events"
-      intro="We are having a two-day wedding, which means double the celebration! Exact timing of events and details to come."
+      intro="We can't wait to welcome you to Lake Como! Join us for welcome cocktails on Thursday, followed by two days of multi-cultural wedding celebrations. Exact timing of events and details to come."
       className={BURGUNDY_PANEL}
     >
       <div className="grid gap-14 md:grid-cols-3 md:gap-8 lg:gap-10">
@@ -46,7 +46,14 @@ export function Schedule() {
               <ol className="mt-8 space-y-8 border-l border-hairline pl-8">
                 {group.items.map((event) => (
                   <li key={event.id}>
-                    <h4 className="font-display text-xl">{event.name}</h4>
+                    <h4 className="font-display text-xl">
+                      {event.name}
+                      {event.optional && (
+                        <span className="ml-2 whitespace-nowrap align-middle font-description text-xs font-medium uppercase tracking-[0.14em] text-muted">
+                          · Optional
+                        </span>
+                      )}
+                    </h4>
                     {event.description && (
                       <p className="mt-2 font-description font-extralight text-muted">
                         {event.description}
