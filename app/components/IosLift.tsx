@@ -23,6 +23,11 @@ import { useNavigationType } from "react-router";
  * re-applied on the next frame and held for a second and a half, or until the
  * guest touches the page. Back/forward and reloads ("POP") keep the scroll
  * position they restore.
+ *
+ * A pull-to-refresh is the exception to holding on: Safari slides its toolbar
+ * back afterwards and pins the page to the top while it does (the window is
+ * shorter than the layout for that second). Pushing back made the page shake,
+ * so on a page load the head start gives way until the toolbar has settled.
  */
 function liftPage(arriving = false) {
   const photo = document.querySelector(".gate-page, .hero-screen");
@@ -31,8 +36,11 @@ function liftPage(arriving = false) {
     : 0;
   if (!(lift > 0)) return;
 
+  const toolbarMoving = () =>
+    !arriving &&
+    window.innerHeight < document.documentElement.clientHeight - 1;
   const apply = () => {
-    if (window.scrollY < lift) {
+    if (window.scrollY < lift && !toolbarMoving()) {
       window.scrollTo({ top: lift, behavior: "instant" });
     }
   };

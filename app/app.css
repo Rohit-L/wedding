@@ -56,11 +56,16 @@
     @apply leading-relaxed;
   }
 
-  /* Smooth in-page anchor scrolling, offset for the sticky nav. */
   html {
-    scroll-behavior: smooth;
     /* Matches the fixed nav height (67px) so a section starts right under it. */
     scroll-padding-top: calc(67px + env(safe-area-inset-top));
+  }
+  /* Smooth in-page anchor scrolling, but only once the page has loaded
+     (root.tsx adds the class). The position restored on a reload should land
+     at once, not glide there from the top; on an iPhone the glide also fought
+     the head start in IosLift.tsx, and the page shook. */
+  html.smooth-scroll {
+    scroll-behavior: smooth;
   }
 
   ::selection {
@@ -477,7 +482,11 @@ body:has(.gate-page) {
      it. Once the page has scrolled by the strip's height, the page itself is
      drawn there.
    - The page is drawn under the floating toolbar as far as the page goes, but
-     the screen is about 60px taller than 100lvh at the top of a page.
+     the screen is about 60px taller than 100lvh at the top of a page. On an
+     iPhone 18 Pro that leaves the photo 2px to spare; on the outer screen of
+     an iPhone Duo, which has no strip behind the clock, it came up a hairline
+     short and the next section showed as a line along the bottom. So the
+     photos get a little more (--ios-spare).
    - Where a fixed bar sits at the top of the screen (the nav), the strip
      takes that bar's colour instead — and keeps the last colour it saw for
      as long as that element exists, even once the bar is transparent again
@@ -502,10 +511,11 @@ body:has(.gate-page) {
   }
   :root {
     --ios-lift: 64px;
+    --ios-spare: 24px;
   }
   .gate-page,
   .hero-screen {
-    min-height: calc(100lvh + 60px + var(--ios-lift));
+    min-height: calc(100lvh + 60px + var(--ios-lift) + var(--ios-spare));
   }
   .gate-form-area {
     min-height: calc(100dvh + var(--ios-lift));

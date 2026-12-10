@@ -101,6 +101,15 @@ function ScrollToHash() {
 }
 
 export default function App() {
+  // Anchor links scroll smoothly (`html.smooth-scroll` in app.css), but not
+  // until the first page has loaded and its scroll position is restored.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() =>
+      document.documentElement.classList.add("smooth-scroll"),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
   return (
     <>
       <ScrollToHash />
