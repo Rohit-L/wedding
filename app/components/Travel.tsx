@@ -38,7 +38,7 @@ export function Travel() {
       className="selection:bg-[rgb(238_231_231)] selection:text-black bg-cover bg-center text-ink [--color-accent-soft:var(--color-page)] [--color-accent:var(--color-page)] [--color-border:var(--color-page)] [--color-ink:var(--color-page)] [--color-muted:var(--color-page)] bg-[linear-gradient(rgb(0_0_0/0.45),rgb(0_0_0/0.45)),url('/images/castello%20durini.webp')]"
     >
       <Step title="Travel">
-        We recommend flying into Milan and taking the train to Lake Como.
+        Lake Como is about a 30 minute car ride from Milan. We recommend flying into Milan and taking a taxi or train from Milan to Lake Como.
       </Step>
 
       <Connector />
