@@ -449,6 +449,100 @@ body:has(.gate-page) {
   background-color: #12110f;
 }
 
+/* The two full-screen photos: the email gate and the home page's hero. lvh is
+   the tallest the screen gets once a phone's browser bars slide away, so the
+   photo always covers it (100vh can fall short on phones); each element's
+   min-h-screen class is the fallback for browsers without the unit. */
+.gate-page,
+.hero-screen {
+  min-height: 100lvh;
+}
+/* The gate's form sits at the bottom of the visible screen (dvh), above a
+   phone's browser toolbar. */
+.gate-form-area {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* iPhone Safari (worked out in the iOS simulator; nothing here applies to any
+   other browser):
+   - The strip behind the clock shows only the page's flat colour while the page
+     is at its very top; fixed, oversized or background-image layers never reach
+     it. Once the page has scrolled by the strip's height, the page itself is
+     drawn there.
+   - The page is drawn under the floating toolbar as far as the page goes, but
+     the screen is about 60px taller than 100lvh at the top of a page.
+   - Where a fixed bar sits at the top of the screen (the nav), the strip
+     takes that bar's colour instead — and keeps the last colour it saw for
+     as long as that element exists, even once the bar is transparent again
+     (so SiteNav.tsx swaps in a new header element when it changes).
+   So: the photos are made tall enough to run under the toolbar; their pages
+   start scrolled up by --ios-lift (see components/IosLift.tsx) so the photo
+   runs under the clock too; and if the page is dragged back to where a photo's
+   edge meets the page colour, the edge fades into it (.ios-edge) instead of
+   ending in a bar. */
+.ios-edge {
+  display: none;
+}
+.ios-edge-top {
+  background: linear-gradient(#12110f, rgb(18 17 15 / 0));
+}
+.ios-edge-bottom {
+  background: linear-gradient(rgb(18 17 15 / 0), #12110f);
+}
+@supports (-webkit-touch-callout: none) {
+  .ios-edge {
+    display: block;
+  }
+  :root {
+    --ios-lift: 64px;
+  }
+  .gate-page,
+  .hero-screen {
+    min-height: calc(100lvh + 60px + var(--ios-lift));
+  }
+  .gate-form-area {
+    min-height: calc(100dvh + var(--ios-lift));
+  }
+  /* At the very top of the home page the strip above the hero matches the
+     photo's faded edge rather than the cream page. Hero.tsx adds .past-hero
+     once the page has scrolled on, so the rest keeps its own colour. */
+  html:has(.hero-screen):not(.past-hero),
+  html:has(.hero-screen):not(.past-hero) body {
+    background-color: #12110f;
+  }
+  /* The Our Story photo viewer. Safari carries a full-screen fixed layer into
+     both strips only if it is solid and cannot scroll (overflow: auto anywhere
+     inside it is enough to stop it, so OurStory.tsx shrinks the photo to fit
+     and lets the viewer scroll only as a last resort) — and the strip behind
+     the clock keeps the colour of the nav bar, which it stops re-reading once
+     the viewer covers it. So the viewer's backdrop is solid here (the photo
+     and caption fade in instead), and the nav turns the same dark just before
+     the viewer opens (openViewer in OurStory.tsx). */
+  .story-lightbox,
+  html.story-open .site-nav {
+    background-color: rgb(18 6 10);
+  }
+  html.story-open .site-nav {
+    border-color: transparent;
+    transition: none;
+  }
+  html.story-open .site-nav > * {
+    visibility: hidden;
+  }
+  .story-lightbox {
+    animation: none;
+  }
+  .story-lightbox > * {
+    animation: story-lightbox-in 600ms ease-out both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .story-lightbox > * {
+      animation: none;
+    }
+  }
+}
+
 /* Arriving from the email gate: the names and date ease in over the same
    photo the gate was showing, so unlocking reads as the page opening. */
 @keyframes hero-in {

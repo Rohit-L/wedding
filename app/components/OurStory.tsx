@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent } from "react";
 import { story } from "~/data/wedding";
 import { BURGUNDY_PANEL } from "~/lib/panels";
@@ -9,6 +9,8 @@ const N = story.length;
 const CARD_RATIO = 4 / 3;
 /** Layout scale used for the server render, before the stage is measured. */
 const FALLBACK_UNIT = 1200;
+/** The viewer's photo never shrinks below this height (px); it scrolls instead. */
+const VIEWER_MIN_PHOTO = 160;
 
 const mod = (a: number, m: number) => ((a % m) + m) % m;
 const pad = (v: number) => String(v).padStart(2, "0");
@@ -320,9 +322,24 @@ export function OurStory() {
     else goToRef.current(next);
   };
 
+  /**
+   * Open the viewer. On an iPhone, Safari colours the strip behind the clock
+   * from the nav, and stops looking once a full-screen layer covers it. So the
+   * nav goes dark first (`html.story-open` in app.css) and the viewer follows
+   * a moment later, by which time Safari has picked the dark up.
+   */
+  const openViewer = (i: number) => {
+    document.documentElement.classList.add("story-open");
+    if (CSS.supports("-webkit-touch-callout", "none")) {
+      window.setTimeout(() => setOpen(i), 100);
+    } else {
+      setOpen(i);
+    }
+  };
+
   const onCardClick = (i: number) => {
     if (draggedRef.current) return;
-    if (i === active) setOpen(i);
+    if (i === active) openViewer(i);
     else goToRef.current(i);
   };
 
@@ -359,12 +376,45 @@ export function OurStory() {
     };
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    // Already set by openViewer; kept here so it always leaves with the viewer.
+    document.documentElement.classList.add("story-open");
     window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = prevOverflow;
+      document.documentElement.classList.remove("story-open");
     };
   }, [open, stepViewer, closeViewer]);
+
+  /**
+   * Fit the viewer to the screen: the photo gives up height until the frame,
+   * caption and buttons all fit, and only if that isn't enough (a phone on its
+   * side, say) does the viewer scroll. A viewer that can scroll is one iPhone
+   * Safari won't carry under its own bars, which leaves a band of the page
+   * showing below it — so it stays unscrollable whenever it can.
+   */
+  const viewerRef = useRef<HTMLDivElement>(null);
+  const viewerPhotoRef = useRef<HTMLImageElement>(null);
+  const fitViewer = useCallback(() => {
+    const box = viewerRef.current;
+    if (!box) return;
+    const photo = viewerPhotoRef.current;
+    if (photo) photo.style.maxHeight = "";
+    let over = box.scrollHeight - box.clientHeight;
+    if (over > 0 && photo && photo.clientHeight > 0) {
+      const height = Math.max(photo.clientHeight - over, VIEWER_MIN_PHOTO);
+      photo.style.maxHeight = `${height}px`;
+      over = box.scrollHeight - box.clientHeight;
+    }
+    box.style.overflowY = over > 0 ? "auto" : "";
+  }, []);
+
+  useLayoutEffect(() => {
+    if (open === null) return;
+    fitViewer();
+    window.addEventListener("resize", fitViewer);
+    return () => window.removeEventListener("resize", fitViewer);
+  }, [open, fitViewer]);
 
   const text = story[shown];
   const label = labelFor(shown);
@@ -498,19 +548,22 @@ export function OurStory() {
           role="dialog"
           aria-modal="true"
           aria-label={`Our story, ${viewing.year}`}
-          className="story-lightbox fixed inset-0 z-[1000] flex items-center justify-center overflow-y-auto bg-[rgb(18_6_10/0.94)] p-4"
+          ref={viewerRef}
+          className="story-lightbox fixed inset-0 z-[1000] flex overflow-hidden bg-[rgb(18_6_10/0.94)] p-4"
           onClick={closeViewer}
         >
           <div
-            className="relative w-full max-w-2xl text-center text-[rgb(224_213_205)]"
+            className="relative m-auto w-full max-w-2xl text-center text-[rgb(224_213_205)]"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Framed like a print: a thin ivory line with a mat around the photo. */}
             <div className="mx-auto inline-block max-w-full border border-[rgb(224_213_205/0.5)] p-3">
               {viewing.photo ? (
                 <img
+                  ref={viewerPhotoRef}
                   src={viewing.photo}
                   alt={`Sophia and Rohit, ${viewing.year}`}
+                  onLoad={fitViewer}
                   className="block max-h-[58vh] w-auto max-w-full object-contain"
                 />
               ) : (

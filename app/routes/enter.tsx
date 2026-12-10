@@ -7,6 +7,7 @@ import {
 } from "react-router";
 
 import type { Route } from "./+types/enter";
+import { IosLift } from "~/components/IosLift";
 import { couple, lockScreenImage } from "~/data/wedding";
 import {
   clearGuestCookie,
@@ -97,12 +98,13 @@ export default function Enter() {
     navigation.location.pathname !== "/enter";
 
   return (
+    <>
     <main
+      // Its height is set by `.gate-page` in app.css (min-h-screen is the
+      // fallback for browsers without the lvh unit).
       className="gate-page relative z-0 min-h-screen overflow-hidden text-center text-ivory"
-      // lvh: cover the tallest screen on phones (100vh can fall short there).
       style={{
         textShadow: "0 2px 20px rgb(0 0 0 / 35%)",
-        minHeight: "100lvh",
         backgroundColor: "#33312b",
       }}
     >
@@ -122,13 +124,17 @@ export default function Enter() {
         aria-hidden
         className={`absolute inset-x-0 bottom-0 -z-10 h-[75%] bg-gradient-to-t from-black/90 via-black/60 to-transparent transition-opacity duration-500 ease-out ${unlocking ? "opacity-0" : ""}`}
       />
+      {/* iPhone only (see `.ios-edge` in app.css): if the page is dragged
+          back down or up, the photo's top and bottom edges melt into the page
+          colour Safari paints beyond them, so neither reads as a bar. */}
+      <div aria-hidden className="ios-edge ios-edge-top absolute inset-x-0 top-0 -z-10 h-24" />
+      <div aria-hidden className="ios-edge ios-edge-bottom absolute inset-x-0 bottom-0 -z-10 h-24" />
 
-      {/* dvh: keep the form above a phone's browser toolbar (the photo behind
-          it is sized to the taller lvh). */}
+      {/* Sized (`.gate-form-area` in app.css) to keep the form above a phone's
+          browser toolbar; the photo behind it is taller. */}
       <div
-        className="flex flex-col items-center justify-end px-6"
+        className="gate-form-area flex flex-col items-center justify-end px-6"
         style={{
-          minHeight: "100dvh",
           paddingBottom: "calc(env(safe-area-inset-bottom) + clamp(2rem, 7vh, 4.5rem))",
         }}
       >
@@ -192,5 +198,8 @@ export default function Enter() {
       </Form>
       </div>
     </main>
+    {/* iPhone: start with the photo running under the clock. */}
+    <IosLift />
+    </>
   );
 }

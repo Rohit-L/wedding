@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { IosLift } from "~/components/IosLift";
 import { couple, heroImage, wedding } from "~/data/wedding";
 
 export function Hero() {
@@ -46,14 +47,30 @@ export function Hero() {
     return () => observer.disconnect();
   }, []);
 
+  // iPhone Safari colours the strip behind the clock from the page background.
+  // At the top of the page that should match the photo (see `.hero-screen` in
+  // app.css); once the hero is on its way out, hand the page its own colour
+  // back, so the far end of the page doesn't bounce against a dark one.
+  useEffect(() => {
+    const root = document.documentElement;
+    const onScroll = () =>
+      root.classList.toggle("past-hero", window.scrollY > window.innerHeight / 2);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      root.classList.remove("past-hero");
+    };
+  }, []);
+
   return (
+    <>
     <section
       id="top"
-      className="relative z-0 flex min-h-screen flex-col items-center overflow-hidden px-6 pb-20 pt-28 text-center text-ivory"
-      // lvh = the tallest the screen gets once a phone's browser bars slide
-      // away, so the photo always covers it (100vh can fall short on phones);
-      // min-h-screen above is the fallback for browsers without it.
-      style={{ textShadow: "0 2px 20px rgb(0 0 0 / 35%)", minHeight: "100lvh", backgroundColor: "#33312b" }}
+      // Its height is set by `.hero-screen` in app.css (min-h-screen is the
+      // fallback for browsers without the lvh unit).
+      className="hero-screen relative z-0 flex min-h-screen flex-col items-center overflow-hidden px-6 pb-20 pt-28 text-center text-ivory"
+      style={{ textShadow: "0 2px 20px rgb(0 0 0 / 35%)", backgroundColor: "#33312b" }}
     >
       {/* Full-bleed photo. The gradient is a second background layer, so it
           shows through as an elegant placeholder until heroImage is set. */}
@@ -66,6 +83,9 @@ export function Hero() {
       />
       {/* Darkening scrim so light text stays legible over any photo. */}
       <div aria-hidden className="absolute inset-0 -z-10 bg-black/40" />
+      {/* iPhone only (see `.ios-edge` in app.css): the photo's top edge melts
+          into the colour Safari paints behind the clock. */}
+      <div aria-hidden className="ios-edge ios-edge-top absolute inset-x-0 top-0 -z-10 h-24" />
 
       {/* Names and date sit together in the remaining space between the top
           padding and the scroll cue, so they land in the true vertical
@@ -93,5 +113,8 @@ export function Hero() {
       </div>
 
     </section>
+    {/* iPhone: start with the photo running under the clock. */}
+    <IosLift />
+    </>
   );
 }
