@@ -112,8 +112,8 @@ export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
           }}
         >
           <span
-            className={`text-xs font-medium uppercase tracking-[0.14em] ${
-              inverted ? "text-ink" : "text-ivory"
+            className={`text-sm font-medium uppercase tracking-[0.14em] ${
+              inverted ? "text-ink" : "text-ivory [text-shadow:0_1px_10px_rgb(0_0_0/45%)]"
             }`}
           >
             {open ? "Close" : "Menu"}

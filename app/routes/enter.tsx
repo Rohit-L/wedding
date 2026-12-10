@@ -125,14 +125,20 @@ export default function Enter() {
           backgroundImage: `${lockScreenImage ? `url(${JSON.stringify(lockScreenImage)}), ` : ""}linear-gradient(160deg, #6b6558, #33312b)`,
         }}
       />
-      <div aria-hidden className="absolute inset-0 -z-10 bg-black/40" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-black/25 md:bg-black/40" />
+      {/* Phones: the same shading as the home page photo (bright at the top,
+          darker towards the bottom), so unlocking changes nothing underneath. */}
+      <div
+        aria-hidden
+        className="absolute inset-x-0 bottom-0 -z-10 h-[65%] bg-gradient-to-t from-black/75 via-black/40 to-transparent md:hidden"
+      />
 
       {/* The photo darkens towards the bottom, where the form sits: the text
           stays readable and the couple stay in view above it. Fades out with
           the form on the way in. */}
       <div
         aria-hidden
-        className={`absolute inset-x-0 bottom-0 -z-10 h-[75%] bg-gradient-to-t from-black/90 via-black/60 to-transparent transition-opacity duration-500 ease-out ${unlocking ? "opacity-0" : ""}`}
+        className={`absolute inset-x-0 bottom-0 -z-10 hidden h-[75%] bg-gradient-to-t from-black/90 via-black/60 to-transparent transition-opacity duration-500 ease-out md:block ${unlocking ? "opacity-0" : ""}`}
       />
       {/* iPhone only (see `.ios-edge` in app.css): the photo's top and bottom
           edges fade into the dark Safari paints behind the clock and under

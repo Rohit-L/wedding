@@ -64,15 +64,20 @@ export function Hero() {
         }}
       />
       {/* Darkening scrim so light text stays legible over any photo. */}
-      <div aria-hidden className="absolute inset-0 -z-10 bg-black/40" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-black/25 md:bg-black/40" />
+      {/* Phones: the photo stays bright up top and darkens towards the bottom,
+          where the names sit, so the couple are not dimmed. */}
+      <div
+        aria-hidden
+        className="absolute inset-x-0 bottom-0 -z-10 h-[65%] bg-gradient-to-t from-black/75 via-black/40 to-transparent md:hidden"
+      />
       {/* iPhone only (see `.ios-edge` in app.css): the photo's top edge fades
           into the dark Safari paints behind the clock. */}
       <div aria-hidden className="ios-edge ios-edge-top absolute inset-x-0 top-0 -z-10 h-24" />
 
-      {/* Names and date sit together in the remaining space between the top
-          padding and the scroll cue, so they land in the true vertical
-          middle as one group. */}
-      <div className="hero-in flex flex-1 flex-col items-center justify-center gap-8">
+      {/* Names and date sit together as one group: in the lower part of the
+          screen on phones (clear of the couple), centred on larger screens. */}
+      <div className="hero-in flex flex-1 flex-col items-center justify-end gap-6 md:justify-center md:gap-8">
         {/* The names always sit on one line; the font size scales with the
             viewport width so they fit at every screen size. */}
         <h1
