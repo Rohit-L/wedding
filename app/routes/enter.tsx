@@ -145,6 +145,10 @@ export default function Enter() {
         )}
         {/* The script face used for guest names and the Travel headings. */}
         <p className="font-heroInitial text-[clamp(2.75rem,15vw,3.5rem)] leading-none">Welcome</p>
+        {/* This box is as wide as the prompt's text, and the field fills it
+            without widening it (`w-0 min-w-full`): the field's line is never
+            longer than the words above it. */}
+        <div className="mx-auto w-fit max-w-full">
         <p className="mt-5 text-balance text-[0.8125rem] font-medium uppercase leading-relaxed tracking-[0.14em]">
           Let&rsquo;s find your invitation
         </p>
@@ -163,10 +167,11 @@ export default function Enter() {
           placeholder="Email address"
           aria-label="Email address"
           defaultValue={actionData?.email}
-          className="mt-6 w-full border-0 border-b border-hairline/60 bg-transparent py-2 text-center font-description font-extralight text-ink placeholder:text-muted focus:border-accent focus:outline-none focus:ring-0"
+          className="mt-6 w-0 min-w-full border-0 border-b border-hairline/60 bg-transparent py-2 text-center font-description font-extralight text-ink placeholder:text-muted focus:border-accent focus:outline-none focus:ring-0"
           aria-invalid={actionData?.error ? true : undefined}
           aria-describedby={actionData?.error ? "email-error" : undefined}
         />
+        </div>
         {actionData?.error && (
           <p
             id="email-error"
