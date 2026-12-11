@@ -9,3 +9,6 @@
 # React Router
 /.react-router/
 /build/
+
+# Built invitation emails: guests' names and addresses
+/emails/out/

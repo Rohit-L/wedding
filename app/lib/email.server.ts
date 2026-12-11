@@ -150,54 +150,97 @@ export function buildRsvpEmail(rsvp: RsvpEmail) {
   const text = lines.join("\n");
 
   // ── HTML ── (inline styles only: mail clients drop <style> blocks)
+  // Styled to match the invitation email (emails/invitation.html): the
+  // burgundy header with the names in script, the boxed details, the RSVP
+  // button and the signed-off footer. Gmail ignores web fonts, so the lettering
+  // that must match the website is in images, served from the site's
+  // public/email/ folder; the rest uses the Nunito Sans / Cormorant Garamond
+  // stacks (the real fonts in Apple Mail, close fallbacks elsewhere).
   const burgundy = "#48111e";
-  const muted = "#6b6460";
-  const rule = "#e0d5cd";
-  const serif = "Georgia, 'Times New Roman', serif";
-  const label = `font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:${muted};`;
+  const ink = "#33312b";
+  const muted = "#7a6a63";
+  const rule = "#cdbfb6";
+  const sans = "'Nunito Sans',Helvetica,Arial,sans-serif";
+  const serif = "'Cormorant Garamond',Georgia,'Times New Roman',serif";
+
+  // The images load from the site the guest RSVP'd on.
+  let origin = "";
+  try {
+    origin = new URL(rsvp.rsvpUrl).origin;
+  } catch {
+    // No usable site address: the images fall back to their alt text.
+  }
+  const img = (file: string, width: number, height: number, alt: string, margin: string) =>
+    `<img src="${esc(origin)}/email/${file}" width="${width}" height="${height}" alt="${esc(alt)}" style="display:block;border:0;margin:${margin};max-width:100%;height:auto;">`;
+
+  const label = `font-family:${sans};font-weight:300;font-size:12px;letter-spacing:3px;text-transform:uppercase;color:${muted};`;
 
   const guestRows = rsvp.guests
-    .map((g) => {
+    .map((g, i) => {
       const dietary =
         g.attending === "yes" && g.dietary
-          ? `<div style="font-size:14px;color:${muted};padding-top:4px;">Dietary restrictions: ${escLines(g.dietary)}</div>`
+          ? `<div style="font-family:${sans};font-weight:300;font-size:14px;line-height:1.6;color:${muted};padding-top:6px;">Dietary restrictions: ${escLines(g.dietary)}</div>`
           : "";
-      return `<tr><td style="padding:12px 0;border-bottom:1px solid ${rule};">
-<div style="font-size:17px;color:#1a1a1a;">${esc(g.name)}</div>
-<div style="${label}padding-top:4px;color:${g.attending === "yes" ? burgundy : muted};">${answer(g)}</div>${dietary}
+      const border = i > 0 ? `border-top:1px solid #e6dcd5;` : "";
+      return `<tr><td align="center" style="${border}padding:18px 0;">
+<div style="font-family:${serif};font-weight:500;font-size:22px;line-height:1.3;color:${burgundy};">${esc(g.name)}</div>
+<div style="${label}padding-top:8px;">${answer(g)}</div>${dietary}
 </td></tr>`;
     })
     .join("");
 
   const extra = (title: string, value: string) =>
     value
-      ? `<p style="${label}margin:24px 0 6px;">${title}</p><p style="margin:0;font-size:15px;line-height:1.6;color:#1a1a1a;">${escLines(value)}</p>`
+      ? `<p style="${label}margin:30px 0 10px 0;">${title}</p><p style="margin:0;font-family:${sans};font-weight:300;font-size:15px;line-height:1.8;color:${ink};">${escLines(value)}</p>`
       : "";
 
   const html = `<!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
-<body style="margin:0;padding:0;background:#faf8f4;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#faf8f4;">
-<tr><td align="center" style="padding:32px 16px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;font-family:${serif};color:#1a1a1a;">
-<tr><td style="text-align:center;padding-bottom:24px;">
-<div style="${label}color:${burgundy};">RSVP received</div>
-<div style="font-size:28px;letter-spacing:0.06em;padding-top:10px;">${esc(couple.combined)}</div>
-<div style="font-size:13px;color:${muted};padding-top:6px;">${esc(wedding.dateLong)} &middot; ${esc(wedding.city)}</div>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&family=Nunito+Sans:wght@200;300&display=swap" rel="stylesheet">
+</head>
+<body style="margin:0;padding:0;background-color:#efe9e1;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#efe9e1;">${esc(opening)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#efe9e1;">
+<tr><td align="center" style="padding:32px 12px;">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background-color:#faf8f4;">
+
+<tr><td align="center" bgcolor="${burgundy}" style="background-color:${burgundy};padding:56px 24px 52px 24px;">
+${img("rsvp-received.png", 143, 15, "RSVP received", "0 auto 26px auto")}
+${img("names.png", 360, 69, couple.combined, "0 auto")}
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px auto 0 auto;"><tr><td style="width:56px;height:1px;line-height:1px;font-size:1px;background-color:#b98f94;">&nbsp;</td></tr></table>
+${img("headdate.png", 224, 20, wedding.dateLong, "24px auto 0 auto")}
 </td></tr>
-<tr><td style="font-size:16px;line-height:1.6;padding-bottom:8px;">${esc(opening)}</td></tr>
-<tr><td>
-<p style="${label}margin:20px 0 0;">Your party</p>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${guestRows}</table>
+
+<tr><td align="center" style="padding:52px 44px 12px 44px;">
+<p style="margin:0 0 34px 0;font-family:${sans};font-weight:300;font-size:16px;line-height:1.9;color:${ink};">${esc(opening)}</p>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto 12px auto;">
+<tr><td align="center" style="border-top:1px solid ${rule};border-bottom:1px solid ${rule};padding:28px 24px;">
+<p style="${label}margin:0 0 4px 0;">Your party</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${guestRows}</table>
+</td></tr>
+</table>
 ${extra("Song requests", rsvp.song)}
 ${extra("Your note to us", rsvp.note)}
+
+<p style="margin:40px 0 24px 0;font-family:${sans};font-weight:300;font-size:15px;line-height:1.9;color:${ink};">${esc(change.replace(/:$/, "."))}</p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto 48px auto;"><tr>
+<td align="center" bgcolor="${burgundy}" style="background-color:${burgundy};">
+<a href="${esc(rsvp.rsvpUrl)}" style="display:inline-block;padding:16px 46px;font-family:${serif};font-weight:500;font-size:15px;letter-spacing:4px;text-transform:uppercase;color:#f4ece4;text-decoration:none;">Update RSVP</a>
+</td></tr></table>
+
+<p style="margin:0 0 10px 0;font-family:${sans};font-weight:300;font-size:15px;line-height:1.7;color:${ink};">With love,</p>
+${img("signoff.png", 240, 47, couple.combined, "0 auto 48px auto")}
 </td></tr>
-<tr><td style="padding-top:28px;font-size:15px;line-height:1.6;">
-${esc(change)}<br>
-<a href="${esc(rsvp.rsvpUrl)}" style="color:${burgundy};">${esc(rsvp.rsvpUrl)}</a>
+
+<tr><td align="center" bgcolor="${burgundy}" style="background-color:${burgundy};padding:26px 32px;">
+<p style="margin:0;font-family:${sans};font-weight:300;font-size:12px;line-height:1.8;letter-spacing:2px;color:#e0d5cd;"><a href="${esc(origin || rsvp.rsvpUrl)}" style="color:#e0d5cd;text-decoration:none;">${esc(origin ? origin.replace(/^https?:\/\//, "") : rsvp.rsvpUrl)}</a></p>
 </td></tr>
-<tr><td style="padding-top:28px;font-size:16px;line-height:1.6;">With love,<br>${esc(couple.combined)}</td></tr>
+
 </table>
 </td></tr>
 </table>
