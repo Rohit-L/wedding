@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 
 /**
  * Script text that is written in by a pen that follows each letter's strokes,
@@ -76,6 +76,11 @@ export function PenSvg({
   pen: PenData;
   timeline: PenTimeline;
 }) {
+  // Once the pen has finished, the mask is dropped altogether and the letters
+  // are drawn plain. The mask's strokes are animated, and some browsers leave
+  // a masked layer half repainted (a letter missing its last strokes); taking
+  // the mask away is a change to the page itself, so it always repaints.
+  const [done, setDone] = useState(false);
   const box = {
     x: -BLEED,
     y: -BLEED,
@@ -112,10 +117,11 @@ export function PenSvg({
             {...box}
             fill="#fff"
             style={{ animationDelay: `${timeline.end}ms` }}
+            onAnimationEnd={() => setDone(true)}
           />
         </mask>
       </defs>
-      <g mask={`url(#${id})`} fill="currentColor">
+      <g mask={done ? undefined : `url(#${id})`} fill="currentColor">
         {pen.text.map(([text, x, y, size]) => (
           <text key={text} x={x} y={y} fontSize={size}>
             {text}
