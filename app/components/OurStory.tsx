@@ -3,6 +3,8 @@ import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent } from "react";
 import { story } from "~/data/wedding";
 import { BURGUNDY_PANEL } from "~/lib/panels";
 import { useReveal } from "./FadeIn";
+// Styles for the refined look only (everything under `.story-refined`).
+import "./OurStory.refined.css";
 
 const N = story.length;
 /** Below this width the year and caption stack above the photos (see app.css). */
@@ -29,10 +31,26 @@ function offsetFrom(i: number, pos: number) {
  * from the centre slot. Cards spread out and drop away along the curve while
  * staying level; the centre card is larger.
  */
-function arcStyle(d: number, unit: number): CSSProperties {
+function arcStyle(d: number, unit: number, refined = false): CSSProperties {
   const a = Math.abs(d);
   const s = Math.sign(d);
   const x = s * unit * 0.24 * Math.pow(a, 0.8); // spread, tightening outward
+  if (refined) {
+    // The refined look: one level row. Depth comes from size alone — the
+    // centre card is larger and the rest shrink a little with distance. The
+    // side photos are in black and white under a light dark veil, in place of
+    // fading them into the panel's burgundy, and a photo takes its colour as
+    // it reaches the centre (`--gray`, `--dim`: drawn in CSS).
+    const k = a < 1 ? 1 + 0.45 * (1 - a) : Math.max(0.8, 1 - 0.07 * (a - 1));
+    return {
+      transform: `translate(${round(x)}px, 0px) scale(${round(k)})`,
+      zIndex: 100 - Math.round(a * 10),
+      // Only the cards furthest round the back fade, where the two ends meet.
+      opacity: round(a > N / 2 - 0.5 ? Math.max(0, (N / 2 - a) * 2) : 1),
+      "--gray": round(Math.min(1, a)),
+      "--dim": round(Math.min(0.45, 0.3 * a)),
+    } as CSSProperties;
+  }
   const y = unit * 0.046 * a; // drop away from the centre
   const r = 0; // photos stay level: depth comes from size, drop and fade
   const k = 1 + 0.45 * Math.max(0, 1 - a); // centre card is larger
@@ -70,8 +88,14 @@ function labelFor(i: number) {
  * tapping a side photo all walk it a photo at a time, while vertical scrolling
  * is left to the page. The centre photo's year and caption sit beside it, and
  * tapping it opens the full photo.
+ *
+ * `refined` is a second look for the same carousel, kept beside the original
+ * so the two can be compared: a level row instead of the arc, side photos in
+ * black and white (and a little darker) instead of faded, and a wider
+ * caption on wide screens that leaves the photos more room (see
+ * OurStory.refined.css).
  */
-export function OurStory() {
+export function OurStory({ refined = false }: { refined?: boolean }) {
   const stageRef = useRef<HTMLDivElement>(null);
   // The section arrives on scroll like the others: the heading piece by
   // piece (`.reveal-seq`), then the carousel fades in when it comes into
@@ -190,10 +214,15 @@ export function OurStory() {
       for (let i = 0; i < N; i++) {
         const card = cardRefs.current[i];
         if (!card) continue;
-        const style = arcStyle(offsetFrom(i, pos), unit);
+        const style = arcStyle(offsetFrom(i, pos), unit, refined);
         card.style.transform = String(style.transform);
         card.style.zIndex = String(style.zIndex);
         card.style.opacity = String(style.opacity);
+        if (refined) {
+          const vars = style as Record<string, unknown>;
+          card.style.setProperty("--gray", String(vars["--gray"]));
+          card.style.setProperty("--dim", String(vars["--dim"]));
+        }
       }
       const now = mod(Math.round(pos), N);
       if (now !== current) {
@@ -205,7 +234,8 @@ export function OurStory() {
     const measure = () => {
       const width = window.innerWidth;
       unit = Math.max(width, 820);
-      let size = Math.min(Math.max(unit * 0.147, 150), 300);
+      // The refined look lets the photos grow a little larger on wide screens.
+      let size = Math.min(Math.max(unit * 0.147, 150), refined ? 340 : 300);
       // The page is about one screen tall: what is left under the heading,
       // the caption and the counter is the room for the centre photo, which is
       // drawn 1.45x its base size (`size` is its width; height = size * ratio).
@@ -346,6 +376,8 @@ export function OurStory() {
       scroller.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
     };
+    // `refined` is fixed for the life of the component.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // ── input: keyboard (on the stage) ──
@@ -461,7 +493,7 @@ export function OurStory() {
   return (
     <section
       id="our-story"
-      className={`py-24 sm:py-28 md:py-36 ${BURGUNDY_PANEL}`}
+      className={`py-24 sm:py-28 md:py-36 ${BURGUNDY_PANEL} ${refined ? "story-refined" : ""}`}
     >
       <div className="story-page">
         {/* Measures 100svh for the carousel; clipped so it takes no room. */}
@@ -514,7 +546,7 @@ export function OurStory() {
                   }}
                   type="button"
                   className="story-card"
-                  style={arcStyle(offsetFrom(i, 0), FALLBACK_UNIT)}
+                  style={arcStyle(offsetFrom(i, 0), FALLBACK_UNIT, refined)}
                   tabIndex={i === active ? 0 : -1}
                   aria-label={
                     i === active

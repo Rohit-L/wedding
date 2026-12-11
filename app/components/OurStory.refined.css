@@ -1,0 +1,42 @@
+/* ──────────────────────────────────────────────────────────────────────────
+   The refined look for the Our Story carousel: <OurStory refined /> puts
+   `.story-refined` on the section, and everything here hangs off that, so the
+   original carousel is untouched. The carousel's own styles are in app.css.
+   ────────────────────────────────────────────────────────────────────────── */
+
+/* Side photos are in black and white, and a little darker under a near-black
+   veil, instead of being faded into the burgundy behind them; a photo takes
+   its colour as it reaches the centre. OurStory.tsx sets how grey (--gray)
+   and how dark (--dim) from each card's distance from the centre. */
+.story-refined .story-art img {
+  filter: grayscale(var(--gray, 0));
+}
+.story-refined .story-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(22 8 12);
+  opacity: var(--dim, 0);
+  pointer-events: none;
+}
+
+/* Phones: the panel-coloured fades at the stage's edges are as wide as the
+   slivers of the side photos that show, and washed them burgundy. Here they
+   are narrow, so the side photos read as photos. */
+@media (max-width: 760px) {
+  .story-refined .story-stage::before,
+  .story-refined .story-stage::after {
+    width: 1rem;
+  }
+}
+
+/* Wide screens: the caption runs wider and so takes fewer lines, and the
+   room that frees goes to the photos (the carousel measures this box). */
+@media (min-width: 900px) {
+  .story-refined .story-text {
+    height: 9.5rem;
+  }
+  .story-refined .story-flank-right {
+    max-width: 38rem;
+  }
+}

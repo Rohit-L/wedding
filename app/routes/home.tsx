@@ -44,7 +44,9 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           position="58% center"
         />
         {showRegistry && <Registry />}
-        <OurStory />
+        {/* The carousel in its refined look; without `refined` it is the
+            carousel as it was. */}
+        <OurStory refined />
         <Faq />
         <Closing />
       </main>
