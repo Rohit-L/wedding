@@ -3,6 +3,7 @@ import { Form, useActionData, useFetcher } from "react-router";
 import type { FetcherWithComponents } from "react-router";
 
 import { thanksPen } from "~/data/thanksPen";
+import { AddToCalendar } from "./AddToCalendar";
 import { PenText, penTimeline } from "./Pen";
 
 // The confirmation's "Thank you" is written in by hand (Pen.tsx). Times in ms.
@@ -437,6 +438,13 @@ function DonePanel({
           </p>
         )}
       </div>
+
+      {/* For anyone coming: saves the wedding days to their calendar. */}
+      {!allDeclined && (
+        <p className="mt-6 font-description font-extralight">
+          <AddToCalendar className="underline decoration-ink/50 underline-offset-4 transition-colors hover:decoration-ink" />
+        </p>
+      )}
 
       <div className="mt-8 flex justify-center">
         <fetcher.Form method="post" action={RSVP_ACTION}>

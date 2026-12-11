@@ -2,8 +2,9 @@ import { useEffect, useState, type CSSProperties } from "react";
 
 import { closingPen } from "~/data/closingPen";
 import { wedding } from "~/data/wedding";
+import { AddToCalendar } from "./AddToCalendar";
 import { FadeIn } from "./FadeIn";
-import { Monogram, MONOGRAM_MS } from "./Monogram";
+import { Monogram } from "./Monogram";
 import { PenText, penTimeline } from "./Pen";
 
 // The sign-off is written in by hand once it scrolls into view (Pen.tsx).
@@ -11,26 +12,10 @@ import { PenText, penTimeline } from "./Pen";
 const PEN = penTimeline(closingPen, { start: 300, msPerUnit: 0.75, pauseScale: 0.35 });
 const SIGN_OFF = "See you in Como";
 
-/** The wedding year in Roman numerals, e.g. MMXXVII. */
-function roman(n: number) {
-  const parts: [number, string][] = [
-    [1000, "M"], [900, "CM"], [500, "D"], [400, "CD"], [100, "C"], [90, "XC"],
-    [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"],
-  ];
-  let out = "";
-  for (const [value, letters] of parts) {
-    while (n >= value) {
-      out += letters;
-      n -= value;
-    }
-  }
-  return out;
-}
-const YEAR = roman(Number(wedding.dateISO.slice(0, 4)));
-
 /**
  * The last screen of the home page: a full-screen black-and-white photo with
- * a short sign-off written by the pen, and the date beneath it.
+ * a short sign-off written by the pen, and a countdown of the days left
+ * beneath it.
  *
  * The photo is Villa Pizzo on the lake, shown in black and white and darkened
  * a little so the light text reads over it.
@@ -43,7 +28,7 @@ const YEAR = roman(Number(wedding.dateISO.slice(0, 4)));
 export function Closing() {
   // Whole days until the first day's festivities. Worked out in the browser
   // once the page is up, as it depends on today's date (the server's render
-  // leaves the line out).
+  // leaves the line out). Once the day has come the line is left out too.
   const [daysToGo, setDaysToGo] = useState<number | null>(null);
   useEffect(() => {
     setDaysToGo(Math.ceil((Date.parse(wedding.dateISO) - Date.now()) / 86_400_000));
@@ -54,7 +39,7 @@ export function Closing() {
       id="closing"
       aria-label={SIGN_OFF}
       className="closing relative flex flex-col items-center overflow-hidden bg-[#12110f] px-6 text-center text-ivory"
-      // `--closing-after`: when the rule and the date follow the pen.
+      // `--closing-after`: when the rule and the countdown follow the pen.
       style={
         {
           textShadow: "0 2px 20px rgb(0 0 0 / 35%)",
@@ -69,10 +54,11 @@ export function Closing() {
         decoding="async"
         className="absolute inset-0 h-full w-full object-cover object-[52%_0%] brightness-[0.72] grayscale"
       />
-      {/* Darker towards the top, where the words sit. */}
+      {/* Darker over the top half, where the words sit, down to the villa's
+          roof; lighter over the villa itself. */}
       <div
         aria-hidden
-        className="absolute inset-0 bg-gradient-to-b from-black/65 via-black/25 to-black/45"
+        className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(0_0_0/0.68),rgb(0_0_0/0.52)_46%,rgb(0_0_0/0.25)_66%,rgb(0_0_0/0.45))]"
       />
       {/* iPhone only (see `.ios-edge` in app.css): the photo's bottom edge
           fades into the dark Safari paints under its toolbar at the very end
@@ -90,35 +76,23 @@ export function Closing() {
           </PenText>
         </p>
         <div aria-hidden className="closing-rule mx-auto mt-4 h-px w-12 bg-ivory/70 md:mt-5" />
-        <p className="closing-after mt-4 flex flex-col items-center text-[0.75rem] uppercase leading-[1.6] md:mt-5 tracking-[0.2em] text-ivory/90 md:block md:text-base md:tracking-[0.22em]">
-          <span>{wedding.dateLong}</span>
-          <span aria-hidden className="hidden md:inline">
-            {" "}
-            |{" "}
-          </span>
-          <span>{wedding.city}</span>
-        </p>
         {daysToGo !== null && daysToGo > 0 && (
-          <p className="closing-after mt-4 text-[0.6875rem] uppercase tracking-[0.26em] text-ivory/70">
+          <p className="closing-after mt-3 text-[0.875rem] uppercase leading-[1.6] tracking-[0.2em] text-ivory [text-shadow:0_1px_2px_rgb(0_0_0/0.7),0_0_16px_rgb(0_0_0/0.6)] md:mt-5 md:text-lg md:tracking-[0.22em]">
             {daysToGo} {daysToGo === 1 ? "day" : "days"} to go
           </p>
         )}
+        {/* Saves the wedding days to the guest's calendar. */}
+        <p className="closing-after mt-1 text-[0.75rem] uppercase tracking-[0.2em] text-ivory [text-shadow:0_1px_2px_rgb(0_0_0/0.7),0_0_16px_rgb(0_0_0/0.6)] md:mt-2 md:text-[0.8125rem] md:tracking-[0.24em]">
+          {/* Its underline is a drawn line: Safari drops a real underline
+              from text that has this shadow. */}
+          <AddToCalendar className="relative inline-block py-2 after:absolute after:inset-x-0 after:bottom-1 after:h-px after:bg-ivory/70 after:transition-colors hover:after:bg-ivory" />
+        </p>
       </FadeIn>
 
-      {/* The couple's monogram and the year in Roman numerals sign the page
-          off at its foot, written in when they come into view. They sit above
-          a phone's browser toolbar. */}
+      {/* The couple's monogram signs the page off at its foot, written in
+          when it comes into view. It sits above a phone's browser toolbar. */}
       <FadeIn className="reveal-pen absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+5.75rem)] flex justify-center md:bottom-8">
-        {/* The year follows once the monogram is written. */}
-        <div
-          className="flex flex-col items-center"
-          style={{ "--closing-after": `${MONOGRAM_MS}ms` } as CSSProperties}
-        >
-          <Monogram id="closing-monogram" className="text-[1.75rem] text-ivory/85 md:text-[2rem]" />
-          <p className="closing-after mt-2 text-[0.625rem] tracking-[0.34em] text-ivory/70">
-            {YEAR}
-          </p>
-        </div>
+        <Monogram id="closing-monogram" className="text-[1.75rem] text-ivory/85 md:text-[2rem]" />
       </FadeIn>
     </section>
   );

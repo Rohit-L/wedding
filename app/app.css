@@ -570,9 +570,10 @@
 .story-ruler > div { height: 100svh; }
 
 /* ──────────────────────────────────────────────────────────────────────────
-   FAQ — answers slide open and closed. The grid row animates between 0fr and
-   1fr (so the height follows the answer's own length); the answer also fades,
-   and stays out of reach of keyboards and screen readers while closed.
+   FAQ — answers ease open and closed. The grid row animates between 0fr and
+   1fr (so the height follows the answer's own length); the answer also fades
+   and settles into place, and stays out of reach of keyboards and screen
+   readers while closed.
    ────────────────────────────────────────────────────────────────────────── */
 .faq-panel {
   display: grid;
@@ -580,26 +581,35 @@
   opacity: 0;
   visibility: hidden;
   transition:
-    grid-template-rows 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
-    opacity 0.25s ease,
-    visibility 0s linear 0.35s;
+    grid-template-rows 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.3s ease,
+    visibility 0s linear 0.5s;
 }
 .faq-panel.is-open {
   grid-template-rows: 1fr;
   opacity: 1;
   visibility: visible;
   transition:
-    grid-template-rows 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
-    opacity 0.3s ease 0.08s,
+    grid-template-rows 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.5s ease 0.12s,
     visibility 0s;
 }
 .faq-panel-inner {
   min-height: 0;
   overflow: hidden;
 }
+/* The answer settles down into place as its row opens. */
+.faq-panel-inner > * {
+  transform: translateY(-0.4rem);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.faq-panel.is-open .faq-panel-inner > * {
+  transform: none;
+}
 @media (prefers-reduced-motion: reduce) {
   .faq-panel,
-  .faq-panel.is-open {
+  .faq-panel.is-open,
+  .faq-panel-inner > * {
     transition: none;
   }
 }
@@ -750,6 +760,53 @@ body:has(.gate-page) {
 /* The date waits for the names to be written (below); Hero.tsx sets the
    exact wait to match the pen. */
 .hero-in-late { animation-delay: 0.9s; }
+
+/* The scroll cue (Hero.tsx): a thin line at the foot of the opening screen
+   with a light that runs down it, gone once the page is scrolled. It is
+   placed from the top by the height of the visible screen (svh): the hero
+   itself is taller than that on a phone, and its foot is out of sight. On
+   phones it sits clear of the browser's toolbar. */
+.hero-cue {
+  position: absolute;
+  left: 50%;
+  top: calc(100svh - 2.75rem - env(safe-area-inset-bottom) - 1.5rem);
+  translate: -50% 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+@media (min-width: 768px) {
+  .hero-cue {
+    top: calc(100svh - 2.75rem - 2.25rem);
+  }
+}
+.hero-cue.is-gone {
+  opacity: 0;
+}
+.hero-cue-line {
+  position: relative;
+  display: block;
+  width: 1px;
+  height: 2.75rem;
+  overflow: hidden;
+  background: rgb(var(--color-ivory) / 0.3);
+}
+.hero-cue-line::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 45%;
+  background: rgb(var(--color-ivory));
+  animation: hero-cue 2.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes hero-cue {
+  from { transform: translateY(-110%); }
+  65%, to { transform: translateY(230%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-cue-line::after { display: none; }
+  .hero-cue-line { background: rgb(var(--color-ivory) / 0.6); }
+}
 
 /* Script text written in by hand (Pen.tsx): the hero names, the RSVP
    thank-you. The text is drawn in an SVG behind a mask made of pen strokes

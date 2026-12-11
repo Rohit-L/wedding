@@ -12,7 +12,7 @@ import {
 
 import type { Route } from "./+types/root";
 import stylesheet from "./app.css?url";
-import { couple, wedding } from "./data/wedding";
+import { couple, heroImage, lockScreenImage, wedding } from "./data/wedding";
 
 export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -57,6 +57,8 @@ export const meta: Route.MetaFunction = () => [
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
+  // The full-screen photo each page opens with.
+  const openingPhoto = useLocation().pathname === "/enter" ? lockScreenImage : heroImage;
   return (
     <html lang="en">
       <head>
@@ -76,6 +78,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta name="twitter:card" content="summary_large_image" />
+        {/* Fetch the opening photo straight away, ahead of everything else on
+            the page. It is a CSS background, which the browser would otherwise
+            only find once the stylesheets are in. */}
+        {openingPhoto && (
+          <link rel="preload" as="image" href={openingPhoto} fetchPriority="high" />
+        )}
         <Links />
         {/* Without JS, scroll-reveal elements must still be visible. */}
         <noscript>

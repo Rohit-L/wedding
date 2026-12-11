@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { heroPen } from "~/data/heroPen";
 import { couple, heroImage, wedding } from "~/data/wedding";
 import { PenSvg, penTimeline } from "./Pen";
@@ -7,6 +7,7 @@ import { PenSvg, penTimeline } from "./Pen";
 // (`heroPen`, drawn by Pen.tsx), instead of simply appearing. Times in ms.
 const PEN = penTimeline(heroPen, { start: 200, msPerUnit: 0.65, pauseScale: 0.3 });
 const DATE_LEAD = 600; // the date starts fading in this long before the end
+const CUE_WAIT = 700; // the scroll cue appears this long after the names
 
 const NAMES = `${couple.partnerOne} & ${couple.partnerTwo}`;
 // The strokes only fit the exact text they were traced from.
@@ -16,6 +17,16 @@ export function Hero() {
   const nameRef = useRef<HTMLHeadingElement>(null);
   const dateRef = useRef<HTMLParagraphElement>(null);
   const [dateFontSize, setDateFontSize] = useState<number | null>(null);
+
+  // The scroll cue at the foot of the screen leaves as soon as the page
+  // moves, and is back when the page is at its top again.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   // Keep the date/location line's rendered width proportional to the names'
   // width: measure how much width the date text produces per pixel of
@@ -138,6 +149,15 @@ export function Hero() {
         </p>
       </div>
 
+      {/* A thin line at the foot of the opening screen, with a light that
+          runs down it: there is more below (`.hero-cue` in app.css). It
+          comes in after the names and date. */}
+      <div aria-hidden className={`hero-cue ${scrolled ? "is-gone" : ""}`}>
+        <span
+          className="hero-cue-line hero-in"
+          style={{ animationDelay: `${PEN_FITS ? PEN.end + CUE_WAIT : 2200}ms` }}
+        />
+      </div>
     </section>
   );
 }
