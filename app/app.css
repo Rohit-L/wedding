@@ -999,7 +999,9 @@ body:has(.gate-page) {
    scroll-driven animations it sits centred and still. */
 @keyframes photo-band {
   from { translate: 0 calc(var(--photo-band-slide) * -1); }
-  to { translate: 0 var(--photo-band-slide); }
+  /* Ends short of the full slide on phones, so the photo sits a little higher
+     through the pass and more of its foot shows. */
+  to { translate: 0 calc(var(--photo-band-slide) * var(--photo-band-end, 0.35)); }
 }
 /* How far the photo slides each way, as a share of its own height. On wide
    screens it uses all of its spare height (resting centred, 15% of the band
@@ -1010,9 +1012,15 @@ body:has(.gate-page) {
 .photo-band-img {
   --photo-band-slide: 6.15%;
 }
+/* Wide screens: the photo rests high, so the trees above the couple (the top
+   fifth of the photo) and the strip of grass at its foot are cropped, leaving
+   the couple just below the middle and the carved railing along the bottom.
+   (top is set in PhotoBand.tsx; it slides only a little, since it can't leave
+   a gap at the foot.) */
 @media (min-width: 768px) {
   .photo-band-img {
-    --photo-band-slide: 11.5%;
+    --photo-band-slide: 3%;
+    --photo-band-end: 1;
   }
 }
 @supports (animation-timeline: view()) {
