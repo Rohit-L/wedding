@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Form, useActionData, useFetcher } from "react-router";
 import type { FetcherWithComponents } from "react-router";
 
@@ -7,7 +7,14 @@ import { AddToCalendar } from "./AddToCalendar";
 import { PenText, penTimeline } from "./Pen";
 
 // The confirmation's "Thank you" is written in by hand (Pen.tsx). Times in ms.
-const THANKS_PEN = penTimeline(thanksPen, { start: 350, msPerUnit: 0.75, pauseScale: 0.35 });
+// It starts once the card has eased in after the form (see `RsvpForm`).
+const THANKS_PEN = penTimeline(thanksPen, { start: 900, msPerUnit: 0.75, pauseScale: 0.35 });
+
+/** How long one step takes to fade out before the next takes its place, in
+ *  ms; matches `.rsvp-swap` in app.css. */
+const SWAP_OUT_MS = 380;
+/** How long the space takes to close up (or open) around the new step. */
+const SWAP_SIZE_MS = 900;
 
 /** One guest's response, as shown in the form and written to the sheet. */
 export type GuestEntry = {
@@ -108,8 +115,14 @@ function FormErrorBanner({ children }: { children?: string }) {
  *      answers.
  *   2. Submitting adds or updates their rows on the Guests tab of the sheet.
  *
- * Uses a fetcher so moving between steps never navigates or scrolls the page;
- * `useActionData` is read as a fallback for non-JS document posts.
+ * Uses a fetcher so moving between steps never navigates; `useActionData` is
+ * read as a fallback for non-JS document posts.
+ *
+ * One step eases into the next (the form into the thank-you card, and back
+ * for a change): what is showing fades out, the new step takes its place and
+ * rises in, the page glides to it, and the space left over closes up (or
+ * opens) around it. `.rsvp-swap` in app.css has the fades. With less motion
+ * asked for, the steps simply change places.
  */
 export function RsvpForm() {
   const fetcher = useFetcher<RsvpActionData>();
@@ -126,25 +139,108 @@ export function RsvpForm() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (data === undefined) return <OpeningStep />;
+  // What is on screen. It follows `data` at once, except when the step itself
+  // changes: then it waits for the outgoing step to fade.
+  const [shown, setShown] = useState(data);
+  const box = useRef<HTMLDivElement>(null);
+  /** The outgoing step's height, kept from the swap until the new step is in. */
+  const leaving = useRef<number | null>(null);
+  const changingStep = shown !== undefined && data !== undefined && data.step !== shown.step;
+  if (data !== shown && !changingStep) setShown(data);
 
-  if (data.step === "error") {
-    return <ErrorStep fetcher={fetcher} error={data.error} busy={busy} />;
-  }
+  // The outgoing step fades, then the new one is put in its place.
+  useEffect(() => {
+    const el = box.current;
+    if (!changingStep || !el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setShown(data);
+      return;
+    }
+    el.dataset.phase = "out";
+    const timer = window.setTimeout(() => {
+      leaving.current = el.offsetHeight;
+      setShown(data);
+    }, SWAP_OUT_MS);
+    return () => window.clearTimeout(timer);
+  }, [changingStep, data]);
 
-  if (data.step === "form") {
-    return (
-      <GuestFormStep
-        // Remount (resetting local state) when the invite's guest set changes.
-        key={data.guests.map((g) => g.name).join("|")}
-        data={data}
-        fetcher={fetcher}
-        busy={busy}
-      />
-    );
-  }
+  // The new step is in the page but not yet seen: hold the old height, glide
+  // to the new step, let it rise in, and ease the height to fit it.
+  useLayoutEffect(() => {
+    const el = box.current;
+    const from = leaving.current;
+    if (!el || from === null) return;
+    leaving.current = null;
+    const inner = el.firstElementChild as HTMLElement;
+    const to = inner.offsetHeight;
 
-  return <DonePanel data={data} fetcher={fetcher} busy={busy} />;
+    // The browser must not shift the page to keep later sections still
+    // while this one changes height: the page is being moved on purpose.
+    const page = document.documentElement;
+    page.style.overflowAnchor = "none";
+    const settle = () => {
+      el.style.height = "";
+      el.style.transition = "";
+      el.style.overflow = "";
+      delete el.dataset.phase;
+      page.style.overflowAnchor = "";
+    };
+
+    el.dataset.phase = "pre";
+    el.style.overflow = "hidden";
+    el.style.height = `${from}px`;
+    void el.offsetHeight; // settle the starting point before easing from it
+    // Closing up waits until the page has reached the new step, so the page
+    // is not moving two ways at once; opening up starts straight away.
+    const wait = to < from ? 450 : 0;
+    el.style.transition = `height ${SWAP_SIZE_MS}ms cubic-bezier(0.22, 1, 0.36, 1) ${wait}ms`;
+    el.style.height = `${to}px`;
+    el.dataset.phase = "in";
+
+    // Centre the new step if it fits on screen; otherwise bring its top up
+    // under the menu bar.
+    const bar = document.querySelector(".site-nav")?.getBoundingClientRect().bottom ?? 72;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    const room = window.innerHeight - bar;
+    window.scrollTo({
+      top: to + 48 <= room ? top - bar - (room - to) / 2 : top - bar - 24,
+      behavior: "smooth",
+    });
+
+    const timer = window.setTimeout(settle, wait + SWAP_SIZE_MS + 50);
+    return () => {
+      window.clearTimeout(timer);
+      settle();
+    };
+  }, [shown]);
+
+  return (
+    <div
+      ref={box}
+      // Dimmed while a reply is on its way (not for the first look-up, when
+      // nothing has been shown yet).
+      className={`rsvp-swap ${busy && shown !== undefined ? "is-waiting" : ""}`}
+      aria-busy={busy || changingStep || undefined}
+    >
+      <div className="rsvp-swap-inner">
+        {shown === undefined ? (
+          <OpeningStep />
+        ) : shown.step === "error" ? (
+          <ErrorStep fetcher={fetcher} error={shown.error} busy={busy} />
+        ) : shown.step === "form" ? (
+          <GuestFormStep
+            // Remount (resetting local state) when the invite's guest set changes.
+            key={shown.guests.map((g) => g.name).join("|")}
+            data={shown}
+            fetcher={fetcher}
+            busy={busy}
+          />
+        ) : (
+          <DonePanel data={shown} fetcher={fetcher} busy={busy} />
+        )}
+      </div>
+    </div>
+  );
 }
 
 /** Signs the guest out so they can enter a different invitation's email. */
@@ -406,7 +502,8 @@ function DonePanel({
   return (
     <div
       role="status"
-      className="mx-auto max-w-xl rounded-sm border border-hairline p-10 text-center"
+      // `rsvp-done`: its lines arrive one after another (app.css).
+      className="rsvp-done mx-auto max-w-xl rounded-sm border border-hairline p-10 text-center"
     >
       <p className="eyebrow text-accent">RSVP received</p>
       {/* Sized in em below, so the script's flourishes have room above. */}

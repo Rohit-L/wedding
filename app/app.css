@@ -619,6 +619,53 @@
 .story-ruler > div { height: 100svh; }
 
 /* ──────────────────────────────────────────────────────────────────────────
+   RSVP — one step easing into the next (RsvpForm.tsx sets the phase): the
+   step on screen fades and lifts away ("out"); the next is put in its place
+   unseen, a little low ("pre"); then it rises in ("in", and at rest). The
+   thank-you card's own lines follow one after another. While a reply is on
+   its way the step is dimmed and can't be changed.
+   ────────────────────────────────────────────────────────────────────────── */
+.rsvp-swap-inner {
+  transition:
+    opacity 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) 0.15s,
+    transform 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+}
+.rsvp-swap.is-waiting .rsvp-swap-inner {
+  opacity: 0.55;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.rsvp-swap[data-phase="out"] .rsvp-swap-inner {
+  opacity: 0;
+  transform: translateY(-12px);
+  pointer-events: none;
+  transition:
+    opacity 0.38s ease,
+    transform 0.38s ease;
+}
+.rsvp-swap[data-phase="pre"] .rsvp-swap-inner {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: none;
+}
+@keyframes rsvp-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.rsvp-done > * {
+  animation: rsvp-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.rsvp-done > :nth-child(1) { animation-delay: 0.35s; }
+.rsvp-done > :nth-child(2) { animation-delay: 0.5s; }
+.rsvp-done > :nth-child(3) { animation-delay: 1.5s; }
+.rsvp-done > :nth-child(4) { animation-delay: 1.75s; }
+.rsvp-done > :nth-child(n + 5) { animation-delay: 2s; }
+@media (prefers-reduced-motion: reduce) {
+  .rsvp-swap-inner { transition: none; }
+  .rsvp-done > * { animation: none; }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
    FAQ — answers ease open and closed. The grid row animates between 0fr and
    1fr (so the height follows the answer's own length); the answer also fades
    and settles into place, and stays out of reach of keyboards and screen
