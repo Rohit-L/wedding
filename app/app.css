@@ -461,6 +461,9 @@
   width: 1px;
   height: 1px;
   scroll-snap-align: start;
+  /* A swipe or trackpad fling stops at the next photo instead of sailing past
+     several: one flick moves one photo. */
+  scroll-snap-stop: always;
   pointer-events: none;
 }
 
