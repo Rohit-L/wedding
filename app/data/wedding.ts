@@ -85,7 +85,7 @@ export const events: WeddingEvent[] = [
     venue: "Villa Pizzo",
     dressCode: "Black Tie Optional",
     description:
-      "We exchange vows on the Villa Pizzo terrace overlooking Lake Como.",
+      "We exchange vows on the Villa Pizzo terrace overlooking Lake Como. This is a phone-free ceremony, so please keep your phones and cameras put away.",
   },
   {
     id: "friday-cocktails",
@@ -125,7 +125,7 @@ export const events: WeddingEvent[] = [
     venue: "Castello Durini",
     dressCode: "Indian Formal",
     description:
-      "The bride and groom exchange flower garlands to symbolize their unity.",
+      "The bride and groom exchange flower garlands to symbolize their unity. This is a phone-free event, so please keep your phones and cameras put away.",
   },
   {
     id: "saturday-cocktails",
@@ -332,7 +332,7 @@ export const faqs: Faq[] = [
   {
     question: "Can I share my dietary restrictions?",
     answer:
-      "Absolutely. Please note any dietary restrictions for each guest on your RSVP, and we'll make sure they're taken care of. Our dinners will feature Indian and Chinese cuisine.",
+      "Absolutely. Our dinners will feature Italian, Indian, and Chinese cuisine, and we're already planning on offering vegetarian options. Please note any other dietary restrictions for each guest on your RSVP, and we'll make sure they're taken care of.",
   },
   {
     question: "Can I take photos during the ceremonies?",
