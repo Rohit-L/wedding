@@ -4,13 +4,9 @@
    original carousel is untouched. The carousel's own styles are in app.css.
    ────────────────────────────────────────────────────────────────────────── */
 
-/* Side photos are in black and white, and a little darker under a near-black
-   veil, instead of being faded into the burgundy behind them; a photo takes
-   its colour as it reaches the centre. OurStory.tsx sets how grey (--gray)
-   and how dark (--dim) from each card's distance from the centre. */
-.story-refined .story-art img {
-  filter: grayscale(var(--gray, 0));
-}
+/* Side photos keep their colour, and are a little darker under a near-black
+   veil, instead of being faded into the burgundy behind them. OurStory.tsx
+   sets how dark (--dim) from each card's distance from the centre. */
 .story-refined .story-card::after {
   content: "";
   position: absolute;

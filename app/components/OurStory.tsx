@@ -38,16 +38,14 @@ function arcStyle(d: number, unit: number, refined = false): CSSProperties {
   if (refined) {
     // The refined look: one level row. Depth comes from size alone — the
     // centre card is larger and the rest shrink a little with distance. The
-    // side photos are in black and white under a light dark veil, in place of
-    // fading them into the panel's burgundy, and a photo takes its colour as
-    // it reaches the centre (`--gray`, `--dim`: drawn in CSS).
+    // side photos keep their colour under a light dark veil, in place of
+    // fading them into the panel's burgundy (`--dim`: drawn in CSS).
     const k = a < 1 ? 1 + 0.45 * (1 - a) : Math.max(0.8, 1 - 0.07 * (a - 1));
     return {
       transform: `translate(${round(x)}px, 0px) scale(${round(k)})`,
       zIndex: 100 - Math.round(a * 10),
       // Only the cards furthest round the back fade, where the two ends meet.
       opacity: round(a > N / 2 - 0.5 ? Math.max(0, (N / 2 - a) * 2) : 1),
-      "--gray": round(Math.min(1, a)),
       "--dim": round(Math.min(0.45, 0.3 * a)),
     } as CSSProperties;
   }
@@ -252,7 +250,6 @@ export function OurStory({ refined = false }: { refined?: boolean }) {
         card.style.opacity = String(style.opacity);
         if (refined) {
           const vars = style as Record<string, unknown>;
-          card.style.setProperty("--gray", String(vars["--gray"]));
           card.style.setProperty("--dim", String(vars["--dim"]));
         }
       }
