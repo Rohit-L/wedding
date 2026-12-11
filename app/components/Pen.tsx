@@ -152,9 +152,9 @@ export function PenText({
       className={`relative inline-block whitespace-nowrap font-heroInitial font-normal leading-[1.2] ${className}`}
       style={style}
     >
-      <span aria-hidden={fits || undefined} className={fits ? "invisible" : undefined}>
-        {children}
-      </span>
+      {/* The plain text stays in place for screen readers and for sizing; it
+          is transparent (and casts no shadow) under the written copy. */}
+      <span className={fits ? "text-transparent [text-shadow:none]" : undefined}>{children}</span>
       {fits && <PenSvg id={id} pen={pen} timeline={timeline} />}
     </span>
   );

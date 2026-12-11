@@ -1,15 +1,32 @@
-import type { CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 
 import { closingPen } from "~/data/closingPen";
 import { wedding } from "~/data/wedding";
 import { FadeIn } from "./FadeIn";
-import { Monogram } from "./Monogram";
+import { Monogram, MONOGRAM_MS } from "./Monogram";
 import { PenText, penTimeline } from "./Pen";
 
 // The sign-off is written in by hand once it scrolls into view (Pen.tsx).
 // Times in ms.
 const PEN = penTimeline(closingPen, { start: 300, msPerUnit: 0.75, pauseScale: 0.35 });
 const SIGN_OFF = "See you in Como";
+
+/** The wedding year in Roman numerals, e.g. MMXXVII. */
+function roman(n: number) {
+  const parts: [number, string][] = [
+    [1000, "M"], [900, "CM"], [500, "D"], [400, "CD"], [100, "C"], [90, "XC"],
+    [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"],
+  ];
+  let out = "";
+  for (const [value, letters] of parts) {
+    while (n >= value) {
+      out += letters;
+      n -= value;
+    }
+  }
+  return out;
+}
+const YEAR = roman(Number(wedding.dateISO.slice(0, 4)));
 
 /**
  * The last screen of the home page: a full-screen black-and-white photo with
@@ -24,6 +41,14 @@ const SIGN_OFF = "See you in Como";
  * clear of the menu bar above and the roof below.
  */
 export function Closing() {
+  // Whole days until the first day's festivities. Worked out in the browser
+  // once the page is up, as it depends on today's date (the server's render
+  // leaves the line out).
+  const [daysToGo, setDaysToGo] = useState<number | null>(null);
+  useEffect(() => {
+    setDaysToGo(Math.ceil((Date.parse(wedding.dateISO) - Date.now()) / 86_400_000));
+  }, []);
+
   return (
     <section
       id="closing"
@@ -73,12 +98,27 @@ export function Closing() {
           </span>
           <span>{wedding.city}</span>
         </p>
+        {daysToGo !== null && daysToGo > 0 && (
+          <p className="closing-after mt-4 text-[0.6875rem] uppercase tracking-[0.26em] text-ivory/70">
+            {daysToGo} {daysToGo === 1 ? "day" : "days"} to go
+          </p>
+        )}
       </FadeIn>
 
-      {/* The couple's monogram signs the page off at its foot, written in
-          when it comes into view. It sits above a phone's browser toolbar. */}
-      <FadeIn className="reveal-pen absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+6.5rem)] flex justify-center md:bottom-10">
-        <Monogram id="closing-monogram" className="text-[1.75rem] text-ivory/85 md:text-[2rem]" />
+      {/* The couple's monogram and the year in Roman numerals sign the page
+          off at its foot, written in when they come into view. They sit above
+          a phone's browser toolbar. */}
+      <FadeIn className="reveal-pen absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+5.75rem)] flex justify-center md:bottom-8">
+        {/* The year follows once the monogram is written. */}
+        <div
+          className="flex flex-col items-center"
+          style={{ "--closing-after": `${MONOGRAM_MS}ms` } as CSSProperties}
+        >
+          <Monogram id="closing-monogram" className="text-[1.75rem] text-ivory/85 md:text-[2rem]" />
+          <p className="closing-after mt-2 text-[0.625rem] tracking-[0.34em] text-ivory/70">
+            {YEAR}
+          </p>
+        </div>
       </FadeIn>
     </section>
   );

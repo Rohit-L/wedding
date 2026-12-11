@@ -67,10 +67,19 @@ export function Layout({ children }: { children: React.ReactNode }) {
             dark mode. Also declared in app.css. */}
         <meta name="color-scheme" content="light only" />
         <Meta />
+        {/* The card shown when the link is shared by text or chat: the
+            couple's monogram and names on near-black (public/og.jpg). It says
+            no more than the page title does, since anyone can see it. */}
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content={couple.combined} />
+        <meta property="og:image" content="https://rohitsophia.com/og.jpg" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta name="twitter:card" content="summary_large_image" />
         <Links />
         {/* Without JS, scroll-reveal elements must still be visible. */}
         <noscript>
-          <style>{`.reveal,.reveal-seq>*,.reveal-kids>*,.grow-line,.draw-line::before,.closing-rule,.closing-after{opacity:1 !important;transform:none !important}.reveal-pen .pen path,.reveal-pen .pen-done{animation:none !important}`}</style>
+          <style>{`.reveal,.reveal-seq>*,.reveal-kids>*,.grow-line,.draw-line::before,.closing-rule,.closing-after{opacity:1 !important;transform:none !important}.reveal .pen path,.reveal .pen-done{animation:none !important}`}</style>
         </noscript>
       </head>
       <body className="min-h-screen antialiased">

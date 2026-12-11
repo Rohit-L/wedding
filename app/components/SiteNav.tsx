@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 
+import { Monogram } from "./Monogram";
+
 const ALL_LINKS = [
   { hash: "#events", label: "Events" },
   { hash: "#dress-code", label: "Dress Code" },
@@ -232,6 +234,11 @@ export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
               </li>
             ))}
           </ul>
+          {/* The couple's monogram at the foot, written in after the names
+              have arrived. */}
+          <div className="menu-mark">
+            <Monogram id="menu-monogram" wait={550} className="text-[1.4rem] text-ivory/60" />
+          </div>
         </div>
       )}
     </>

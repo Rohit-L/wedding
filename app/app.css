@@ -885,8 +885,10 @@ body:has(.gate-page) {
   opacity: 1;
   transform: none;
 }
-.reveal-pen:not(.is-visible) .pen path,
-.reveal-pen:not(.is-visible) .pen-done {
+/* Anything written by the pen inside a revealed block waits, pen still, until
+   the block is in view. */
+.reveal:not(.is-visible) .pen path,
+.reveal:not(.is-visible) .pen-done {
   animation-play-state: paused;
 }
 .reveal-pen .closing-rule {
@@ -963,6 +965,14 @@ body:has(.gate-page) {
     background: rgb(var(--color-ivory) / 0.28);
     animation: menu-rule 0.8s cubic-bezier(0.65, 0, 0.35, 1) both;
     animation-delay: calc(0.2s + var(--i) * 0.07s);
+  }
+  .menu-mark {
+    position: absolute;
+    inset-inline: 0;
+    /* Above a phone's browser toolbar. */
+    bottom: calc(env(safe-area-inset-bottom) + 6.5rem);
+    display: flex;
+    justify-content: center;
   }
   .menu-link {
     display: block;

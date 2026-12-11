@@ -8,6 +8,7 @@ import {
 } from "react-router";
 
 import type { Route } from "./+types/enter";
+import { Monogram } from "~/components/Monogram";
 import { couple, lockScreenImage } from "~/data/wedding";
 import {
   clearGuestCookie,
@@ -166,8 +167,10 @@ export default function Enter() {
           <input type="hidden" name="redirectTo" value={redirectTo} />
         )}
         {hash && <input type="hidden" name="hash" value={hash} />}
-        {/* The script face used for guest names and the Travel headings. */}
-        <p className="font-heroInitial text-[clamp(2.75rem,15vw,3.5rem)] leading-none">Welcome</p>
+        {/* The couple's monogram, written in by the pen (Monogram.tsx). */}
+        <div className="flex justify-center">
+          <Monogram id="gate-monogram" className="text-[1.5rem] text-ink/90" />
+        </div>
         {/* This box is as wide as the prompt's text, and the field fills it
             without widening it (`w-0 min-w-full`): the field's line is never
             longer than the words above it. */}
