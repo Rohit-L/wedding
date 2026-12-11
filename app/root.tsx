@@ -69,7 +69,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Links />
         {/* Without JS, scroll-reveal elements must still be visible. */}
         <noscript>
-          <style>{`.reveal,.reveal-seq>*,.reveal-kids>*,.grow-line,.draw-line::before{opacity:1 !important;transform:none !important}`}</style>
+          <style>{`.reveal,.reveal-seq>*,.reveal-kids>*,.grow-line,.draw-line::before,.closing-rule,.closing-after{opacity:1 !important;transform:none !important}.reveal-pen .pen path,.reveal-pen .pen-done{animation:none !important}`}</style>
         </noscript>
       </head>
       <body className="min-h-screen antialiased">

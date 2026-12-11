@@ -1,5 +1,6 @@
 import type { Route } from "./+types/home";
 
+import { Closing } from "~/components/Closing";
 import { DressCode } from "~/components/DressCode";
 import { Faq } from "~/components/Faq";
 import { Hero } from "~/components/Hero";
@@ -45,6 +46,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         {showRegistry && <Registry />}
         <OurStory />
         <Faq />
+        <Closing />
       </main>
     </>
   );

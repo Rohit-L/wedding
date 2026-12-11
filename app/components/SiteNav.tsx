@@ -36,6 +36,10 @@ export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
     : ALL_LINKS.filter((link) => link.hash !== "#registry");
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  // The menu's own screen, which on an iPhone opens a moment after the bar has
+  // turned dark (see the menu below).
+  const [layer, setLayer] = useState(false);
+  const layerTimer = useRef<number | undefined>(undefined);
   // The nav eases in with the hero when the page opens — but not again each
   // time an iPhone swaps the header.
   const [intro, setIntro] = useState(true);
@@ -82,15 +86,44 @@ export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
     // on that render and isn't a dependency.
   }, [open, ios]);
 
+  const setMenu = (next: boolean) => {
+    window.clearTimeout(layerTimer.current);
+    setOpen(next);
+    if (next && ios) {
+      layerTimer.current = window.setTimeout(() => setLayer(true), 100);
+    } else {
+      setLayer(next);
+    }
+  };
+  useEffect(() => () => window.clearTimeout(layerTimer.current), []);
+
+  // Escape closes the open menu.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      toggled.current = true;
+      setMenu(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
   const sectionTo = (hash: string) => (isHome ? hash : `/${hash}`);
 
   return (
+    <>
     <header
       key={ios && !inverted ? "over-photo" : "bar"}
       // Pages run edge to edge (viewport-fit=cover): keep the nav clear of a
       // phone's status bar / notch.
       style={{ paddingTop: "env(safe-area-inset-top)" }}
+      // `menu-open`: on a phone the bar turns near-black with the menu, which
+      // fills the screen behind it (`.menu-layer` below and in app.css); wider
+      // screens never open it.
       className={`site-nav fixed inset-x-0 top-0 z-[900] transition-colors duration-300 ${
+        open ? "menu-open " : ""
+      }${
         inverted
           ? "border-b border-hairline bg-page"
           : "border-b border-transparent"
@@ -107,13 +140,17 @@ export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
           aria-label="Toggle navigation menu"
           onClick={() => {
             toggled.current = true;
-            setOpen((v) => !v);
+            setMenu(!open);
             setIntro(false);
           }}
         >
           <span
             className={`text-sm font-medium uppercase tracking-[0.14em] ${
-              inverted ? "text-ink" : "text-ivory [text-shadow:0_1px_10px_rgb(0_0_0/45%)]"
+              open
+                ? "text-ivory"
+                : inverted
+                  ? "text-ink"
+                  : "text-ivory [text-shadow:0_1px_10px_rgb(0_0_0/45%)]"
             }`}
           >
             {open ? "Close" : "Menu"}
@@ -137,25 +174,33 @@ export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
         </ul>
       </nav>
 
-      {/* Mobile menu */}
-      {open && (
-        <ul
-          id="mobile-menu"
-          className="border-t border-hairline bg-page px-6 py-4 md:hidden"
-        >
-          {links.map((link) => (
-            <li key={link.hash}>
-              <Link
-                to={sectionTo(link.hash)}
-                className="block py-3 text-sm font-medium uppercase tracking-[0.14em] text-ink"
-                onClick={() => setOpen(false)}
-              >
-                {link.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
     </header>
+      {/* Mobile menu: a near-black screen with the section names in large
+          serif capitals, arriving one after another with a short rule between
+          them (`.menu-layer`, `.menu-list` in app.css; `--i` staggers them).
+          It is its own fixed layer behind the bar, and on an iPhone it follows
+          the dark bar and foot by a moment, as the Our Story photo viewer
+          does: Safari colours the strips behind the clock and under its
+          toolbar from those two bars, and stops looking once a full-screen
+          layer is up. */}
+      {open && <div aria-hidden className="menu-foot md:hidden" />}
+      {layer && (
+        <div className="menu-layer md:hidden">
+          <ul id="mobile-menu" className="menu-list">
+            {links.map((link, i) => (
+              <li key={link.hash} style={{ "--i": i } as React.CSSProperties}>
+                <Link
+                  to={sectionTo(link.hash)}
+                  className="menu-link font-display"
+                  onClick={() => setMenu(false)}
+                >
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </>
   );
 }
