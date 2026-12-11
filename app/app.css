@@ -731,6 +731,15 @@ body:has(.gate-page) {
   transform-origin: 50% 42%;
   animation: hero-zoom 28s cubic-bezier(0.3, 0.3, 0.5, 1) both;
 }
+/* Chrome puts a refreshed page back by lining up whatever it had at the top
+   of the screen, and at the very top that is the photo — whose top edge the
+   zoom has by then carried up to 26px above the screen. Lining it up again at
+   its true size left the page that far down, with a strip of the next section
+   along the bottom. Nothing in the hero may be used that way, so a page
+   refreshed at the top comes back at the top. */
+.hero-screen {
+  overflow-anchor: none;
+}
 
 /* As the opening screen scrolls away, the photo falls behind the page (it
    moves at about three quarters of the page's speed) and the names and date
