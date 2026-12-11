@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent } from "react";
 import { story } from "~/data/wedding";
 import { BURGUNDY_PANEL } from "~/lib/panels";
+import { useReveal } from "./FadeIn";
 
 const N = story.length;
 /** Below this width the year and caption stack above the photos (see app.css). */
@@ -72,6 +73,13 @@ function labelFor(i: number) {
  */
 export function OurStory() {
   const stageRef = useRef<HTMLDivElement>(null);
+  // The section arrives on scroll like the others: the heading piece by
+  // piece (`.reveal-seq`), then the carousel fades in when it comes into
+  // view. The carousel's own class list changes as it runs, so its arrival
+  // is marked on the page around it (`.stage-in` in app.css).
+  const headerRef = useRef<HTMLElement>(null);
+  useReveal(headerRef);
+  useReveal(stageRef, { mark: (stage) => stage.parentElement, as: "stage-in" });
   const scrollerRef = useRef<HTMLDivElement>(null);
   const areaRef = useRef<HTMLDivElement>(null);
   const rulerRef = useRef<HTMLDivElement>(null);
@@ -460,7 +468,7 @@ export function OurStory() {
         <div aria-hidden="true" className="story-ruler">
           <div ref={rulerRef} />
         </div>
-        <header className="story-header px-6 pb-2 pt-0 text-center">
+        <header ref={headerRef} className="story-header reveal reveal-seq px-6 pb-2 pt-0 text-center">
           <h2 className="font-display text-[clamp(1.75rem,3.6vw,2.75rem)] font-medium uppercase leading-[1.1] tracking-[0.14em]">
             Our Story
           </h2>

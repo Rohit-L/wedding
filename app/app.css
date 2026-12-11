@@ -385,6 +385,18 @@
   flex-direction: column;
   padding-bottom: 3.25rem; /* room for Prev / counter / Next */
 }
+/* The carousel fades in the first time it scrolls into view (OurStory.tsx
+   marks the page `stage-in`). It only fades: it is not moved, so nothing the
+   carousel measures shifts. */
+.story-page .story-stage {
+  transition: opacity 1.2s cubic-bezier(0.22, 0.61, 0.36, 1) 0.15s;
+}
+.story-page:not(.stage-in) .story-stage {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-page .story-stage { transition: none; }
+}
 .story-stage.is-dragging { cursor: grabbing; }
 .story-stage:focus-visible {
   outline: 1px solid rgb(var(--color-ink) / 0.6);

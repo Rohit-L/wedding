@@ -1,5 +1,6 @@
 import { BURGUNDY_PANEL } from "~/lib/panels";
 import { rsvpDeadline } from "~/data/wedding";
+import { FadeIn } from "./FadeIn";
 import { RsvpForm } from "./RsvpForm";
 import { Section } from "./Section";
 
@@ -16,7 +17,12 @@ export function Rsvp({ light = false }: { light?: boolean }) {
       intro={`We'd be honored to have you celebrate with us. Please respond for each guest in your party by ${rsvpDeadline}.`}
       className={light ? "" : BURGUNDY_PANEL}
     >
-      <RsvpForm />
+      {/* The form fades up as it comes into view, like the other sections'
+          contents. It can run to several screens, so it does not wait for an
+          eighth of itself to be on screen. */}
+      <FadeIn eager>
+        <RsvpForm />
+      </FadeIn>
     </Section>
   );
 }
