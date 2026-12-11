@@ -4,6 +4,7 @@ import type { FetcherWithComponents } from "react-router";
 
 import { thanksPen } from "~/data/thanksPen";
 import { AddToCalendar } from "./AddToCalendar";
+import { FadeIn } from "./FadeIn";
 import { PenText, penTimeline } from "./Pen";
 
 // The confirmation's "Thank you" is written in by hand (Pen.tsx). Times in ms.
@@ -224,9 +225,13 @@ export function RsvpForm() {
     >
       <div className="rsvp-swap-inner">
         {shown === undefined ? (
-          <OpeningStep />
+          <FadeIn eager>
+            <OpeningStep />
+          </FadeIn>
         ) : shown.step === "error" ? (
-          <ErrorStep fetcher={fetcher} error={shown.error} busy={busy} />
+          <FadeIn eager>
+            <ErrorStep fetcher={fetcher} error={shown.error} busy={busy} />
+          </FadeIn>
         ) : shown.step === "form" ? (
           <GuestFormStep
             // Remount (resetting local state) when the invite's guest set changes.
@@ -236,7 +241,9 @@ export function RsvpForm() {
             busy={busy}
           />
         ) : (
-          <DonePanel data={shown} fetcher={fetcher} busy={busy} />
+          <FadeIn eager>
+            <DonePanel data={shown} fetcher={fetcher} busy={busy} />
+          </FadeIn>
         )}
       </div>
     </div>
@@ -357,16 +364,19 @@ function GuestFormStep({
       <input type="hidden" name="intent" value="submit" />
       <input type="hidden" name="guestCount" value={entries.length} />
 
-      <div className="text-center">
-        <p className="font-description font-extralight text-muted">
-          We've reserved {seats} for your party. Please respond for each guest
-          below.
-        </p>
-      </div>
+      <FadeIn eager>
+        <div className="text-center">
+          <p className="font-description font-extralight text-muted">
+            We've reserved {seats} for your party. Please respond for each guest
+            below.
+          </p>
+        </div>
+      </FadeIn>
 
       <div className="mt-10 space-y-10">
         {entries.map((guest, i) => (
-          <fieldset key={guest.name + i} className="py-2">
+          <FadeIn key={guest.name + i}>
+          <fieldset className="py-2">
             <legend className="mb-4 font-heroInitial text-3xl">
               {guest.name}
             </legend>
@@ -429,10 +439,12 @@ function GuestFormStep({
               </div>
             )}
           </fieldset>
+          </FadeIn>
         ))}
       </div>
 
-      <div className="mt-10 space-y-8">
+      <FadeIn className="mt-10">
+      <div className="space-y-8">
         <div>
           <label htmlFor="rsvp-song" className={labelClass}>
             Song requests <span className="normal-case">(optional)</span>
@@ -462,8 +474,10 @@ function GuestFormStep({
           />
         </div>
       </div>
+      </FadeIn>
 
-      <div className="mt-8 space-y-6">
+      <FadeIn className="mt-8">
+      <div className="space-y-6">
         <FormErrorBanner>
           {data.formError ??
             (hasErrors
@@ -477,10 +491,11 @@ function GuestFormStep({
           </button>
         </div>
       </div>
+      </FadeIn>
     </fetcher.Form>
-      <div className="mt-8">
+      <FadeIn className="mt-8">
         <SwitchEmail />
-      </div>
+      </FadeIn>
     </div>
   );
 }
