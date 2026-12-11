@@ -286,6 +286,9 @@ export type Faq = {
   answer: string;
 };
 
+/** Deadline shown on the RSVP form. */
+export const rsvpDeadline = "March 1, 2027";
+
 export const faqs: Faq[] = [
   {
     question: "Can I bring a plus-one?",
@@ -302,6 +305,40 @@ export const faqs: Faq[] = [
     answer:
       "Our wedding venues have strict restrictions on pets. Only pets of the bride and groom are allowed.",
   },
+  {
+    question: "When is the RSVP deadline?",
+    answer: `Please let us know by ${rsvpDeadline}. You can RSVP in the RSVP section of this site using the email address your invitation was sent to, and you're welcome to come back and update your response any time before then.`,
+  },
+  {
+    question: "Do I need to book my own hotel?",
+    answer:
+      "Yes, guests are responsible for booking their own accommodations. The wedding party and family will be staying at Hotel Como and The Padel Resort, and we suggest booking nearby, since shuttle service will be provided back to those hotels at the end of each wedding day. You'll find these and a few other nearby hotels under Logistics.",
+  },
+  {
+    question: "Will transportation be provided?",
+    answer:
+      "Yes, shuttle service will be provided back to Hotel Como and The Padel Resort at the end of each wedding day. Exact timing and pick-up details will follow closer to the date.",
+  },
+  {
+    question: "How do I get from Milan to Lake Como?",
+    answer:
+      "Lake Como is about a 30 minute car ride from Milan. We recommend flying into Milan and taking a taxi or train from Milan to Lake Como.",
+  },
+  {
+    question: "When should I arrive and leave?",
+    answer:
+      "Welcome cocktails on Thursday are an optional event, but we'd love to host you if you're able to join us. Our wedding celebrations take place on Friday and Saturday, so please plan to depart on Sunday. Exact timing of events and details to come.",
+  },
+  {
+    question: "Can I share my dietary restrictions?",
+    answer:
+      "Absolutely. Please note any dietary restrictions for each guest on your RSVP, and we'll make sure they're taken care of. Our dinners will feature Indian and Chinese cuisine.",
+  },
+  {
+    question: "Can I take photos during the ceremonies?",
+    answer:
+      "Our ceremonies are strictly phone-free. Please keep all phones and cameras turned off and put away for the entire ceremony. You're welcome to take photos at the celebrations that follow. Thank you for honoring this request.",
+  },
 ];
 
 /**
@@ -309,9 +346,6 @@ export const faqs: Faq[] = [
  * the Registry section links to venmo.com/u/<handle>.
  */
 export const venmoHandle = "Sophia-Zheng-1";
-
-/** Deadline shown on the RSVP form. */
-export const rsvpDeadline = "February 1, 2027";
 
 export type StoryMoment = {
   year: string;
