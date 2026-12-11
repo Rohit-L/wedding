@@ -4,6 +4,7 @@ import { DressCode } from "~/components/DressCode";
 import { Faq } from "~/components/Faq";
 import { Hero } from "~/components/Hero";
 import { OurStory } from "~/components/OurStory";
+import { PhotoBand } from "~/components/PhotoBand";
 import { Registry } from "~/components/Registry";
 import { Rsvp } from "~/components/Rsvp";
 import { Schedule } from "~/components/Schedule";
@@ -34,6 +35,13 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         <DressCode />
         <Travel />
         <Rsvp light={!showRegistry} />
+        <PhotoBand
+          src="/images/terrace_steps.jpg"
+          alt="The couple walking hand in hand down the wide stone steps of a terrace, in black and white"
+          // The couple are small and right of centre: keep them in the crop
+          // on narrow screens.
+          position="58% center"
+        />
         {showRegistry && <Registry />}
         <OurStory />
         <Faq />

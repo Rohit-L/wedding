@@ -1,16 +1,15 @@
-// Pen strokes for the hero names, so they can be written in by hand (see
-// Hero.tsx and `.hero-pen` in app.css). Generated from the Manstein font's
-// glyphs for exactly the text in `names`; if the names or their font change,
-// this no longer lines up and Hero.tsx falls back to plain text.
-//
-// Units are 1/100 of the heading's font size, from the top-left of the names.
-// `text`: [string, x, baseline y, font size]. `strokes`, in writing order:
-// [path, pen width, length, pause before it in ms (the pen lifting)].
-export const heroPen = {
+import type { PenData } from "~/components/Pen";
+
+// Pen strokes for the hero names, so they can be written in by hand (drawn by
+// Pen.tsx; see `PenData` there for the units and layout of this data).
+// Generated from the Manstein font's glyphs for exactly the text in `names`;
+// if the names or their font change, this no longer lines up and Hero.tsx
+// falls back to plain text.
+export const heroPen: PenData = {
   names: "Sophia & Rohit",
   width: 678.07,
   height: 120,
-  text: [["Sophia",0,95.93,100],["&",333.61,84.86,70],["Rohit",409.85,95.93,100]] as [string, number, number, number][],
+  text: [["Sophia",0,95.93,100],["&",333.61,84.86,70],["Rohit",409.85,95.93,100]],
   strokes: [
     ["M25 133l1-13 3-12",4.1,26,0],
     ["M29 108l5-13 6-8 9-11 14-9",5.9,55,0],
@@ -121,5 +120,5 @@ export const heroPen = {
     ["M662 49l8 0 3 3",9.8,11,57],
     ["M673 52l4-5 3 2",10.7,10,0],
     ["M680 49l7 0",3.8,7,0],
-  ] as [string, number, number, number][],
+  ],
 };

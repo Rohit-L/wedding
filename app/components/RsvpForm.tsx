@@ -2,6 +2,12 @@ import { useEffect, useState } from "react";
 import { Form, useActionData, useFetcher } from "react-router";
 import type { FetcherWithComponents } from "react-router";
 
+import { thanksPen } from "~/data/thanksPen";
+import { PenText, penTimeline } from "./Pen";
+
+// The confirmation's "Thank you" is written in by hand (Pen.tsx). Times in ms.
+const THANKS_PEN = penTimeline(thanksPen, { start: 350, msPerUnit: 0.75, pauseScale: 0.35 });
+
 /** One guest's response, as shown in the form and written to the sheet. */
 export type GuestEntry = {
   name: string;
@@ -400,7 +406,12 @@ function DonePanel({
       className="mx-auto max-w-xl rounded-sm border border-hairline p-10 text-center"
     >
       <p className="eyebrow text-accent">RSVP received</p>
-      <h3 className="mt-4 font-display text-3xl">Thank you!</h3>
+      {/* Sized in em below, so the script's flourishes have room above. */}
+      <h3 className="mt-5 text-[clamp(2.75rem,13vw,3.75rem)]" aria-label="Thank you">
+        <PenText id="rsvp-thanks-pen" pen={thanksPen} timeline={THANKS_PEN}>
+          Thank you
+        </PenText>
+      </h3>
       <div className="mt-4 space-y-2 font-description font-extralight text-muted">
         {data.accepted.length > 0 && (
           <p>

@@ -1,30 +1,16 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { heroPen } from "~/data/heroPen";
 import { couple, heroImage, wedding } from "~/data/wedding";
+import { PenSvg, penTimeline } from "./Pen";
 
 // The names are written in by a pen that follows each letter's strokes
-// (`heroPen`), instead of simply appearing. Timings, in ms:
-const PEN_START = 200; // wait before the first stroke
-const PEN_MS_PER_UNIT = 0.65; // pen speed, per 1/100 em of stroke
-const PEN_PAUSE_SCALE = 0.3; // how long the pen-lift pauses in heroPen last
-const PEN_DOT = 90; // how long dabbing a dot takes
+// (`heroPen`, drawn by Pen.tsx), instead of simply appearing. Times in ms.
+const PEN = penTimeline(heroPen, { start: 200, msPerUnit: 0.65, pauseScale: 0.3 });
 const DATE_LEAD = 600; // the date starts fading in this long before the end
 
 const NAMES = `${couple.partnerOne} & ${couple.partnerTwo}`;
 // The strokes only fit the exact text they were traced from.
 const PEN_FITS = heroPen.names === NAMES;
-let penClock = PEN_START;
-const PEN_STROKES = heroPen.strokes.map(([d, width, length, pause]) => {
-  penClock += pause * PEN_PAUSE_SCALE;
-  const delay = Math.round(penClock);
-  // A dot (of an i) has no length to draw along: it is dabbed on instead.
-  const dot = length <= 1;
-  penClock += dot ? PEN_DOT : length * PEN_MS_PER_UNIT;
-  return { d, width, dot, delay, duration: Math.round(penClock) - delay };
-});
-const PEN_END = Math.round(penClock);
-// Room around the names for the flourishes that reach outside their box.
-const PEN_BLEED = 100;
 
 export function Hero() {
   const nameRef = useRef<HTMLHeadingElement>(null);
@@ -106,10 +92,8 @@ export function Hero() {
       <div className="hero-drift flex flex-1 flex-col items-center justify-center gap-6 md:gap-8">
         {/* The names always sit on one line; the font size scales with the
             viewport width so they fit at every screen size. The plain text
-            below keeps the heading's size; what is seen is the same text drawn
-            over it in an SVG, revealed by a mask whose strokes are drawn one
-            after another like a pen (`.hero-pen` in app.css). The date
-            follows. */}
+            below keeps the heading's size; what is seen is the same text
+            written in by a pen over it (Pen.tsx). The date follows. */}
         <h1
           ref={nameRef}
           aria-label={NAMES}
@@ -128,56 +112,7 @@ export function Hero() {
               {couple.partnerTwo}
             </span>
             {PEN_FITS && (
-              <svg
-                aria-hidden
-                viewBox={`0 0 ${heroPen.width} ${heroPen.height}`}
-                className="hero-pen absolute inset-0 h-full w-full overflow-visible"
-              >
-                <defs>
-                  <mask
-                    id="hero-pen-mask"
-                    maskUnits="userSpaceOnUse"
-                    x={-PEN_BLEED}
-                    y={-PEN_BLEED}
-                    width={heroPen.width + PEN_BLEED * 2}
-                    height={heroPen.height + PEN_BLEED * 2}
-                  >
-                    <g fill="none" stroke="#fff" strokeLinecap="round" strokeLinejoin="round">
-                      {PEN_STROKES.map((stroke, i) => (
-                        <path
-                          key={i}
-                          className={stroke.dot ? "hero-pen-dot" : undefined}
-                          d={stroke.d}
-                          pathLength={1}
-                          strokeWidth={stroke.width}
-                          style={{
-                            animationDelay: `${stroke.delay}ms`,
-                            animationDuration: `${stroke.duration}ms`,
-                          }}
-                        />
-                      ))}
-                    </g>
-                    {/* Once the pen is done, show everything, whatever the
-                        strokes may have missed. */}
-                    <rect
-                      className="hero-pen-done"
-                      x={-PEN_BLEED}
-                      y={-PEN_BLEED}
-                      width={heroPen.width + PEN_BLEED * 2}
-                      height={heroPen.height + PEN_BLEED * 2}
-                      fill="#fff"
-                      style={{ animationDelay: `${PEN_END}ms` }}
-                    />
-                  </mask>
-                </defs>
-                <g mask="url(#hero-pen-mask)" fill="currentColor">
-                  {heroPen.text.map(([text, x, y, size]) => (
-                    <text key={text} x={x} y={y} fontSize={size}>
-                      {text}
-                    </text>
-                  ))}
-                </g>
-              </svg>
+              <PenSvg id="hero-pen-mask" pen={heroPen} timeline={PEN} />
             )}
           </span>
         </h1>
@@ -190,7 +125,7 @@ export function Hero() {
           style={
             {
               ...(dateFontSize ? { "--date-fs": `${dateFontSize}px` } : null),
-              ...(PEN_FITS ? { animationDelay: `${PEN_END - DATE_LEAD}ms` } : null),
+              ...(PEN_FITS ? { animationDelay: `${PEN.end - DATE_LEAD}ms` } : null),
             } as React.CSSProperties
           }
         >

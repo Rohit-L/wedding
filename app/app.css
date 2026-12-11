@@ -695,30 +695,30 @@ body:has(.gate-page) {
    exact wait to match the pen. */
 .hero-in-late { animation-delay: 0.9s; }
 
-/* The names are written in by hand. Hero.tsx draws them in an SVG behind a
-   mask made of pen strokes that follow each letter (app/data/heroPen.ts), and
-   each stroke is drawn in turn: its dash (as long as the stroke, thanks to
-   pathLength="1") slides from just off the stroke's start to cover it. Each
-   stroke's wait and duration are set inline. At rest every stroke is fully
-   drawn, so the names show whole when nothing animates. */
-@keyframes hero-pen {
+/* Script text written in by hand (Pen.tsx): the hero names, the RSVP
+   thank-you. The text is drawn in an SVG behind a mask made of pen strokes
+   that follow each letter, and each stroke is drawn in turn: its dash (as long
+   as the stroke, thanks to pathLength="1") slides from just off the stroke's
+   start to cover it. Each stroke's wait and duration are set inline. At rest
+   every stroke is fully drawn, so the text shows whole when nothing animates. */
+@keyframes pen {
   from { stroke-dashoffset: 1.001; }
 }
-.hero-pen path {
+.pen path {
   stroke-dasharray: 1 2;
-  animation: hero-pen linear backwards;
+  animation: pen linear backwards;
 }
 /* The dots of the i's are too short to dash (Safari shows them from the
    start), so they fade in quickly when their turn comes. */
-@keyframes hero-pen-dab {
+@keyframes pen-dab {
   from { opacity: 0; }
 }
-.hero-pen path.hero-pen-dot {
+.pen path.pen-dot {
   stroke-dasharray: none;
-  animation-name: hero-pen-dab;
+  animation-name: pen-dab;
 }
 /* A full cover over the mask that appears the moment the pen finishes. */
-.hero-pen-done { animation: hero-pen-dab 1ms linear backwards; }
+.pen-done { animation: pen-dab 1ms linear backwards; }
 
 /* The hero photo drifts closer, very slowly, and then rests. It starts at its
    true size, so arriving from the email gate (the same photo, still) is
@@ -766,8 +766,29 @@ body:has(.gate-page) {
 
 @media (prefers-reduced-motion: reduce) {
   .hero-in,
-  .hero-pen path,
-  .hero-pen path.hero-pen-dot,
-  .hero-pen-done,
+  .pen path,
+  .pen path.pen-dot,
+  .pen-done,
   .hero-zoom { animation: none; }
+}
+
+/* A wide photo between two sections (PhotoBand.tsx). The photo is 130% of the
+   band's height and slides from its lower part to its upper part while the
+   band crosses the screen, so it moves more slowly than the page. Without
+   scroll-driven animations it sits centred and still. */
+@keyframes photo-band {
+  from { translate: 0 -11.5%; }
+  to { translate: 0 11.5%; }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .photo-band {
+      view-timeline: --photo-band block;
+    }
+    .photo-band-img {
+      animation: photo-band linear both;
+      animation-timeline: --photo-band;
+      animation-range: cover;
+    }
+  }
 }
