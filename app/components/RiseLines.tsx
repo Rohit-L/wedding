@@ -1,0 +1,51 @@
+import { Fragment, useEffect, useRef } from "react";
+
+/**
+ * A paragraph that arrives one line at a time once its block is revealed:
+ * each line rises and fades in a moment after the one above (`.rise-word` in
+ * app.css). The browser decides where the lines break, so each word is told
+ * which line it has landed on (`--line`) whenever that could have changed.
+ *
+ * Screen readers get the sentence whole; the word-by-word copy is hidden
+ * from them.
+ */
+export function RiseLines({ text, className = "" }: { text: string; className?: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const box = ref.current;
+    if (!box) return;
+    const number = () => {
+      let line = -1;
+      let top: number | null = null;
+      for (const word of box.children as HTMLCollectionOf<HTMLElement>) {
+        if (top === null || word.offsetTop > top + 2) {
+          line += 1;
+          top = word.offsetTop;
+        }
+        word.style.setProperty("--line", String(line));
+      }
+    };
+    number();
+    const observer = new ResizeObserver(number);
+    observer.observe(box);
+    // Lines can break differently once the web font is in.
+    document.fonts?.ready.then(number);
+    return () => observer.disconnect();
+  }, [text]);
+
+  const words = text.split(/\s+/).filter(Boolean);
+  return (
+    <p className={`rise-lines ${className}`}>
+      <span className="sr-only">{text}</span>
+      <span ref={ref} aria-hidden>
+        {words.map((word, i) => (
+          <Fragment key={i}>
+            {i > 0 && " "}
+            <span className="rise-word">{word}</span>
+          </Fragment>
+        ))}
+      </span>
+    </p>
+  );
+}

@@ -1,3 +1,5 @@
+import { useEffect, useRef } from "react";
+
 import { events, type WeddingEvent } from "~/data/wedding";
 import { BURGUNDY_PANEL } from "~/lib/panels";
 import { FadeIn } from "./FadeIn";
@@ -20,6 +22,45 @@ function groupByDay(list: WeddingEvent[]) {
 export function Schedule() {
   const groups = groupByDay(events);
 
+  // Each day unfolds with the page: the rule down its left is drawn as far
+  // as a line near the foot of the screen, and each event appears
+  // as the rule reaches it (`[data-scroll-draw]` in app.css). Nothing is
+  // undrawn on the way back up. Without this (no JS, or less motion asked
+  // for) the rule draws and the events arrive when the day comes into view.
+  const days = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const root = days.current;
+    if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const lists = [...root.querySelectorAll<HTMLElement>(".draw-line")];
+    const drawn = lists.map(() => 0);
+    for (const list of lists) list.dataset.scrollDraw = "";
+
+    const update = () => {
+      const tip = window.innerHeight * 0.9;
+      lists.forEach((list, i) => {
+        const rect = list.getBoundingClientRect();
+        if (!rect.height) return;
+        const now = Math.min(1, Math.max(0, (tip - rect.top) / rect.height));
+        if (now > drawn[i]) {
+          drawn[i] = now;
+          list.style.setProperty("--draw", now.toFixed(4));
+        }
+        for (const item of list.children) {
+          if (!item.classList.contains("is-reached") && item.getBoundingClientRect().top < tip) {
+            item.classList.add("is-reached");
+          }
+        }
+      });
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+
   return (
     <Section
       id="events"
@@ -27,7 +68,7 @@ export function Schedule() {
       intro="We can't wait to welcome you to Lake Como! Join us for welcome cocktails on Thursday, followed by two days of multi-cultural wedding celebrations. Exact timing of events and details to come."
       className={BURGUNDY_PANEL}
     >
-      <div className="grid gap-14 md:grid-cols-3 md:gap-8 lg:gap-10">
+      <div ref={days} className="grid gap-14 md:grid-cols-3 md:gap-8 lg:gap-10">
         {groups.map((group, i) => (
           <FadeIn key={`${group.heading}-${group.sub}`} delay={i * 120}>
             <div>
@@ -43,8 +84,9 @@ export function Schedule() {
                 Attire · {group.items[0].dressCode}
               </p>
 
-              {/* The rule down the left draws itself and the events follow
-                  one by one (`.draw-line`, `.reveal-kids` in app.css). */}
+              {/* The rule down the left is drawn and the events follow one by
+                  one, in step with the page (see above; `.draw-line`,
+                  `.reveal-kids` in app.css). */}
               <ol className="draw-line reveal-kids mt-8 space-y-8 pl-8">
                 {group.items.map((event) => (
                   <li key={event.id}>

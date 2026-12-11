@@ -1,22 +1,28 @@
 import type { ReactNode } from "react";
 import { hotels, venues } from "~/data/wedding";
 import { FadeIn } from "./FadeIn";
+import { RiseLines } from "./RiseLines";
 import { Section } from "./Section";
 
 /** Quiet underlined link used under each hotel and venue. */
 const LINK =
   "underline decoration-ink/50 underline-offset-4 transition-colors hover:decoration-ink";
 
-/** One stop on the journey: a script heading with a short line beneath it. */
+/** One stop on the journey: a script heading with a short line beneath it,
+ *  which arrives a line at a time when it is plain text (RiseLines.tsx). */
 function Step({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <FadeIn>
       <div className="mx-auto max-w-2xl text-center">
         <h3 className="font-heroInitial text-4xl">{title}</h3>
-        {children && (
-          <p className="mt-3 font-description font-extralight text-muted">
-            {children}
-          </p>
+        {typeof children === "string" ? (
+          <RiseLines text={children} className="mt-3 font-description font-extralight text-muted" />
+        ) : (
+          children && (
+            <p className="mt-3 font-description font-extralight text-muted">
+              {children}
+            </p>
+          )
         )}
       </div>
     </FadeIn>

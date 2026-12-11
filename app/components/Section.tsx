@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
 import { FadeIn } from "./FadeIn";
+import { RiseLines } from "./RiseLines";
 
 /**
  * Standard section shell: an optional uppercase eyebrow, a display-font title, a
  * short accent hairline, an optional intro, then the section body. The header
- * is centered and revealed on scroll, piece by piece (`.reveal-seq` in app.css).
+ * is centered and revealed on scroll, piece by piece (`.reveal-seq` in app.css);
+ * an intro given as plain text arrives a line at a time (RiseLines.tsx).
  */
 export function Section({
   id,
@@ -24,6 +26,7 @@ export function Section({
   /** Show the short accent line under the title. */
   divider?: boolean;
 }) {
+  const introClass = `mx-auto max-w-[60ch] font-description font-extralight text-muted ${divider ? "mt-6" : "mt-8"}`;
   return (
     <section
       id={id}
@@ -36,13 +39,12 @@ export function Section({
             {title}
           </h2>
           {divider && <div className="hairline mt-6" />}
-          {intro && (
-            <p
-              className={`mx-auto max-w-[60ch] font-description font-extralight text-muted ${divider ? "mt-6" : "mt-8"}`}
-            >
-              {intro}
-            </p>
-          )}
+          {intro &&
+            (typeof intro === "string" ? (
+              <RiseLines text={intro} className={introClass} />
+            ) : (
+              <p className={introClass}>{intro}</p>
+            ))}
         </FadeIn>
         <div className="mt-14 md:mt-16">{children}</div>
       </div>
