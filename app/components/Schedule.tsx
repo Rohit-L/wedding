@@ -65,7 +65,7 @@ export function Schedule() {
     <Section
       id="events"
       title="Events"
-      intro="We can't wait to welcome you to Lake Como! Join us for welcome cocktails on Thursday, followed by two days of multi-cultural wedding celebrations. Exact timing of events and details to come."
+      intro="We can't wait to see you in Lake Como! Join us for welcome cocktails on Thursday, followed by two days of multi-cultural wedding celebrations. Exact timing of events and details to come."
       className={BURGUNDY_PANEL}
     >
       <div ref={days} className="grid gap-14 md:grid-cols-3 md:gap-8 lg:gap-10">

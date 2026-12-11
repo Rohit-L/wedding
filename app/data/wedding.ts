@@ -145,7 +145,7 @@ export const events: WeddingEvent[] = [
     venue: "Castello Durini",
     dressCode: "Indian Formal",
     description:
-      "A family style dinner consisting of Indian and Chinese cuisine in the gardens of Castello Durini.",
+      "A family-style dinner consisting of Indian and Chinese cuisine in the gardens of Castello Durini.",
   },
 ];
 

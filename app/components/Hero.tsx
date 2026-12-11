@@ -80,7 +80,7 @@ export function Hero() {
           shows through as an elegant placeholder until heroImage is set. */}
       <div
         aria-hidden
-        className="screen-photo hero-zoom absolute inset-x-0 top-0 -z-20 bg-cover bg-[position:44%_center]"
+        className="screen-photo hero-zoom absolute inset-x-0 top-0 -z-20 bg-cover bg-[position:49%_center]"
         style={{
           backgroundImage: `${heroImage ? `url(${JSON.stringify(heroImage)}), ` : ""}linear-gradient(160deg, #6b6558, #33312b)`,
         }}

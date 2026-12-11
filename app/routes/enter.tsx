@@ -121,7 +121,7 @@ export default function Enter() {
     >
       <div
         aria-hidden
-        className="screen-photo absolute inset-x-0 top-0 -z-20 bg-cover bg-[position:44%_center]"
+        className="screen-photo absolute inset-x-0 top-0 -z-20 bg-cover bg-[position:49%_center]"
         style={{
           backgroundImage: `${lockScreenImage ? `url(${JSON.stringify(lockScreenImage)}), ` : ""}linear-gradient(160deg, #6b6558, #33312b)`,
         }}
