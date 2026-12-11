@@ -1034,6 +1034,13 @@ body:has(.gate-page) {
   min-height: 100vh;
   min-height: 100svh;
 }
+/* Wide screens: a shorter crop of the photo, trimming the water at its foot. */
+@media (min-width: 768px) {
+  .closing {
+    min-height: 74vh;
+    min-height: 74svh;
+  }
+}
 .reveal.reveal-pen {
   opacity: 1;
   transform: none;

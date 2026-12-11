@@ -52,7 +52,7 @@ export function Closing() {
         alt=""
         loading="lazy"
         decoding="async"
-        className="absolute inset-0 h-full w-full object-cover object-[52%_0%] brightness-[0.72] grayscale"
+        className="absolute inset-0 h-full w-full object-cover object-[52%_55%] brightness-[0.72] grayscale"
       />
       {/* Darker over the top half, where the words sit, down to the villa's
           roof; lighter over the villa itself. */}
@@ -67,9 +67,9 @@ export function Closing() {
 
       {/* Placed between the menu bar and the villa's roofline, which sits
           lower the wider the screen. At the very end of the page the top of
-          this screen is under the menu bar, so on wide screens the words
-          never start less than 7rem down. */}
-      <FadeIn className="reveal-pen relative mt-[12svh] md:mt-[max(7rem,14svh)] xl:mt-[max(7.5rem,18svh)]">
+          this screen is under the menu bar, but on wide screens the section is
+          shorter than the window, so its top never reaches the bar. */}
+      <FadeIn className="reveal-pen relative mt-[12svh] md:mt-[3svh] xl:mt-[4svh]">
         <p className="text-[clamp(2.25rem,10.5vw,4.75rem)]" aria-hidden>
           <PenText id="closing-pen" pen={closingPen} timeline={PEN}>
             {SIGN_OFF}
