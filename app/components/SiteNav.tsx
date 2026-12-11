@@ -14,9 +14,9 @@ const ALL_LINKS = [
 ];
 
 /**
- * Sticky nav: links centered. On the home page it starts transparent with
- * light text over the hero photo, then flips to a solid page-colored bar
- * with dark text once scrolled (or when the mobile menu is open). On every
+ * Sticky nav: links centered. On the home page it is transparent with light
+ * text for as long as the hero photo is behind it, and a solid page-colored
+ * bar with dark text below that (or when the mobile menu is open). On every
  * other page — which has no dark hero behind it — it always uses the solid
  * style.
  *
@@ -24,6 +24,14 @@ const ALL_LINKS = [
  * navigate to `/#section`.
  *
  * The Registry link only appears for guests who are shown that section.
+ *
+ * Once past the top of the page, the bar slides away while the page is being
+ * scrolled down and comes back as soon as it is scrolled up (`.nav-hidden`
+ * in app.css). It stays for a moment after one of its links is used, so it
+ * is there when the section arrives, and comes back if a link in it is
+ * reached with the keyboard. So on the way down the page the bar is never
+ * seen turning from transparent to solid: it has already gone by the time
+ * the hero has passed, and it is the solid bar that comes back.
  *
  * iPhone Safari paints the strip behind the clock in the colour of the fixed
  * bar at the top of the screen, and goes on using the last colour it saw for
@@ -51,15 +59,40 @@ export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
     () =>
       typeof CSS !== "undefined" && CSS.supports("-webkit-touch-callout", "none"),
   );
+  // Tucked away while scrolling down (see the note above).
+  const bar = useRef<HTMLElement>(null);
+  const [hidden, setHidden] = useState(false);
+  const lastY = useRef(0);
+  const holdUntil = useRef(0);
+  /** Keeps the bar in view while the page travels to a section. */
+  const hold = () => {
+    holdUntil.current = performance.now() + 1500;
+    setHidden(false);
+  };
   const { pathname } = useLocation();
   const isHome = pathname === "/";
   const inverted = scrolled || open || !isHome;
 
   useEffect(() => {
     const onScroll = () => {
-      const past = window.scrollY > 24;
-      setScrolled(past);
-      if (past) setIntro(false);
+      const y = window.scrollY;
+      // Solid once the hero photo is no longer behind the bar. (Pages
+      // without a hero are always solid; see `inverted`.)
+      const hero = document.getElementById("top");
+      const height = bar.current?.offsetHeight ?? 72;
+      setScrolled(hero ? hero.getBoundingClientRect().bottom <= height : y > 24);
+      if (y > 24) setIntro(false);
+
+      // Near the top the bar always shows. Further down it follows the
+      // direction of travel, once that has gone a few pixels one way.
+      const moved = y - lastY.current;
+      if (y < 120) {
+        setHidden(false);
+        lastY.current = y;
+      } else if (Math.abs(moved) > 8) {
+        if (performance.now() > holdUntil.current) setHidden(moved > 0);
+        lastY.current = y;
+      }
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -146,6 +179,7 @@ export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
   return (
     <>
     <header
+      ref={bar}
       key={ios && !inverted ? "over-photo" : "bar"}
       // Pages run edge to edge (viewport-fit=cover): keep the nav clear of a
       // phone's status bar / notch.
@@ -153,9 +187,11 @@ export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
       // `menu-open`: on a phone the bar turns near-black with the menu, which
       // fills the screen behind it (`.menu-layer` below and in app.css); wider
       // screens never open it.
-      className={`site-nav fixed inset-x-0 top-0 z-[900] transition-colors duration-300 ${
+      // A link reached with the keyboard brings the bar back.
+      onFocus={() => setHidden(false)}
+      className={`site-nav fixed inset-x-0 top-0 z-[900] ${
         open ? "menu-open " : ""
-      }${
+      }${hidden && !open ? "nav-hidden " : ""}${
         inverted
           ? "border-b border-hairline bg-page"
           : "border-b border-transparent"
@@ -174,6 +210,7 @@ export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
             toggled.current = true;
             setMenu(!open);
             setIntro(false);
+            setHidden(false);
           }}
         >
           <span
@@ -195,6 +232,7 @@ export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
             <li key={link.hash}>
               <Link
                 to={sectionTo(link.hash)}
+                onClick={hold}
                 // `.nav-link` (app.css): a thin line draws under the link on
                 // hover, and stays under the section being read.
                 aria-current={active === link.hash ? "true" : undefined}
@@ -208,7 +246,6 @@ export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
           ))}
         </ul>
       </nav>
-
     </header>
       {/* Mobile menu: a near-black screen with the section names in large
           serif capitals, arriving one after another with a short rule between
@@ -227,7 +264,10 @@ export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
                 <Link
                   to={sectionTo(link.hash)}
                   className="menu-link font-display"
-                  onClick={() => setMenu(false)}
+                  onClick={() => {
+                    setMenu(false);
+                    hold();
+                  }}
                 >
                   {link.label}
                 </Link>

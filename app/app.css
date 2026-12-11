@@ -1070,6 +1070,25 @@ body:has(.gate-page) {
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
+   The menu bar slides up off the screen while the page is scrolled down and
+   back when it is scrolled up (SiteNav.tsx adds `nav-hidden`).
+   ────────────────────────────────────────────────────────────────────────── */
+.site-nav {
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.3s ease,
+    border-color 0.3s ease;
+}
+.site-nav.nav-hidden {
+  transform: translateY(-100%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-nav {
+    transition: none;
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
    The phone menu (SiteNav.tsx). Opening it turns the bar near-black and puts
    a near-black screen behind it: the section names sit in the middle in
    large serif capitals and arrive one after another, each under a short rule
@@ -1126,6 +1145,12 @@ body:has(.gate-page) {
     bottom: calc(env(safe-area-inset-bottom) + 6.5rem);
     display: flex;
     justify-content: center;
+  }
+  /* On a short screen the names reach down to where it would sit. */
+  @media (max-height: 700px) {
+    .menu-mark {
+      display: none;
+    }
   }
   .menu-link {
     display: block;
