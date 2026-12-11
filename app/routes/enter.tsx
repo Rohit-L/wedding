@@ -190,7 +190,7 @@ export default function Enter() {
           placeholder="Email address"
           aria-label="Email address"
           defaultValue={actionData?.email}
-          className="mt-6 w-0 min-w-full border-0 border-b border-hairline/60 bg-transparent py-2 text-center font-description font-extralight text-ink placeholder:text-muted focus:border-accent focus:outline-none focus:ring-0"
+          className="field-line field-line-center mt-6 w-0 min-w-full border-0 border-b border-hairline/60 bg-transparent py-2 text-center font-description font-extralight text-ink placeholder:text-muted focus:outline-none focus:ring-0"
           aria-invalid={actionData?.error ? true : undefined}
           aria-describedby={actionData?.error ? "email-error" : undefined}
         />

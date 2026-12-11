@@ -125,6 +125,56 @@
       color: rgb(var(--btn-hover-text, var(--color-ink)));
     }
   }
+
+  /* A form field's underline: focusing the field draws an accent line in
+     along it, from the left (from the middle for a centred field). The line
+     is 2px tall and starts under the field's own 1px border, so 1px of it
+     shows, directly above that border. */
+  .field-line {
+    background-image: linear-gradient(rgb(var(--color-accent)), rgb(var(--color-accent)));
+    background-repeat: no-repeat;
+    background-origin: border-box;
+    background-position: left bottom;
+    background-size: 0% 2px;
+    transition: background-size 0.55s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .field-line-center {
+    background-position: center bottom;
+  }
+  .field-line:focus {
+    background-size: 100% 2px;
+  }
+
+  /* A link in the desktop menu: a thin line draws under it from the left on
+     hover and leaves to the right, and stays under the section being read
+     (aria-current, set by SiteNav.tsx). */
+  .nav-link {
+    position: relative;
+    padding-bottom: 0.45rem;
+  }
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0.14em; /* the tracking after the last letter */
+    bottom: 0;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.45s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .nav-link[aria-current="true"]::after,
+  .nav-link:focus-visible::after {
+    transform: none;
+    transform-origin: left;
+  }
+  @media (hover: hover) {
+    .nav-link:hover::after {
+      transform: none;
+      transform-origin: left;
+    }
+  }
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
@@ -141,6 +191,12 @@
     opacity 0.9s cubic-bezier(0.22, 0.61, 0.36, 1),
     transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity, transform;
+  /* Chrome puts a refreshed page back by lining up the element it had at the
+     top of the screen. A block that had already risen into place starts the
+     refreshed page 28px lower again, so lining it up left the page 28px
+     further down than it was. These blocks (and what is in them) are not used
+     for that; the section around them, which does not move, is. */
+  overflow-anchor: none;
 }
 .reveal.is-visible {
   opacity: 1;
@@ -963,5 +1019,13 @@ body:has(.gate-page) {
   .menu-list li,
   .menu-list li + li::before {
     animation: none;
+  }
+}
+
+/* The small touches on links and fields happen at once. */
+@media (prefers-reduced-motion: reduce) {
+  .field-line,
+  .nav-link::after {
+    transition: none;
   }
 }

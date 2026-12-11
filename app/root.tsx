@@ -40,10 +40,11 @@ export const links: Route.LinksFunction = () => [
     type: "font/ttf",
     crossOrigin: "anonymous",
   },
-  // Tab icon: a crop of the landing photo.
-  { rel: "icon", href: "/favicon.ico?v=2", sizes: "32x32" },
-  { rel: "icon", type: "image/png", href: "/favicon-48.png?v=2", sizes: "48x48" },
-  { rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=2" },
+  // Tab icon: the couple's monogram (as Monogram.tsx draws it), ivory on
+  // near-black.
+  { rel: "icon", href: "/favicon.ico?v=3", sizes: "32x32" },
+  { rel: "icon", type: "image/png", href: "/favicon-48.png?v=3", sizes: "48x48" },
+  { rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=3" },
 ];
 
 export const meta: Route.MetaFunction = () => [

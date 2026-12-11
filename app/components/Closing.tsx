@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { closingPen } from "~/data/closingPen";
 import { wedding } from "~/data/wedding";
 import { FadeIn } from "./FadeIn";
+import { Monogram } from "./Monogram";
 import { PenText, penTimeline } from "./Pen";
 
 // The sign-off is written in by hand once it scrolls into view (Pen.tsx).
@@ -72,6 +73,12 @@ export function Closing() {
           </span>
           <span>{wedding.city}</span>
         </p>
+      </FadeIn>
+
+      {/* The couple's monogram signs the page off at its foot, written in
+          when it comes into view. It sits above a phone's browser toolbar. */}
+      <FadeIn className="reveal-pen absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+6.5rem)] flex justify-center md:bottom-10">
+        <Monogram id="closing-monogram" className="text-[1.75rem] text-ivory/85 md:text-[2rem]" />
       </FadeIn>
     </section>
   );

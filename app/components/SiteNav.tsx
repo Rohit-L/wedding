@@ -86,6 +86,36 @@ export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
     // on that render and isn't a dependency.
   }, [open, ios]);
 
+  // Which section is being read, for the desktop links: the one crossing a
+  // line two fifths of the way down the screen (none over the hero, the photo
+  // band or the closing screen).
+  const [active, setActive] = useState<string | null>(null);
+  useEffect(() => {
+    if (!isHome || !("IntersectionObserver" in window)) {
+      setActive(null);
+      return;
+    }
+    const ids = ALL_LINKS.map((link) => link.hash.slice(1));
+    const crossing = new Set<string>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) crossing.add(entry.target.id);
+          else crossing.delete(entry.target.id);
+        }
+        const current = ids.find((id) => crossing.has(id));
+        setActive(current ? `#${current}` : null);
+      },
+      { rootMargin: "-40% 0px -59% 0px" },
+    );
+    for (const id of ids) {
+      const section = document.getElementById(id);
+      if (section) observer.observe(section);
+    }
+    return () => observer.disconnect();
+    // The Registry section comes and goes with `showRegistry`.
+  }, [isHome, showRegistry]);
+
   const setMenu = (next: boolean) => {
     window.clearTimeout(layerTimer.current);
     setOpen(next);
@@ -163,7 +193,10 @@ export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
             <li key={link.hash}>
               <Link
                 to={sectionTo(link.hash)}
-                className={`text-xs font-medium uppercase tracking-[0.14em] transition-colors ${
+                // `.nav-link` (app.css): a thin line draws under the link on
+                // hover, and stays under the section being read.
+                aria-current={active === link.hash ? "true" : undefined}
+                className={`nav-link text-xs font-medium uppercase tracking-[0.14em] transition-colors ${
                   inverted ? "text-ink hover:text-accent" : "text-ivory hover:text-page"
                 }`}
               >
