@@ -65,7 +65,7 @@ export function Travel() {
           <FadeIn
             key={hotel.name}
             delay={i * 80}
-            className="w-full md:w-[calc((100%-4rem)/3)]"
+            className="w-full md:w-[calc((100%-2rem)/2)]"
           >
             <div className="flex h-full flex-col items-center text-center">
               <h3 className="font-display text-3xl">{hotel.name}</h3>
