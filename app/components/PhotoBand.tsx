@@ -23,7 +23,9 @@ export function PhotoBand({
         alt={alt}
         loading="lazy"
         decoding="async"
-        className="photo-band-img absolute left-0 top-[-15%] h-[130%] w-full object-cover"
+        // Phones rest the photo lower in the band (showing more of its foot)
+        // and slide it less; see `.photo-band-img` in app.css.
+        className="photo-band-img absolute left-0 top-[-22%] h-[130%] w-full object-cover md:top-[-15%]"
         style={position ? { objectPosition: position } : undefined}
       />
       {caption && (

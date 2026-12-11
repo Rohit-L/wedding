@@ -777,8 +777,22 @@ body:has(.gate-page) {
    band crosses the screen, so it moves more slowly than the page. Without
    scroll-driven animations it sits centred and still. */
 @keyframes photo-band {
-  from { translate: 0 -11.5%; }
-  to { translate: 0 11.5%; }
+  from { translate: 0 calc(var(--photo-band-slide) * -1); }
+  to { translate: 0 var(--photo-band-slide); }
+}
+/* How far the photo slides each way, as a share of its own height. On wide
+   screens it uses all of its spare height (resting centred, 15% of the band
+   hidden above and below). On phones it rests lower, so more of the foot of
+   the photo shows, and slides less, so its very top never comes into view:
+   from its bottom edge at the band's bottom to 14% of the band still hidden
+   above. */
+.photo-band-img {
+  --photo-band-slide: 6.15%;
+}
+@media (min-width: 768px) {
+  .photo-band-img {
+    --photo-band-slide: 11.5%;
+  }
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
