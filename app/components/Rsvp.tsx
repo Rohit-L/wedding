@@ -18,7 +18,11 @@ export function Rsvp({ light = false }: { light?: boolean }) {
     >
       {/* The form is several screens tall, so its parts float in one at a
           time as each comes into view (see RsvpForm.tsx), not as one block. */}
-      <RsvpForm />
+      {/* Pulled up under the intro: the shared gap above a section's body is
+          wider than this short line needs. */}
+      <div className="-mt-6 md:-mt-8">
+        <RsvpForm />
+      </div>
     </Section>
   );
 }
