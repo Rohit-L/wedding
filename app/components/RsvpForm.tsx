@@ -532,7 +532,7 @@ function DonePanel({
           <p>
             Celebrating with us:{" "}
             <strong>{listFormat.format(data.accepted)}</strong>. We can't wait
-            to see you there.
+            to see you there!
           </p>
         )}
         {data.declined.length > 0 && (
