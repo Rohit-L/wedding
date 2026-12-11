@@ -40,3 +40,66 @@
     max-width: 38rem;
   }
 }
+
+/* The centre photo drifts in a very slow zoom while it is in focus, and
+   eases back when it leaves. The centre card is the one the carousel keeps
+   in the tab order. */
+.story-refined .story-art img {
+  transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.story-refined .story-card[tabindex="0"] .story-art img {
+  transform: scale(1.07);
+  transition: transform 14s cubic-bezier(0.15, 0.5, 0.3, 1);
+}
+
+/* The year rolls over like an odometer (RollingYear in OurStory.tsx): each
+   digit is a strip of 0–9 behind a window one digit tall. The year no longer
+   fades with the caption when the photo changes; only the caption does. */
+.story-refined .story-stage.is-swapping .story-text {
+  opacity: 1;
+  transform: none;
+}
+.story-refined .story-flank-right {
+  transition:
+    opacity 0.28s ease,
+    transform 0.28s ease;
+}
+.story-refined .story-stage.is-swapping .story-flank-right {
+  opacity: 0;
+  transform: translateY(6px);
+}
+.story-roll {
+  display: inline-flex;
+  line-height: 1.15;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.story-roll-digit {
+  display: block;
+  height: 1.15em;
+  overflow: hidden;
+}
+.story-roll-strip {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.story-roll-strip > span {
+  display: block;
+  height: 1.15em;
+}
+/* The digits to the left follow the last one by a beat. */
+.story-roll-digit:nth-last-child(2) .story-roll-strip { transition-delay: 0.06s; }
+.story-roll-digit:nth-last-child(3) .story-roll-strip { transition-delay: 0.12s; }
+.story-roll-digit:nth-last-child(4) .story-roll-strip { transition-delay: 0.18s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .story-refined .story-art img,
+  .story-refined .story-card[tabindex="0"] .story-art img,
+  .story-refined .story-flank-right,
+  .story-roll-strip {
+    transition: none;
+  }
+  .story-refined .story-card[tabindex="0"] .story-art img {
+    transform: none;
+  }
+}

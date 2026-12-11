@@ -75,6 +75,37 @@ function cardAt(cards: (HTMLButtonElement | null)[], x: number, y: number) {
   return -1;
 }
 
+const DIGITS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
+
+/**
+ * The year as a row of rolling digits, like an odometer (the refined look):
+ * each digit is a strip of 0–9 behind a one-digit window, slid to the digit
+ * to show, so a change of year rolls only the digits that differ
+ * (`.story-roll` in OurStory.refined.css). Screen readers get the plain year.
+ */
+function RollingYear({ year }: { year: string }) {
+  if (!/^\d+$/.test(year)) return <>{year}</>;
+  return (
+    <>
+      <span className="sr-only">{year}</span>
+      <span aria-hidden className="story-roll">
+        {year.split("").map((digit, i) => (
+          <span key={i} className="story-roll-digit">
+            <span
+              className="story-roll-strip"
+              style={{ transform: `translateY(-${Number(digit) * 10}%)` }}
+            >
+              {DIGITS.map((d) => (
+                <span key={d}>{d}</span>
+              ))}
+            </span>
+          </span>
+        ))}
+      </span>
+    </>
+  );
+}
+
 /** Label under the year, for the two ends of the story. */
 function labelFor(i: number) {
   if (i === 0) return "The Beginning";
@@ -91,8 +122,9 @@ function labelFor(i: number) {
  *
  * `refined` is a second look for the same carousel, kept beside the original
  * so the two can be compared: a level row instead of the arc, side photos in
- * black and white (and a little darker) instead of faded, and a wider
- * caption on wide screens that leaves the photos more room (see
+ * black and white (and a little darker) instead of faded, a wider caption
+ * on wide screens that leaves the photos more room, a year that rolls over
+ * like an odometer, and a centre photo that drifts in a very slow zoom (see
  * OurStory.refined.css).
  */
 export function OurStory({ refined = false }: { refined?: boolean }) {
@@ -523,7 +555,10 @@ export function OurStory({ refined = false }: { refined?: boolean }) {
           <div className="story-text" aria-live="polite">
             <div className="story-flank story-flank-left">
               <h3 className="font-display text-[clamp(1.75rem,2.6vw,2.5rem)] lining-nums leading-none tracking-[0.12em]">
-                {text.year}
+                {/* Refined: the year follows the carousel at once and rolls
+                    to the new one, instead of fading out and in with the
+                    caption. */}
+                {refined ? <RollingYear year={story[active].year} /> : text.year}
               </h3>
               {label && <span className="eyebrow mt-2 block">{label}</span>}
             </div>
