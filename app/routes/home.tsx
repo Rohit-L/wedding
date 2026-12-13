@@ -16,6 +16,7 @@ import { SiteNav } from "~/components/SiteNav";
 import { Travel } from "~/components/Travel";
 import { requireGuestForPage } from "~/lib/auth.server";
 import { handleRsvpAction } from "~/lib/rsvp-action.server";
+import { useSectionInAddress } from "~/lib/sectionInAddress";
 
 export async function loader({ request }: Route.LoaderArgs) {
   // Answered without waiting on the sheet where it can be; the RSVP form's
@@ -59,6 +60,7 @@ function useVisitSignal() {
 export default function Home({ loaderData }: Route.ComponentProps) {
   const { showRegistry } = loaderData;
   useVisitSignal();
+  useSectionInAddress();
   return (
     <>
       <SiteNav showRegistry={showRegistry} />
