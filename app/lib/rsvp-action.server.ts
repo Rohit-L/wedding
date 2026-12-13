@@ -8,7 +8,7 @@ import { data } from "react-router";
 import type { GuestEntry, RsvpActionData } from "~/components/RsvpForm";
 import { mealOptions } from "~/data/wedding";
 import { requireCheckedGuest } from "~/lib/auth.server";
-import { sendRsvpConfirmation } from "~/lib/email.server";
+import { sendRsvpConfirmation, sendRsvpNotice } from "~/lib/email.server";
 import { inviteLinkSecret, invitePath } from "~/lib/invite-link.server";
 import { lookupInvite, saveInviteRsvp } from "~/lib/rsvp-store.server";
 
@@ -166,10 +166,13 @@ async function handleSubmit(
     };
   }
 
-  // Saved — now email the household a copy. Awaited so the send finishes
-  // before the serverless function is frozen, but it never fails the RSVP:
-  // sendRsvpConfirmation logs and swallows its own errors.
-  await sendRsvpConfirmation({ to: email, guests, note, song, rsvpUrl });
+  // Saved — now email the household a copy, and the couple a short notice
+  // that they replied. Awaited so the sends finish before the serverless
+  // function is frozen, and sent together so the guest waits no longer for
+  // two than for one. Neither ever fails the RSVP: both log and swallow
+  // their own errors.
+  const rsvp = { to: email, guests, note, song, rsvpUrl };
+  await Promise.all([sendRsvpConfirmation(rsvp), sendRsvpNotice(rsvp)]);
 
   return {
     step: "done",

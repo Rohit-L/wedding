@@ -549,7 +549,7 @@ export function OurStory({ refined = false }: { refined?: boolean }) {
   const leaving = useRef<{ dir: 1 | -1; to: number; timer: number } | null>(null);
   /** Which side the next photo is to arrive from, once it is in the page. */
   const arriving = useRef<1 | -1 | 0>(0);
-  const stepViewer = useCallback((dir: 1 | -1) => {
+  const stepViewer = useCallback((dir: 1 | -1, swipedTo?: number) => {
     const from = openRef.current;
     if (closing.current || from === null) return;
     liftOwed.current = false;
@@ -566,11 +566,19 @@ export function OurStory({ refined = false }: { refined?: boolean }) {
     }
     const step = { dir, to: mod(from + dir, N), timer: 0 };
     leaving.current = step;
-    photo.animate([{ opacity: 0, transform: `translateX(${-dir * GLIDE_PX}px)` }], {
-      duration: GLIDE_OUT_MS,
-      easing: "cubic-bezier(0.4, 0, 1, 1)",
-      fill: "forwards",
-    });
+    // After a swipe the photo is already part of the way (`swipedTo`, where
+    // the finger left it): it carries on from there, the same distance further.
+    const at = swipedTo ?? 0;
+    const leave = { opacity: 0, transform: `translateX(${at - dir * GLIDE_PX}px)` };
+    photo.animate(
+      swipedTo === undefined
+        ? [leave]
+        : [{ opacity: getComputedStyle(photo).opacity, transform: `translateX(${at}px)` }, leave],
+      { duration: GLIDE_OUT_MS, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" },
+    );
+    // What the finger did is the animation's from here on.
+    photo.style.transform = "";
+    photo.style.opacity = "";
     caption?.animate([{ opacity: 0 }], { duration: GLIDE_OUT_MS, fill: "forwards" });
     step.timer = window.setTimeout(() => {
       leaving.current = null;
@@ -676,13 +684,22 @@ export function OurStory({ refined = false }: { refined?: boolean }) {
   const closeViewer = useCallback(() => closeFrom(), [closeFrom]);
 
   /**
-   * Pull down to close, on a touch screen: the photo follows the finger and
-   * shrinks a little, and the year, caption and buttons fade as it goes
-   * (`--pull` in motion.css). Let go far enough down, or with a flick, and
-   * the photo settles back into its card from where it is; let go sooner and
-   * it returns to its place. One finger only, so pinching to zoom is left
-   * alone; not when the viewer has had to scroll (a phone on its side), where
-   * a drag scrolls it; and not for a guest who has asked for less motion.
+   * Two gestures on a touch screen.
+   *
+   * Pull down to close: the photo follows the finger and shrinks a little,
+   * and the year, caption and buttons fade as it goes (`--pull` in
+   * motion.css). Let go far enough down, or with a flick, and the photo
+   * settles back into its card from where it is; let go sooner and it returns
+   * to its place.
+   *
+   * Swipe sideways for the next or previous year, as Next and Prev do: the
+   * photo follows the finger and fades a little; let go far enough across, or
+   * with a flick, and it carries on out as the next one arrives.
+   *
+   * One finger only, so pinching to zoom is left alone, and not when the
+   * viewer has had to scroll (a phone on its side), where a drag scrolls it.
+   * For a guest who has asked for less motion nothing follows the finger and
+   * there is no pull to close; a swipe still changes the year.
    */
   const viewerUp = open !== null;
   useEffect(() => {
@@ -690,14 +707,17 @@ export function OurStory({ refined = false }: { refined?: boolean }) {
     if (!viewerUp || !box) return;
     const onIphone = CSS.supports("-webkit-touch-callout", "none");
     let start: { x: number; y: number } | null = null;
-    let pulling = false;
+    let mode: "pull" | "swipe" | null = null;
+    let still = false;
+    let dx = 0;
     let dy = 0;
     let transform = "";
-    // The finger's speed down the screen, in px per ms, over its last moves.
+    // The finger's speed in px per ms over its last moves: down the screen
+    // for a pull, across it for a swipe.
     let speed = 0;
-    let last = { y: 0, at: 0 };
+    let last = { at: 0, pos: 0 };
 
-    const place = (dx: number) => {
+    const placePull = () => {
       const photo = viewerPhotoRef.current;
       if (!photo) return;
       const p = Math.min(1, dy / (window.innerHeight * 0.45));
@@ -716,6 +736,14 @@ export function OurStory({ refined = false }: { refined?: boolean }) {
       }
     };
 
+    const placeSwipe = () => {
+      const photo = viewerPhotoRef.current;
+      if (!photo || still) return;
+      transform = `translateX(${dx.toFixed(1)}px)`;
+      photo.style.transform = transform;
+      photo.style.opacity = (1 - Math.min(0.45, Math.abs(dx) / 500)).toFixed(3);
+    };
+
     const putBack = () => {
       const photo = viewerPhotoRef.current;
       const texts = [...box.querySelectorAll<HTMLElement>("[data-viewer-text]")];
@@ -726,17 +754,27 @@ export function OurStory({ refined = false }: { refined?: boolean }) {
       const timing = { duration: 320, easing: LIFT_EASE };
       texts.forEach((el, i) => el.animate([{ opacity: faded[i] }, {}], timing));
       box.animate([{ backgroundColor: dark }, {}], timing);
-      if (!photo) return;
+      if (!photo || !transform) return;
+      const opacity = getComputedStyle(photo).opacity;
       photo.style.transform = "";
-      photo.animate([{ transform }, { transform: "none" }], timing);
+      photo.style.opacity = "";
+      photo.animate([{ transform, opacity }, { transform: "none", opacity: 1 }], timing);
+    };
+
+    const reset = () => {
+      start = null;
+      mode = null;
+      dx = 0;
+      dy = 0;
+      speed = 0;
+      transform = "";
     };
 
     const onStart = (e: TouchEvent) => {
-      start = null;
-      pulling = false;
+      reset();
       if (e.touches.length !== 1 || closing.current || leaving.current) return;
-      if (!box.classList.contains("is-lifting")) return;
       if (box.scrollHeight > box.clientHeight) return;
+      still = !box.classList.contains("is-lifting");
       const touch = e.touches[0];
       start = { x: touch.clientX, y: touch.clientY };
     };
@@ -744,47 +782,57 @@ export function OurStory({ refined = false }: { refined?: boolean }) {
       if (!start) return;
       if (e.touches.length !== 1) {
         // A second finger: this is a pinch.
-        if (pulling) putBack();
-        start = null;
-        pulling = false;
+        if (mode) putBack();
+        reset();
         return;
       }
       // Nothing in the viewer scrolls, so a drag is ours from its first
       // move (Safari only lets a drag be claimed then).
       if (e.cancelable) e.preventDefault();
       const touch = e.touches[0];
-      const dx = touch.clientX - start.x;
+      const across = touch.clientX - start.x;
       const down = touch.clientY - start.y;
-      if (!pulling) {
-        if (Math.abs(dx) < 8 && Math.abs(down) < 8) return;
-        if (down <= 0 || down < Math.abs(dx) * 1.5) {
-          start = null; // sideways or upwards: not a pull
+      if (!mode) {
+        if (Math.abs(across) < 8 && Math.abs(down) < 8) return;
+        if (Math.abs(across) > Math.abs(down) * 1.5) mode = "swipe";
+        else if (!still && down > Math.abs(across) * 1.5) mode = "pull";
+        else {
+          start = null; // upwards, or neither one nor the other
           return;
         }
-        pulling = true;
-        last = { y: touch.clientY, at: e.timeStamp };
-        for (const running of viewerPhotoRef.current?.getAnimations() ?? []) {
-          running.cancel();
+        last = { at: e.timeStamp, pos: mode === "pull" ? touch.clientY : touch.clientX };
+        if (!still) {
+          for (const running of viewerPhotoRef.current?.getAnimations() ?? []) {
+            running.cancel();
+          }
         }
       }
+      const pos = mode === "pull" ? touch.clientY : touch.clientX;
       const dt = e.timeStamp - last.at;
       if (dt > 0) {
-        speed = 0.6 * speed + 0.4 * ((touch.clientY - last.y) / dt);
-        last = { y: touch.clientY, at: e.timeStamp };
+        speed = 0.6 * speed + 0.4 * ((pos - last.pos) / dt);
+        last = { at: e.timeStamp, pos };
       }
-      dy = Math.max(0, down);
-      place(dx);
+      dx = across;
+      if (mode === "pull") {
+        dy = Math.max(0, down);
+        placePull();
+      } else {
+        placeSwipe();
+      }
     };
     const onEnd = () => {
-      if (!start) return;
-      const wasPulling = pulling;
-      start = null;
-      pulling = false;
-      if (!wasPulling) return;
-      if (dy > 110 || (dy > 40 && speed > 0.5)) closeFrom(transform);
-      else putBack();
-      dy = 0;
-      speed = 0;
+      if (!start || !mode) return reset();
+      if (mode === "pull") {
+        if (dy > 110 || (dy > 40 && speed > 0.5)) closeFrom(transform);
+        else putBack();
+      } else if (Math.abs(dx) > 70 || (Math.abs(dx) > 30 && Math.abs(speed) > 0.5 && speed * dx > 0)) {
+        // A swipe to the left brings the next year, as in the carousel.
+        stepViewer(dx < 0 ? 1 : -1, still ? undefined : dx);
+      } else {
+        putBack();
+      }
+      reset();
     };
 
     box.addEventListener("touchstart", onStart, { passive: true });
@@ -797,7 +845,7 @@ export function OurStory({ refined = false }: { refined?: boolean }) {
       box.removeEventListener("touchend", onEnd);
       box.removeEventListener("touchcancel", onEnd);
     };
-  }, [viewerUp, closeFrom]);
+  }, [viewerUp, closeFrom, stepViewer]);
 
   useEffect(() => {
     if (open === null) return;

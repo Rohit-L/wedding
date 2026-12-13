@@ -1,5 +1,7 @@
 /**
- * Server-only: the confirmation email a household gets after they RSVP.
+ * Server-only: the confirmation email a household gets after they RSVP, and
+ * the short notice the couple gets saying that they did (sendRsvpNotice, at
+ * the end of this file).
  *
  * It is sent from the couple's own Gmail account over Gmail's SMTP server,
  * signed in with an app password (GMAIL_USER / GMAIL_APP_PASSWORD — see
@@ -15,7 +17,7 @@ import nodemailer from "nodemailer";
 import type { Transporter } from "nodemailer";
 
 import type { GuestEntry } from "~/components/RsvpForm";
-import { couple, rsvpDeadline, wedding } from "~/data/wedding";
+import { couple, mealOptions, rsvpDeadline, wedding } from "~/data/wedding";
 
 /** How long to wait on Gmail before giving up, so a slow send can't hold up the guest. */
 const SEND_TIMEOUT_MS = 8000;
@@ -78,16 +80,29 @@ export async function sendRsvpConfirmation(rsvp: RsvpEmail): Promise<SendResult>
   }
 
   const message = buildRsvpEmail(rsvp);
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  try {
-    const send = getTransport(config).sendMail({
+  return sendWithin(
+    config,
+    {
       from: { name: couple.combined, address: config.user },
       to: rsvp.to,
       replyTo: config.user,
       subject: message.subject,
       text: message.text,
       html: message.html,
-    });
+    },
+    "the RSVP confirmation",
+  );
+}
+
+/** Send one message, waiting at most SEND_TIMEOUT_MS. Never throws. */
+async function sendWithin(
+  config: { user: string; pass: string },
+  mail: Parameters<Transporter["sendMail"]>[0],
+  what: string,
+): Promise<SendResult> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const send = getTransport(config).sendMail(mail);
     // A send that lands after we stop waiting is fine; just don't let its
     // eventual failure become an unhandled rejection.
     send.catch(() => {});
@@ -102,7 +117,7 @@ export async function sendRsvpConfirmation(rsvp: RsvpEmail): Promise<SendResult>
     ]);
     return "sent";
   } catch (error) {
-    console.error("[Email] Failed to send the RSVP confirmation:", error);
+    console.error(`[Email] Failed to send ${what}:`, error);
     return "failed";
   } finally {
     clearTimeout(timer);
@@ -248,4 +263,120 @@ ${img("signoff.png", 240, 47, couple.combined, "0 auto 48px auto")}
 </html>`;
 
   return { subject, text, html };
+}
+
+// ── the notice to the couple ─────────────────────────────────────────────
+
+/**
+ * Who is told when a household replies. By default it is the Gmail account
+ * the site sends from, so the notice arrives in that account's own inbox.
+ * RSVP_NOTIFY_TO changes that: one address, or several separated by commas,
+ * or "off" for no notices at all.
+ */
+function noticeRecipients(user: string): string[] {
+  const setting = process.env.RSVP_NOTIFY_TO?.trim();
+  if (!setting) return [user];
+  if (setting.toLowerCase() === "off") return [];
+  return setting
+    .split(",")
+    .map((address) => address.trim())
+    .filter(Boolean);
+}
+
+/** "Priya Sharma", "Priya Sharma and Sam Patel", "A, B and C". */
+function nameList(names: string[]): string {
+  if (names.length <= 1) return names.join("");
+  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+}
+
+/** Exported for tests and previews: the subject and both bodies, nothing sent. */
+export function buildRsvpNotice(rsvp: RsvpEmail) {
+  const accepted = rsvp.guests.filter((g) => g.attending === "yes").map((g) => g.name);
+  const declined = rsvp.guests.filter((g) => g.attending === "no").map((g) => g.name);
+  const verb = (names: string[], one: string, many: string) =>
+    `${nameList(names)} ${names.length === 1 ? one : many}`;
+
+  const parts: string[] = [];
+  if (accepted.length) parts.push(verb(accepted, "accepts", "accept"));
+  if (declined.length) parts.push(verb(declined, "declines", "decline"));
+  const subject = `RSVP: ${parts.join("; ")}`;
+
+  // One line per person, then what the household wrote.
+  const lines: string[] = [];
+  for (const g of rsvp.guests) {
+    const meal = mealOptions.find((m) => m.id === g.mealId)?.name;
+    const details = [
+      g.attending === "yes" ? "Accepts" : "Declines",
+      ...(meal ? [meal] : []),
+      ...(g.attending === "yes" && g.dietary ? [`Dietary: ${g.dietary}`] : []),
+    ];
+    lines.push(`${g.name}: ${details.join(". ")}`);
+  }
+  const extras: Array<[string, string]> = [];
+  if (rsvp.song) extras.push(["Song requests", rsvp.song]);
+  if (rsvp.note) extras.push(["Note", rsvp.note]);
+
+  // The replies page, on the site the household answered on.
+  let repliesUrl = "";
+  try {
+    repliesUrl = new URL("/replies", rsvp.rsvpUrl).href;
+  } catch {
+    // No usable site address: the notice goes without the link.
+  }
+
+  const text = [
+    ...lines,
+    ...extras.flatMap(([title, value]) => ["", `${title}:`, value]),
+    "",
+    `Invitation email: ${rsvp.to}`,
+    ...(repliesUrl ? [`All replies: ${repliesUrl}`] : []),
+  ].join("\n");
+
+  const p = "margin:0 0 6px 0;font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:1.6;color:#33312b;";
+  const small = "margin:18px 0 0 0;font-family:Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:#7a6a63;";
+  const html = `<!doctype html>
+<html lang="en">
+<body style="margin:0;padding:20px;background-color:#ffffff;">
+${lines.map((line) => `<p style="${p}">${esc(line)}</p>`).join("\n")}
+${extras
+  .map(
+    ([title, value]) =>
+      `<p style="${p}margin-top:16px;"><strong>${esc(title)}</strong><br>${escLines(value)}</p>`,
+  )
+  .join("\n")}
+<p style="${small}">Invitation email: ${esc(rsvp.to)}${
+    repliesUrl ? `<br><a href="${esc(repliesUrl)}" style="color:#48111e;">All replies</a>` : ""
+  }</p>
+</body>
+</html>`;
+
+  return { subject, text, html };
+}
+
+/**
+ * Tell the couple that a household has just replied (or changed their
+ * reply): who accepts and who declines, with what they wrote. Sent from the
+ * same Gmail account as the confirmation; replying to it writes to the
+ * household. Like the confirmation it never throws and never holds up the
+ * guest for long, and it is skipped where email isn't set up.
+ */
+export async function sendRsvpNotice(rsvp: RsvpEmail): Promise<SendResult> {
+  const config = readConfig();
+  if (!config) return "skipped";
+  const to = noticeRecipients(config.user);
+  if (to.length === 0) return "skipped";
+
+  const message = buildRsvpNotice(rsvp);
+  return sendWithin(
+    config,
+    {
+      from: { name: `${couple.combined} · RSVP`, address: config.user },
+      to,
+      replyTo: rsvp.to,
+      subject: message.subject,
+      text: message.text,
+      html: message.html,
+    },
+    "the notice of an RSVP",
+  );
 }

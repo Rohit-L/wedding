@@ -211,6 +211,12 @@ confirmation (the failure is logged).
 Leave them unset and no emails are sent. Note that with them set in `.env`,
 RSVPs submitted on your local dev server send real emails too.
 
+Each reply also sends **you** a short notice (who accepts, who declines, what
+they wrote), from the same account. It goes to that Gmail account's own inbox
+unless `RSVP_NOTIFY_TO` names one or more other addresses (comma-separated);
+`RSVP_NOTIFY_TO=off` turns the notices off. Replying to a notice writes to
+the household.
+
 The credentials are only read in
 [`app/lib/email.server.ts`](app/lib/email.server.ts).
 
