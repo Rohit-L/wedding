@@ -33,8 +33,9 @@ export type GuestEntry = {
 };
 
 export type RsvpActionData =
-  /** The invitation couldn't be opened or saved (outage, stale form). */
-  | { step: "error"; error: string }
+  /** The invitation couldn't be opened or saved (outage, stale form).
+   *  `offline`: the request never reached the server (routes/home.tsx). */
+  | { step: "error"; error: string; offline?: true }
   /** The invite's guests, plus validation errors on a failed submit. */
   | {
       step: "form";
@@ -45,6 +46,8 @@ export type RsvpActionData =
       errors?: Record<string, string>;
       /** Non-field error, e.g. the Google Sheet write failed. */
       formError?: string;
+      /** The request never reached the server (routes/home.tsx). */
+      offline?: true;
     }
   /** Saved. */
   | { step: "done"; accepted: string[]; declined: string[] };

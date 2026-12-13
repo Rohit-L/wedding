@@ -46,6 +46,9 @@ export const links: Route.LinksFunction = () => [
   { rel: "icon", href: "/favicon.ico?v=3", sizes: "32x32" },
   { rel: "icon", type: "image/png", href: "/favicon-48.png?v=3", sizes: "48x48" },
   { rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=3" },
+  // Lets a guest save the site to their phone's home screen, where it opens
+  // full screen under the couple's monogram (public/site.webmanifest).
+  { rel: "manifest", href: "/site.webmanifest" },
 ];
 
 export const meta: Route.MetaFunction = () => [
@@ -55,6 +58,8 @@ export const meta: Route.MetaFunction = () => [
     content: `Join us to celebrate the wedding of ${couple.combined} on ${wedding.dateLong} in ${wedding.city}.`,
   },
   { name: "theme-color", content: "#fbfaf8" },
+  // The name under the icon when the site is saved to an iPhone's home screen.
+  { name: "apple-mobile-web-app-title", content: couple.combined },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -331,6 +336,19 @@ export default function App() {
     const noop = () => {};
     document.addEventListener("touchstart", noop, { passive: true });
     return () => document.removeEventListener("touchstart", noop);
+  }, []);
+
+  // Keeps a copy of the site on the guest's device, so it still opens with
+  // poor signal (public/sw.js). Not in development, where it would get
+  // between the page and the dev server.
+  useEffect(() => {
+    if (!import.meta.env.PROD || !("serviceWorker" in navigator)) return;
+    const register = () => {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    };
+    if (document.readyState === "complete") register();
+    else window.addEventListener("load", register, { once: true });
+    return () => window.removeEventListener("load", register);
   }, []);
 
   return (
