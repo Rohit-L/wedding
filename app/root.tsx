@@ -256,6 +256,15 @@ export default function App() {
     return () => cancelAnimationFrame(frame);
   }, []);
 
+  // iPhone Safari only shows a pressed (:active) style while a finger is down
+  // if the page listens for touches at all. This listener does nothing else;
+  // the pressed styles themselves are in app.css ("Touch feedback").
+  useEffect(() => {
+    const noop = () => {};
+    document.addEventListener("touchstart", noop, { passive: true });
+    return () => document.removeEventListener("touchstart", noop);
+  }, []);
+
   return (
     <>
       <ScrollToHash />

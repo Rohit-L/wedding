@@ -79,6 +79,14 @@
     color: rgb(var(--color-ink));
   }
 
+  /* Touch feedback. Filled and outlined buttons (`.btn`) and the RSVP's
+     accept / decline cards answer a press themselves (below), so the flat
+     grey rectangle a phone's browser draws over a tapped control is turned
+     off for those. Links and plain buttons keep the browser's own. */
+  :where(.btn, label:has(> input[type="radio"])) {
+    -webkit-tap-highlight-color: transparent;
+  }
+
   /* Visible, on-brand focus ring for keyboard users. */
   :focus-visible {
     outline: 2px solid rgb(var(--color-accent));
@@ -124,6 +132,24 @@
       background-color: rgb(var(--btn-hover-bg, var(--color-accent-soft)));
       color: rgb(var(--btn-hover-text, var(--color-ink)));
     }
+  }
+  /* Pressed: the button takes, at once, the fill a mouse's hover would give
+     it, and eases back on release. */
+  .btn:active:not(:disabled) {
+    transition-duration: 0.05s;
+  }
+  .btn-primary:active:not(:disabled) {
+    @apply bg-accent-strong;
+  }
+  .btn-ghost:active:not(:disabled) {
+    background-color: rgb(var(--btn-hover-bg, var(--color-accent-soft)));
+    color: rgb(var(--btn-hover-text, var(--color-ink)));
+  }
+  /* The RSVP's accept / decline cards (a label around a hidden radio button
+     and the card itself): pressed, the card takes a light tint. A card
+     already chosen keeps its solid fill. */
+  label:has(> input[type="radio"]):active > div {
+    background-color: rgb(var(--color-ink) / 0.12);
   }
 
   /* A form field's underline: focusing the field draws an accent line in
