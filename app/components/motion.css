@@ -63,6 +63,16 @@ fieldset:has(input[type="radio"]:checked) input[type="radio"]:focus-visible:not(
      leaves a dot where it starts. */
   visibility: hidden;
 }
+/* Side by side (wider screens) the cards are narrower, and the longer answer
+   runs close to the tick: a slightly smaller tick, nearer the card's edge,
+   keeps clear of it. */
+@media (min-width: 640px) {
+  .rsvp-tick {
+    right: 0.6rem;
+    width: 0.85rem;
+    height: 0.85rem;
+  }
+}
 .rsvp-tick path {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
@@ -99,6 +109,17 @@ input:checked + .rsvp-choice .rsvp-tick path {
 @media (prefers-reduced-motion: reduce) {
   .faq-panel.rsvp-dietary:not(.is-open) {
     transition: none;
+  }
+}
+
+/* With less motion asked for, the page goes to a section at once. The page's
+   own smooth scrolling (html.smooth-scroll in app.css) has to be off for
+   that: it outranked the rule meant to switch it off, so the router's scroll
+   to the section still glided, and on an iPhone it carried on past the
+   section to the end of the page once lib/glide.ts had put the page there. */
+@media (prefers-reduced-motion: reduce) {
+  :root.smooth-scroll {
+    scroll-behavior: auto;
   }
 }
 
@@ -154,10 +175,11 @@ input:checked + .rsvp-choice .rsvp-tick path {
 
 /* The closing screen's photo (Closing.tsx) pushes in very slowly towards the
    villa once the screen is in view, as the opening photo does at the top of
-   the page. It starts from the crop it has always had. The screen is in view
-   when the sign-off's block has been revealed. */
+   the page. It starts from the crop it has always had, and grows from about
+   the villa's roofline, so the part of the photo under the words stays where
+   it is. The screen is in view when the sign-off's block has been revealed. */
 .closing-photo {
-  transform-origin: 52% 62%;
+  transform-origin: 52% 40%;
 }
 .closing:has(.reveal-pen.is-visible) .closing-photo {
   transform: scale(1.07);
