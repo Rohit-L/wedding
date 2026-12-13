@@ -244,6 +244,23 @@ let inviteCache: { at: number; byEmail: Map<string, InviteRecord> } | null =
   null;
 let inviteLoad: Promise<Map<string, InviteRecord>> | null = null;
 
+/**
+ * What the copy of the Invites tab already in memory says about an email,
+ * without reading the sheet: the household's registry setting, `null` if the
+ * copy is fresh and the email isn't on it, or `undefined` if there is no
+ * fresh copy to go by. Lets a page render without waiting on the sheet (see
+ * requireGuestForPage in auth.server.ts).
+ */
+export function peekInvite(
+  email: string,
+): { showRegistry: boolean } | null | undefined {
+  if (!inviteCache || Date.now() - inviteCache.at >= INVITE_CACHE_MS) {
+    return undefined;
+  }
+  const record = inviteCache.byEmail.get(normalize(email));
+  return record ? { showRegistry: record.showRegistry } : null;
+}
+
 async function readInvites(
   config: SheetsConfig,
 ): Promise<Map<string, InviteRecord>> {

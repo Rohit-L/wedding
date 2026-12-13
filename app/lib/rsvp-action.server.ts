@@ -3,9 +3,11 @@
  * the home page and posts here through that route's `action` (see
  * routes/home.tsx), with an `intent` of `lookup` or `submit`.
  */
+import { data } from "react-router";
+
 import type { GuestEntry, RsvpActionData } from "~/components/RsvpForm";
 import { mealOptions } from "~/data/wedding";
-import { requireGuest } from "~/lib/auth.server";
+import { requireCheckedGuest } from "~/lib/auth.server";
 import { sendRsvpConfirmation } from "~/lib/email.server";
 import { lookupInvite, saveInviteRsvp } from "~/lib/rsvp-store.server";
 
@@ -17,15 +19,25 @@ const MAX_GUESTS = 20;
  * the email they entered at the door (in their session), never one posted
  * with the form — so nobody can open or answer another household's RSVP.
  */
-export async function handleRsvpAction(
-  request: Request,
-): Promise<RsvpActionData> {
-  const guest = await requireGuest(request);
+export async function handleRsvpAction(request: Request) {
+  // This waits on the sheet, which the page itself no longer does: someone
+  // taken off the list is signed out here, and a changed registry setting
+  // goes back in the cookie for the page to pick up.
+  const { guest, setCookie } = await requireCheckedGuest(request);
+  return data(
+    await answerRsvp(request, guest.email),
+    setCookie ? { headers: { "Set-Cookie": setCookie } } : undefined,
+  );
+}
 
+async function answerRsvp(
+  request: Request,
+  email: string,
+): Promise<RsvpActionData> {
   const form = await request.formData();
   const intent = String(form.get("intent") ?? "");
 
-  if (intent === "lookup") return handleLookup(guest.email);
+  if (intent === "lookup") return handleLookup(email);
   if (intent === "submit") {
     // The link in the confirmation email: the RSVP section of this same
     // site's home page. Behind the host's proxy the request can read as plain
@@ -34,7 +46,7 @@ export async function handleRsvpAction(
     if (!["localhost", "127.0.0.1", "[::1]"].includes(rsvpUrl.hostname)) {
       rsvpUrl.protocol = "https:";
     }
-    return handleSubmit(form, guest.email, rsvpUrl.href);
+    return handleSubmit(form, email, rsvpUrl.href);
   }
   return { step: "error", error: "Something went wrong — please try again." };
 }

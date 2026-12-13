@@ -17,7 +17,7 @@ import { couple, heroImage, lockScreenImage, wedding } from "./data/wedding";
 export const links: Route.LinksFunction = () => [
   // Every typeface is served from this site (see the @font-face rules at the
   // top of app.css): Cormorant Garamond (display), Libre Baskerville (body),
-  // Nunito Sans (descriptions), and the two the couple's names use.
+  // Nunito Sans (descriptions), and the script the couple's names use.
   { rel: "stylesheet", href: stylesheet },
   // The body typeface: fetch it alongside the stylesheet instead of after it,
   // since every page opens with words set in it.
@@ -33,9 +33,9 @@ export const links: Route.LinksFunction = () => [
   // the stylesheet to say the hero needs it.
   {
     rel: "preload",
-    href: "/fonts/Manstein.ttf",
+    href: "/fonts/Manstein.woff2",
     as: "font",
-    type: "font/ttf",
+    type: "font/woff2",
     crossOrigin: "anonymous",
   },
   // Tab icon: the couple's monogram (as Monogram.tsx draws it), ivory on
@@ -251,6 +251,42 @@ function KeepPlaceOnReload() {
   return null;
 }
 
+/**
+ * While a guest is on the sign-in page, fetches the home page's code, so the
+ * page opens sooner once they enter. It waits for the sign-in page to finish
+ * loading and for the browser to be idle, so it never competes with that
+ * page's own photo and fonts. Only the code: the home page's data needs the
+ * guest to be signed in.
+ */
+function WarmHomePage() {
+  const onSignIn = useLocation().pathname === "/enter";
+  useEffect(() => {
+    if (!onSignIn) return;
+    let timer = 0;
+    let idle = 0;
+    const warm = () => {
+      // The same file the router asks for, so it is already there when it does.
+      import("./routes/home").catch(() => {});
+    };
+    const whenIdle = () => {
+      if (typeof window.requestIdleCallback === "function") {
+        idle = window.requestIdleCallback(warm, { timeout: 4000 });
+      } else {
+        // Safari has no requestIdleCallback.
+        timer = window.setTimeout(warm, 1500);
+      }
+    };
+    if (document.readyState === "complete") whenIdle();
+    else window.addEventListener("load", whenIdle, { once: true });
+    return () => {
+      window.removeEventListener("load", whenIdle);
+      window.clearTimeout(timer);
+      if (idle) window.cancelIdleCallback(idle);
+    };
+  }, [onSignIn]);
+  return null;
+}
+
 export default function App() {
   // Anchor links scroll smoothly (`html.smooth-scroll` in app.css), but not
   // until the first page has loaded and its scroll position is restored.
@@ -274,6 +310,7 @@ export default function App() {
     <>
       <ScrollToHash />
       <KeepPlaceOnReload />
+      <WarmHomePage />
       <Outlet />
     </>
   );

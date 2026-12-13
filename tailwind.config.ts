@@ -37,9 +37,7 @@ export default {
       },
       fontFamily: {
         display: ['"Cormorant Garamond"', "ui-serif", "Georgia", "serif"],
-        // The couple's names on the hero and password pages.
-        heroNames: ['"Chandia"', "cursive"],
-        // Decorative initial capitals in the hero names.
+        // The script: the couple's names, the monogram and the small titles.
         heroInitial: ['"Manstein"', "cursive"],
         // Delicate sans for descriptive paragraph text (use with font-light).
         description: [
