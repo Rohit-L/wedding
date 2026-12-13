@@ -691,24 +691,18 @@ export function OurStory({ refined = false }: { refined?: boolean }) {
   }, [open, stepViewer, closeViewer]);
 
   /**
-   * Fit the viewer to the screen: the photo gives up height until the frame,
-   * caption and buttons all fit, and only if that isn't enough (a phone on its
-   * side, say) does the viewer scroll. A viewer that can scroll is one iPhone
-   * Safari won't carry under its own bars, which leaves a band of the page
-   * showing below it — so it stays unscrollable whenever it can.
+   * The viewer is laid out to fit the screen by itself: the photo's place
+   * gives up height until the year, caption and buttons all fit (see the
+   * markup below). Only if that isn't enough (a phone on its side, say) does
+   * the viewer scroll. A viewer that can scroll is one iPhone Safari won't
+   * carry under its own bars, which leaves a band of the page showing below
+   * it — so it stays unscrollable whenever it can.
    */
   const fitViewer = useCallback(() => {
     const box = viewerRef.current;
     if (!box) return;
-    const photo = viewerPhotoRef.current;
-    if (photo) photo.style.maxHeight = "";
-    let over = box.scrollHeight - box.clientHeight;
-    if (over > 0 && photo && photo.clientHeight > 0) {
-      const height = Math.max(photo.clientHeight - over, VIEWER_MIN_PHOTO);
-      photo.style.maxHeight = `${height}px`;
-      over = box.scrollHeight - box.clientHeight;
-    }
-    box.style.overflowY = over > 0 ? "auto" : "";
+    box.style.overflowY = "";
+    box.style.overflowY = box.scrollHeight > box.clientHeight ? "auto" : "";
   }, []);
 
   useLayoutEffect(() => {
@@ -924,12 +918,20 @@ export function OurStory({ refined = false }: { refined?: boolean }) {
           className={`story-lightbox fixed inset-0 z-[1000] flex overflow-hidden bg-[rgb(18_6_10/0.94)] p-4 ${lift ? "is-lifting" : ""}`}
           onClick={closeViewer}
         >
+          {/* Nothing in the viewer moves as the years go by: the photo has a
+              place of one size whatever its shape (upright or on its side, it
+              sits in the middle of that place), and the caption has the room
+              the longest caption needs. So the year, the caption and the
+              buttons stay exactly where they are from one photo to the next.
+              On a short screen the photo's place is what gives way. */}
           <div
-            className="relative m-auto w-full max-w-2xl text-center text-[rgb(224_213_205)]"
+            className="relative m-auto flex max-h-full w-full max-w-2xl flex-col text-center text-[rgb(224_213_205)]"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Framed like a print: a thin ivory line with a mat around the photo. */}
-            <div className="mx-auto inline-block max-w-full">
+            <div
+              className="relative w-full flex-[0_1_58vh]"
+              style={{ minHeight: VIEWER_MIN_PHOTO }}
+            >
               {viewing.photo ? (
                 <img
                   ref={viewerPhotoRef}
@@ -942,27 +944,37 @@ export function OurStory({ refined = false }: { refined?: boolean }) {
                       playLift(open);
                     }
                   }}
-                  className="block max-h-[58vh] w-auto max-w-full origin-top-left object-contain"
+                  className="absolute inset-0 m-auto block max-h-full max-w-full origin-top-left object-contain"
                 />
               ) : (
-                <div className="flex aspect-[4/3] w-[min(36rem,80vw)] items-center justify-center bg-[rgb(238_231_231)] font-description text-xs font-light uppercase tracking-[0.18em] text-black/60">
+                <div className="absolute inset-0 m-auto flex aspect-[4/3] max-h-full max-w-full items-center justify-center bg-[rgb(238_231_231)] font-description text-xs font-light uppercase tracking-[0.18em] text-black/60">
                   Photo
                 </div>
               )}
             </div>
 
             {/* Caption plate: engraved year, hairline, then the story. */}
-            <h3 data-viewer-text className="mt-6 font-display text-base uppercase tracking-[0.3em]">
+            <h3 data-viewer-text className="mt-6 flex-none font-display text-base uppercase tracking-[0.3em]">
               {/* The year rolls over from one photo to the next, as it does
                   beside the carousel. */}
               <RollingYear year={viewing.year} />
             </h3>
-            <div aria-hidden data-viewer-text className="mx-auto mt-3 h-px w-10 bg-[rgb(224_213_205/0.5)]" />
-            <p data-viewer-text data-viewer-caption className="mx-auto mt-4 max-w-[50ch] font-description font-light">
-              {viewing.caption}
-            </p>
+            <div aria-hidden data-viewer-text className="mx-auto mt-3 h-px w-10 flex-none bg-[rgb(224_213_205/0.5)]" />
+            {/* Every caption lies in the one cell, unseen, so the cell is as
+                tall as the longest of them; the caption showing lies over
+                them. */}
+            <div className="mx-auto mt-4 grid max-w-[50ch] flex-none font-description font-light">
+              {story.map((moment) => (
+                <p key={moment.year} aria-hidden className="invisible [grid-area:1/1]">
+                  {moment.caption}
+                </p>
+              ))}
+              <p data-viewer-text data-viewer-caption className="[grid-area:1/1]">
+                {viewing.caption}
+              </p>
+            </div>
 
-            <div data-viewer-text className="mt-8 flex items-center justify-center gap-6 font-display text-xs uppercase tracking-[0.3em]">
+            <div data-viewer-text className="mt-8 flex flex-none items-center justify-center gap-6 font-display text-xs uppercase tracking-[0.3em]">
               <button type="button" onClick={() => stepViewer(-1)} aria-label="Previous year" className="px-2 py-2 hover:opacity-70">
                 Prev
               </button>
