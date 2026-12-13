@@ -100,8 +100,10 @@ export function Closing() {
       </FadeIn>
 
       {/* The couple's monogram signs the page off at its foot, written in
-          when it comes into view. It sits above a phone's browser toolbar. */}
-      <FadeIn className="reveal-pen absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+5.75rem)] flex justify-center md:bottom-8">
+          when it comes into view. It sits above a phone's browser toolbar.
+          Left out where the screen is too short to hold it clear of the
+          count (`.closing-monogram` in motion.css). */}
+      <FadeIn className="closing-monogram reveal-pen absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+5.75rem)] flex justify-center md:bottom-8">
         <Monogram id="closing-monogram" className="text-[1.75rem] text-ivory/85 md:text-[2rem]" />
       </FadeIn>
     </section>

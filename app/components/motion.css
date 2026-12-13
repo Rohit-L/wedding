@@ -192,6 +192,20 @@ input:checked + .rsvp-choice .rsvp-tick path {
   }
 }
 
+/* The closing screen on a phone held on its side, or in any window this
+   short: the words, the count and the calendar link fill the screen between
+   them, and the monogram pinned to the foot would land on the count. It is
+   left out there, and the link gets room beneath it, clear of the phone's
+   home bar. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .closing {
+    padding-bottom: max(1.5rem, calc(env(safe-area-inset-bottom) + 0.75rem));
+  }
+  .closing .closing-monogram {
+    display: none;
+  }
+}
+
 /* A number that rolls up into place (Roll.tsx): each digit is a strip of 0–9
    behind a window one line tall, resting on 0 until the block around it is
    revealed and then sliding to its digit (--digit), the last digit first and
