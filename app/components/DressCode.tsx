@@ -26,13 +26,13 @@ export function DressCode() {
             <div className="text-center">
               <h3 className="font-heroInitial text-3xl">{code}</h3>
               {dressCodeNotes[code] && (
-                <p className="mx-auto mt-3 max-w-[45ch] font-description font-extralight text-muted">
+                <p className="mx-auto mt-3 max-w-[45ch] font-description font-light text-muted">
                   {dressCodeNotes[code]}
                 </p>
               )}
               {dressCodeShopping[code] && (
                 <div className="mx-auto mt-6 max-w-[45ch]">
-                  <p className="font-description font-extralight text-muted">
+                  <p className="font-description font-light text-muted">
                     {dressCodeShopping[code].intro}
                   </p>
                   {dressCodeShopping[code].groups.map((group) => (
@@ -45,7 +45,7 @@ export function DressCode() {
                               href={link.url}
                               target="_blank"
                               rel="noreferrer"
-                              className="font-description font-extralight text-muted underline decoration-hairline underline-offset-4 transition-colors hover:text-accent"
+                              className="font-description font-light text-muted underline decoration-hairline underline-offset-4 transition-colors hover:text-accent"
                             >
                               {link.name}
                             </a>

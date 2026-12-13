@@ -560,7 +560,7 @@ export function OurStory({ refined = false }: { refined?: boolean }) {
               {label && <span className="eyebrow mt-2 block">{label}</span>}
             </div>
             <div className="story-flank story-flank-right">
-              <p className="font-description text-[0.9375rem] font-extralight leading-snug">
+              <p className="font-description text-[0.9375rem] font-light leading-snug">
                 {text.caption}
               </p>
             </div>
@@ -689,7 +689,7 @@ export function OurStory({ refined = false }: { refined?: boolean }) {
                   className="block max-h-[58vh] w-auto max-w-full object-contain"
                 />
               ) : (
-                <div className="flex aspect-[4/3] w-[min(36rem,80vw)] items-center justify-center bg-[rgb(238_231_231)] font-description text-xs font-extralight uppercase tracking-[0.18em] text-black/60">
+                <div className="flex aspect-[4/3] w-[min(36rem,80vw)] items-center justify-center bg-[rgb(238_231_231)] font-description text-xs font-light uppercase tracking-[0.18em] text-black/60">
                   Photo
                 </div>
               )}
@@ -700,7 +700,7 @@ export function OurStory({ refined = false }: { refined?: boolean }) {
               {viewing.year}
             </h3>
             <div aria-hidden className="mx-auto mt-3 h-px w-10 bg-[rgb(224_213_205/0.5)]" />
-            <p className="mx-auto mt-4 max-w-[50ch] font-description font-extralight">
+            <p className="mx-auto mt-4 max-w-[50ch] font-description font-light">
               {viewing.caption}
             </p>
 

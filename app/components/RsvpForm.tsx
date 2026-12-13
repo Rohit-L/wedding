@@ -55,7 +55,7 @@ const labelClass =
 // `field-line` (app.css): an accent line draws in along the field's underline
 // when it is focused.
 const inputClass =
-  "field-line mt-2 w-full border-0 border-b border-hairline bg-transparent py-2 font-description font-extralight text-ink placeholder:text-muted focus:outline-none focus:ring-0";
+  "field-line mt-2 w-full border-0 border-b border-hairline bg-transparent py-2 font-description font-light text-ink placeholder:text-muted focus:outline-none focus:ring-0";
 const cardClass =
   "flex min-h-[3rem] w-full items-center justify-center rounded-sm border border-ink bg-transparent px-4 py-3 text-center text-[0.8125rem] font-medium uppercase tracking-[0.08em] transition-colors peer-[:not(:checked)]:hover:bg-ink/15 peer-checked:bg-ink peer-checked:text-[rgb(var(--btn-hover-text,var(--color-page)))] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink";
 
@@ -257,7 +257,7 @@ function SwitchEmail() {
       <input type="hidden" name="intent" value="switch" />
       <button
         type="submit"
-        className="font-description text-sm font-extralight text-muted underline decoration-hairline underline-offset-4 transition-colors hover:text-ink hover:decoration-ink"
+        className="font-description text-sm font-light text-muted underline decoration-hairline underline-offset-4 transition-colors hover:text-ink hover:decoration-ink"
       >
         Not your invitation? Use a different email
       </button>
@@ -272,7 +272,7 @@ function OpeningStep() {
     <div className="mx-auto max-w-md text-center">
       <p
         role="status"
-        className="font-description font-extralight text-muted"
+        className="font-description font-light text-muted"
       >
         Finding your invitation…
       </p>
@@ -366,7 +366,7 @@ function GuestFormStep({
 
       <FadeIn eager>
         <div className="text-center">
-          <p className="font-description font-extralight text-muted">
+          <p className="font-description font-light text-muted">
             We've reserved {seats} for your party. Please respond for each guest
             below.
           </p>
@@ -532,7 +532,7 @@ function DonePanel({
           Thank you
         </PenText>
       </h3>
-      <div className="mt-4 space-y-2 font-description font-extralight text-muted">
+      <div className="mt-4 space-y-2 font-description font-light text-muted">
         {data.accepted.length > 0 && (
           <p>
             Celebrating with us:{" "}
@@ -558,7 +558,7 @@ function DonePanel({
 
       {/* For anyone coming: saves the wedding days to their calendar. */}
       {!allDeclined && (
-        <p className="mt-6 font-description font-extralight">
+        <p className="mt-6 font-description font-light">
           <AddToCalendar className="underline decoration-ink/50 underline-offset-4 transition-colors hover:decoration-ink" />
         </p>
       )}

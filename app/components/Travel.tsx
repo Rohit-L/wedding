@@ -16,10 +16,10 @@ function Step({ title, children }: { title: string; children?: ReactNode }) {
       <div className="mx-auto max-w-2xl text-center">
         <h3 className="font-heroInitial text-4xl">{title}</h3>
         {typeof children === "string" ? (
-          <RiseLines text={children} className="mt-3 font-description font-extralight text-muted" />
+          <RiseLines text={children} className="mt-3 font-description font-light text-muted" />
         ) : (
           children && (
-            <p className="mt-3 font-description font-extralight text-muted">
+            <p className="mt-3 font-description font-light text-muted">
               {children}
             </p>
           )
@@ -69,10 +69,10 @@ export function Travel() {
           >
             <div className="flex h-full flex-col items-center text-center">
               <h3 className="font-display text-3xl">{hotel.name}</h3>
-              <p className="mt-2 font-description font-extralight text-muted">
+              <p className="mt-2 font-description font-light text-muted">
                 {hotel.address}
               </p>
-              <p className="mt-4 font-description font-extralight">
+              <p className="mt-4 font-description font-light">
                 <a
                   href={hotel.website}
                   target="_blank"
@@ -110,7 +110,7 @@ export function Travel() {
             <div className="flex h-full flex-col items-center text-center">
               <p className="eyebrow">{venue.day}</p>
               <h3 className="mt-3 font-display text-3xl">{venue.name}</h3>
-              <p className="mt-4 font-description font-extralight">
+              <p className="mt-4 font-description font-light">
                 <a
                   href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venue.mapsQuery)}`}
                   target="_blank"

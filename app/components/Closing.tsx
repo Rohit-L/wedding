@@ -1,7 +1,8 @@
 import { useEffect, useState, type CSSProperties } from "react";
 
 import { closingPen } from "~/data/closingPen";
-import { wedding } from "~/data/wedding";
+import { weddingEntry } from "~/lib/calendar";
+import { closingLine, type ClosingLine } from "~/lib/countdown";
 import { AddToCalendar } from "./AddToCalendar";
 import { FadeIn } from "./FadeIn";
 import { Monogram } from "./Monogram";
@@ -14,8 +15,8 @@ const SIGN_OFF = "See you in Como";
 
 /**
  * The last screen of the home page: a full-screen black-and-white photo with
- * a short sign-off written by the pen, and a countdown of the days left
- * beneath it.
+ * a short sign-off written by the pen, and a line beneath it that counts the
+ * days left, reads "Today" on the wedding days and gives thanks afterwards.
  *
  * The photo is Villa Pizzo on the lake, shown in black and white and darkened
  * a little so the light text reads over it.
@@ -26,12 +27,12 @@ const SIGN_OFF = "See you in Como";
  * clear of the menu bar above and the roof below.
  */
 export function Closing() {
-  // Whole days until the first day's festivities. Worked out in the browser
-  // once the page is up, as it depends on today's date (the server's render
-  // leaves the line out). Once the day has come the line is left out too.
-  const [daysToGo, setDaysToGo] = useState<number | null>(null);
+  // The line under the sign-off (lib/countdown.ts). Worked out in the browser
+  // once the page is up, as it depends on the guest's own date (the server's
+  // render leaves the line out).
+  const [line, setLine] = useState<ClosingLine | null>(null);
   useEffect(() => {
-    setDaysToGo(Math.ceil((Date.parse(wedding.dateISO) - Date.now()) / 86_400_000));
+    setLine(closingLine(new Date(), weddingEntry.start, weddingEntry.end));
   }, []);
 
   return (
@@ -76,13 +77,14 @@ export function Closing() {
           </PenText>
         </p>
         <div aria-hidden className="closing-rule mx-auto mt-4 h-px w-12 bg-ivory/70 md:mt-5" />
-        {daysToGo !== null && daysToGo > 0 && (
-          <p className="closing-after mt-3 text-[0.875rem] uppercase leading-[1.6] tracking-[0.2em] text-ivory [text-shadow:0_1px_2px_rgb(0_0_0/0.7),0_0_16px_rgb(0_0_0/0.6)] md:mt-5 md:text-lg md:tracking-[0.22em]">
-            {daysToGo} {daysToGo === 1 ? "day" : "days"} to go
+        {line && (
+          <p className="closing-after mt-3 text-balance text-[0.875rem] uppercase leading-[1.6] tracking-[0.2em] text-ivory [text-shadow:0_1px_2px_rgb(0_0_0/0.7),0_0_16px_rgb(0_0_0/0.6)] md:mt-5 md:text-lg md:tracking-[0.22em]">
+            {line.text}
           </p>
         )}
-        {/* Saves the wedding days to the guest's calendar. */}
-        <p className="closing-after mt-1 text-[0.75rem] uppercase tracking-[0.2em] text-ivory [text-shadow:0_1px_2px_rgb(0_0_0/0.7),0_0_16px_rgb(0_0_0/0.6)] md:mt-2 md:text-[0.8125rem] md:tracking-[0.24em]">
+        {/* Saves the wedding days to the guest's calendar; left out once the
+            wedding is over. */}
+        <p hidden={line?.over} className="closing-after mt-1 text-[0.75rem] uppercase tracking-[0.2em] text-ivory [text-shadow:0_1px_2px_rgb(0_0_0/0.7),0_0_16px_rgb(0_0_0/0.6)] md:mt-2 md:text-[0.8125rem] md:tracking-[0.24em]">
           {/* Its underline is a drawn line: Safari drops a real underline
               from text that has this shadow. */}
           <AddToCalendar className="relative inline-block py-2 after:absolute after:inset-x-0 after:bottom-1 after:h-px after:bg-ivory/70 after:transition-colors hover:after:bg-ivory" />

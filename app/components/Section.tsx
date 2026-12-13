@@ -26,7 +26,7 @@ export function Section({
   /** Show the short accent line under the title. */
   divider?: boolean;
 }) {
-  const introClass = `mx-auto max-w-[60ch] font-description font-extralight text-muted ${divider ? "mt-6" : "mt-8"}`;
+  const introClass = `mx-auto max-w-[60ch] font-description font-light text-muted ${divider ? "mt-6" : "mt-8"}`;
   return (
     <section
       id={id}

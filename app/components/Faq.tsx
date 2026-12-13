@@ -60,7 +60,7 @@ function FaqItem({ faq }: { faq: FaqEntry }) {
         className={`faq-panel ${open ? "is-open" : ""}`}
       >
         <div className="faq-panel-inner">
-          <p className="max-w-[65ch] pb-5 font-description font-extralight text-muted">
+          <p className="max-w-[65ch] pb-5 font-description font-light text-muted">
             {faq.answer}
           </p>
         </div>

@@ -99,7 +99,7 @@ export function Schedule() {
                       )}
                     </h4>
                     {event.description && (
-                      <p className="mt-2 font-description font-extralight text-muted">
+                      <p className="mt-2 font-description font-light text-muted">
                         {event.description}
                       </p>
                     )}

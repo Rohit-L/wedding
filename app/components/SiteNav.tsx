@@ -128,9 +128,9 @@ export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
     // on that render and isn't a dependency.
   }, [open, ios]);
 
-  // Which section is being read, for the desktop links: the one crossing a
-  // line two fifths of the way down the screen (none over the hero, the photo
-  // band or the closing screen).
+  // Which section is being read, for the desktop links and the phone menu:
+  // the one crossing a line two fifths of the way down the screen (none over
+  // the hero, the photo band or the closing screen).
   const [active, setActive] = useState<string | null>(null);
   useEffect(() => {
     if (!isHome || !("IntersectionObserver" in window)) {
@@ -279,6 +279,15 @@ export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
                 <Link
                   to={sectionTo(link.hash)}
                   className="menu-link font-display"
+                  // The section being read keeps its full ivory and the
+                  // others step back, so the menu shows where you are. Over
+                  // the opening and closing screens every name is full.
+                  aria-current={active === link.hash ? "true" : undefined}
+                  style={
+                    active && active !== link.hash
+                      ? { color: "rgb(var(--color-ivory) / 0.6)" }
+                      : undefined
+                  }
                   onClick={() => {
                     setMenu(false);
                     hold();
