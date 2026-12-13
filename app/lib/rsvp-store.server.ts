@@ -238,6 +238,94 @@ async function openSheets(config: SheetsConfig) {
   return { guestsSheet, invitesSheet };
 }
 
+/*
+ * Google allows this site 60 reads of the sheet a minute, and every guest
+ * who opens the page costs some: at three reads a page, twenty guests
+ * arriving in the same minute would see the RSVP form fail. So the reads
+ * that happen on every page load go through readTab below, which costs one.
+ * Saving an RSVP is rarer and still opens the sheet afresh (openSheets).
+ */
+
+/** How long the opened spreadsheet (which tabs it has) is kept between
+ * requests, so each read doesn't first ask what the tabs are. */
+const DOC_CACHE_MS = 10 * 60_000;
+let docCache: {
+  at: number;
+  opened: Awaited<ReturnType<typeof openDoc>>;
+} | null = null;
+
+async function openDocCached(config: SheetsConfig) {
+  if (docCache && Date.now() - docCache.at < DOC_CACHE_MS) {
+    return docCache.opened;
+  }
+  const opened = await openDoc(config);
+  docCache = { at: Date.now(), opened };
+  return opened;
+}
+
+/** A row of a tab: look a cell up by its column's header. (The sheet
+ * library's own rows fit this too.) */
+type TabRow = { get(header: string): unknown };
+
+const isRateLimit = (error: unknown) =>
+  /\b429\b|quota|rate limit/i.test(
+    error instanceof Error ? error.message : String(error),
+  );
+
+/**
+ * Read a whole tab, header row and all, in ONE request, and hand back its
+ * rows. The header row is read along with the rest, so a column the couple
+ * has added or moved is seen straight away.
+ *
+ * Fails loudly, like ensureHeaders, when the tab lacks a `required` column.
+ * Returns null when the tab's first row is blank: the caller then takes the
+ * slower road that writes the header row in (ensureHeaders).
+ */
+async function readTab(
+  config: SheetsConfig,
+  pick: (opened: Awaited<ReturnType<typeof openDoc>>) => GoogleSpreadsheetWorksheet,
+  required: readonly string[],
+  tabDescription: string,
+): Promise<{ headers: string[]; rows: TabRow[] } | null> {
+  const read = async () => {
+    const sheet = pick(await openDocCached(config));
+    const values: unknown[][] = (await sheet.getCellsInRange("A:Z")) ?? [];
+    return { sheet, values };
+  };
+
+  let result;
+  try {
+    result = await read();
+  } catch (error) {
+    // The remembered list of tabs may be out of date (a tab renamed, say):
+    // look again once. Not when Google is turning requests away, though —
+    // asking twice only makes that worse.
+    if (!docCache || isRateLimit(error)) throw error;
+    docCache = null;
+    result = await read();
+  }
+
+  const { sheet, values } = result;
+  const headers = (values[0] ?? []).map((cell) => String(cell ?? "").trim());
+  if (headers.every((header) => header === "")) return null;
+
+  const missing = required.filter((h) => !headers.includes(h));
+  if (missing.length > 0) {
+    throw new Error(
+      `${tabDescription} tab "${sheet.title}" is missing expected column(s): ` +
+        `${missing.join(", ")}. See the README for the required layout.`,
+    );
+  }
+
+  const rows = values.slice(1).map((cells) => ({
+    get(header: string) {
+      const column = headers.indexOf(header);
+      return column === -1 ? undefined : cells[column];
+    },
+  }));
+  return { headers, rows };
+}
+
 /**
  * The Invites tab as a lookup by (lower-cased) email. Every page load checks
  * the guest's invitation, so the tab is read at most once a minute per server
@@ -269,15 +357,27 @@ export function peekInvite(
 async function readInvites(
   config: SheetsConfig,
 ): Promise<Map<string, InviteRecord>> {
-  const { invitesSheet } = await openDoc(config);
-  await ensureHeaders(
-    invitesSheet,
-    INVITE_HEADERS,
+  let tab = await readTab(
+    config,
+    (opened) => opened.invitesSheet,
     REQUIRED_INVITE_HEADERS,
     "Invites",
   );
-  const hasRegistryColumn =
-    invitesSheet.headerValues.includes(SHOW_REGISTRY_HEADER);
+  if (!tab) {
+    // A brand-new tab with nothing in row 1: write the header row in.
+    const { invitesSheet } = await openDoc(config);
+    await ensureHeaders(
+      invitesSheet,
+      INVITE_HEADERS,
+      REQUIRED_INVITE_HEADERS,
+      "Invites",
+    );
+    tab = {
+      headers: invitesSheet.headerValues,
+      rows: await invitesSheet.getRows(),
+    };
+  }
+  const hasRegistryColumn = tab.headers.includes(SHOW_REGISTRY_HEADER);
   if (!hasRegistryColumn) {
     console.warn(
       `[Invites] No "${SHOW_REGISTRY_HEADER}" column on the Invites tab — the registry is hidden from everyone.`,
@@ -285,7 +385,7 @@ async function readInvites(
   }
 
   const byEmail = new Map<string, InviteRecord>();
-  for (const row of await invitesSheet.getRows()) {
+  for (const row of tab.rows) {
     const email = String(row.get("Email") ?? "").trim();
     const name = String(row.get("Full Name") ?? "").trim();
     if (!email || !name) continue;
@@ -395,18 +495,23 @@ async function findInvitees(
     .filter((person) => person.name !== "");
 }
 
-/** A household's existing response rows on the Guests tab, in sheet order. */
-async function findResponseRows(
-  guestsSheet: GoogleSpreadsheetWorksheet,
-  email: string,
-): Promise<GoogleSpreadsheetRow[]> {
-  const rows = await guestsSheet.getRows();
+/** A household's response rows among a Guests tab's rows, in sheet order. */
+function responsesFor<Row extends TabRow>(rows: Row[], email: string): Row[] {
   const key = normalize(email);
   return rows.filter(
     (row) =>
       normalize(row.get("Email")) === key &&
       String(row.get("Name") ?? "").trim() !== "",
   );
+}
+
+/** A household's existing response rows on the Guests tab, as rows that can
+ * be written back (for saving). */
+async function findResponseRows(
+  guestsSheet: GoogleSpreadsheetWorksheet,
+  email: string,
+): Promise<GoogleSpreadsheetRow[]> {
+  return responsesFor(await guestsSheet.getRows(), email);
 }
 
 /**
@@ -418,11 +523,11 @@ async function findResponseRows(
  * renamed or removed on the Invites tab) is simply left unpaired — the app
  * never deletes rows; that cleanup is the couple's call.
  */
-function pairWithResponses(
+function pairWithResponses<Row extends TabRow>(
   invitees: Invitee[],
-  responseRows: GoogleSpreadsheetRow[],
-): Array<GoogleSpreadsheetRow | undefined> {
-  const claimed = new Set<GoogleSpreadsheetRow>();
+  responseRows: Row[],
+): Array<Row | undefined> {
+  const claimed = new Set<Row>();
   return invitees.map((person) => {
     const row = responseRows.find(
       (r) => !claimed.has(r) && nameKey(r.get("Name")) === nameKey(person.name),
@@ -471,9 +576,19 @@ export async function lookupInvite(email: string): Promise<LookupResult> {
       email: record.email,
     }));
 
-    const { guestsSheet } = await openDoc(config);
-    await ensureHeaders(guestsSheet, GUEST_HEADERS, GUEST_HEADERS, "Guests");
-    const responseRows = await findResponseRows(guestsSheet, email);
+    let tab = await readTab(
+      config,
+      (opened) => opened.guestsSheet,
+      GUEST_HEADERS,
+      "Guests",
+    );
+    if (!tab) {
+      // A brand-new tab with nothing in row 1: write the header row in.
+      const { guestsSheet } = await openDoc(config);
+      await ensureHeaders(guestsSheet, GUEST_HEADERS, GUEST_HEADERS, "Guests");
+      tab = { headers: [...GUEST_HEADERS], rows: await guestsSheet.getRows() };
+    }
+    const responseRows = responsesFor(tab.rows, email);
     const paired = pairWithResponses(invitees, responseRows);
 
     const guests: GuestEntry[] = invitees.map((person, i) => {
@@ -622,17 +737,23 @@ const visitTime = new Intl.DateTimeFormat("sv-SE", {
   timeStyle: "medium",
 });
 
-/** The Visits tab, kept between requests so a visit is a single write with
- * nothing read first; dropped again if a call on it fails (say the tab was
- * renamed). */
+/** The Visits tab, kept between requests so recording visits is a single
+ * write with nothing read first; dropped again if a call on it fails (say
+ * the tab was renamed). */
 let visitsSheet: GoogleSpreadsheetWorksheet | null = null;
 
 async function openVisits(
   config: SheetsConfig,
 ): Promise<GoogleSpreadsheetWorksheet> {
   if (visitsSheet) return visitsSheet;
-  const { doc } = await openDoc(config);
+  const { doc } = await openDocCached(config);
   let sheet = doc.sheetsByTitle[VISITS_TAB];
+  if (!sheet) {
+    // Not in the remembered list of tabs: look again before adding it, in
+    // case another server instance has only just done so.
+    await doc.loadInfo();
+    sheet = doc.sheetsByTitle[VISITS_TAB];
+  }
   if (sheet) {
     await ensureHeaders(sheet, VISIT_HEADERS, VISIT_HEADERS, "Visits");
   } else {
@@ -648,31 +769,58 @@ async function openVisits(
 }
 
 /**
+ * Visits are written a few seconds' worth at a time. Google allows 60 writes
+ * a minute, shared with saving RSVPs, and a wave of guests opening the site
+ * mustn't use them up: however many arrive within VISIT_BATCH_MS, they go to
+ * the sheet as one write.
+ */
+const VISIT_BATCH_MS = 3_000;
+let waitingVisits: Array<{ time: string; email: string; device: string }> = [];
+let visitWrite: Promise<void> | null = null;
+
+async function writeVisits(config: SheetsConfig): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve, VISIT_BATCH_MS));
+  // From here on, a visit that arrives starts the next batch.
+  const batch = waitingVisits;
+  waitingVisits = [];
+  visitWrite = null;
+
+  try {
+    const rows = [];
+    for (const visit of batch) {
+      const record = await findInviteRecord(config, visit.email);
+      if (!record) continue;
+      rows.push({
+        Time: visit.time,
+        Email: record.email,
+        Names: record.names.join(", "),
+        Device: visit.device,
+      });
+    }
+    if (rows.length === 0) return;
+    const sheet = await openVisits(config);
+    await sheet.addRows(rows);
+  } catch (error) {
+    visitsSheet = null;
+    console.error("[Visits] Could not record visits:", error, batch.length);
+  }
+}
+
+/**
  * Add a row to the Visits tab: this household has the site open, now, on
  * this kind of device. Rows are only ever added, so visits that arrive
- * together can't trip over each other.
+ * together can't trip over each other. The promise settles once the row is
+ * written (a few seconds later; see VISIT_BATCH_MS).
  *
  * Nothing a guest sees depends on this, so it never throws: a failure is
  * logged and the visit goes unrecorded. It does nothing for an email that
  * isn't on the Invites tab, or in dev without a sheet.
  */
-export async function recordVisit(email: string, device: string): Promise<void> {
+export function recordVisit(email: string, device: string): Promise<void> {
   const config = readConfig();
-  if (!config) return;
+  if (!config) return Promise.resolve();
 
-  try {
-    const record = await findInviteRecord(config, email);
-    if (!record) return;
-
-    const sheet = await openVisits(config);
-    await sheet.addRow({
-      Time: visitTime.format(new Date()),
-      Email: record.email,
-      Names: record.names.join(", "),
-      Device: device,
-    });
-  } catch (error) {
-    visitsSheet = null;
-    console.error("[Visits] Could not record a visit:", error);
-  }
+  waitingVisits.push({ time: visitTime.format(new Date()), email, device });
+  visitWrite ??= writeVisits(config);
+  return visitWrite;
 }
