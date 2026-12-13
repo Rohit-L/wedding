@@ -7,4 +7,6 @@ export default [
   route("wedding.ics", "routes/calendar.ts"),
   // Where the home page reports that a guest has it open (the Visits tab).
   route("visit", "routes/visit.ts"),
+  // The couple's own page: who has answered (lib/hosts.server.ts).
+  route("replies", "routes/replies.tsx"),
 ] satisfies RouteConfig;

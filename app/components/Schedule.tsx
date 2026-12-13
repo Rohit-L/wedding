@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 
 import { events, type WeddingEvent } from "~/data/wedding";
 import { BURGUNDY_PANEL } from "~/lib/panels";
+import { keepTogether } from "~/lib/typography";
 import { FadeIn } from "./FadeIn";
 import { Section } from "./Section";
 
@@ -83,7 +84,8 @@ export function Schedule() {
             <div>
               <h3 className="font-heroInitial text-3xl">
                 {group.heading}
-                <span className="ml-2 font-display text-base text-muted">· {group.sub}</span>
+                {/* The date stays whole: it goes to the next line as one piece. */}
+                <span className="ml-2 whitespace-nowrap font-display text-base text-muted">· {group.sub}</span>
               </h3>
               {/* Venue and attire are uniform within a day, shown once. */}
               {group.items[0].venue && (
@@ -109,7 +111,7 @@ export function Schedule() {
                     </h4>
                     {event.description && (
                       <p className="mt-2 font-description font-light text-muted">
-                        {event.description}
+                        {keepTogether(event.description)}
                       </p>
                     )}
                   </li>

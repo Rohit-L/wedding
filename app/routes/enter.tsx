@@ -9,6 +9,7 @@ import {
 
 import type { Route } from "./+types/enter";
 import { Monogram } from "~/components/Monogram";
+import "~/components/motion.css";
 import { openingPhotoLayers } from "~/data/openingPhotoPreview";
 import { couple, lockScreenImage } from "~/data/wedding";
 import {
@@ -127,11 +128,13 @@ export default function Enter() {
   // A recognised email redirects away from /enter: while that loads, the form
   // fades out over the photo (the home page's hero uses the same photo).
   const navigation = useNavigation();
-  const checking = navigation.state === "submitting";
   const unlocking =
     navigation.state !== "idle" &&
     navigation.location !== undefined &&
     navigation.location.pathname !== "/enter";
+  // The button keeps its "One moment…" while it fades with the form, so its
+  // words don't change back on the way out.
+  const checking = navigation.state === "submitting" || unlocking;
 
   return (
     <main
@@ -181,6 +184,20 @@ export default function Enter() {
       >
       <Form
         method="post"
+        // The home page arrives as a cross-fade from this one, where the
+        // browser can do that (see "Signing in" in motion.css): whatever is
+        // left of the form dissolves instead of being cut off.
+        viewTransition
+        // A phone's keyboard pushes this page up the screen. Putting it away
+        // as the email is sent lets the page settle back while the email is
+        // checked, so the photo is where the home page has it when the two
+        // cross-fade. (After a mistyped email the guest taps the field again
+        // to bring the keyboard back.)
+        onSubmit={() => {
+          if (document.activeElement instanceof HTMLElement) {
+            document.activeElement.blur();
+          }
+        }}
         // The theme variables are re-pointed to ivory here, as on the burgundy
         // panels, so the field and button below can use the same classes as
         // the RSVP form and come out light-on-dark.

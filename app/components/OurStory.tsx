@@ -629,9 +629,11 @@ export function OurStory({ refined = false }: { refined?: boolean }) {
 
   /**
    * Close the viewer; the carousel is already on the photo it was showing.
-   * The photo settles back into its card first, where it can.
+   * The photo settles back into its card first, where it can. `pulled` is
+   * where a finger has left the photo (see the pull-down effect below): it
+   * sets off from there.
    */
-  const closeViewer = useCallback(() => {
+  const closeFrom = useCallback((pulled?: string) => {
     const i = openRef.current;
     if (i === null || closing.current) return;
     window.clearTimeout(leaving.current?.timer);
@@ -648,6 +650,7 @@ export function OurStory({ refined = false }: { refined?: boolean }) {
     if (!box?.classList.contains("is-lifting") || !photo || !card) return done();
     // Measured at rest, so a lift still under way is dropped first.
     for (const running of photo.getAnimations()) running.cancel();
+    photo.style.transform = "";
     const to = liftFrom(card, photo, story[i].focus);
     if (!to) return done();
     closing.current = true;
@@ -663,13 +666,138 @@ export function OurStory({ refined = false }: { refined?: boolean }) {
       });
     }
     photo
-      .animate([{ transform: "none", clipPath: "inset(0px)" }, to], {
+      .animate([{ transform: pulled ?? "none", clipPath: "inset(0px)" }, to], {
         duration: LIFT_OUT_MS,
         easing: LIFT_EASE,
         fill: "forwards",
       })
       .finished.then(done, done);
   }, []);
+  const closeViewer = useCallback(() => closeFrom(), [closeFrom]);
+
+  /**
+   * Pull down to close, on a touch screen: the photo follows the finger and
+   * shrinks a little, and the year, caption and buttons fade as it goes
+   * (`--pull` in motion.css). Let go far enough down, or with a flick, and
+   * the photo settles back into its card from where it is; let go sooner and
+   * it returns to its place. One finger only, so pinching to zoom is left
+   * alone; not when the viewer has had to scroll (a phone on its side), where
+   * a drag scrolls it; and not for a guest who has asked for less motion.
+   */
+  const viewerUp = open !== null;
+  useEffect(() => {
+    const box = viewerRef.current;
+    if (!viewerUp || !box) return;
+    const onIphone = CSS.supports("-webkit-touch-callout", "none");
+    let start: { x: number; y: number } | null = null;
+    let pulling = false;
+    let dy = 0;
+    let transform = "";
+    // The finger's speed down the screen, in px per ms, over its last moves.
+    let speed = 0;
+    let last = { y: 0, at: 0 };
+
+    const place = (dx: number) => {
+      const photo = viewerPhotoRef.current;
+      if (!photo) return;
+      const p = Math.min(1, dy / (window.innerHeight * 0.45));
+      const s = 1 - 0.3 * p;
+      // The photo is scaled from its top-left corner (for the lift), so it is
+      // moved back by half of what it has lost: it shrinks about its centre.
+      const x = dx * 0.5 + ((1 - s) * photo.offsetWidth) / 2;
+      const y = dy + ((1 - s) * photo.offsetHeight) / 2;
+      transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${s.toFixed(4)})`;
+      photo.style.transform = transform;
+      box.style.setProperty("--pull", p.toFixed(3));
+      // An iPhone's viewer stays solid (app.css); elsewhere the carousel
+      // begins to show through.
+      if (!onIphone) {
+        box.style.backgroundColor = `rgb(18 6 10 / ${(0.94 * (1 - 0.45 * p)).toFixed(3)})`;
+      }
+    };
+
+    const putBack = () => {
+      const photo = viewerPhotoRef.current;
+      const texts = [...box.querySelectorAll<HTMLElement>("[data-viewer-text]")];
+      const faded = texts.map((el) => getComputedStyle(el).opacity);
+      const dark = getComputedStyle(box).backgroundColor;
+      box.style.removeProperty("--pull");
+      box.style.backgroundColor = "";
+      const timing = { duration: 320, easing: LIFT_EASE };
+      texts.forEach((el, i) => el.animate([{ opacity: faded[i] }, {}], timing));
+      box.animate([{ backgroundColor: dark }, {}], timing);
+      if (!photo) return;
+      photo.style.transform = "";
+      photo.animate([{ transform }, { transform: "none" }], timing);
+    };
+
+    const onStart = (e: TouchEvent) => {
+      start = null;
+      pulling = false;
+      if (e.touches.length !== 1 || closing.current || leaving.current) return;
+      if (!box.classList.contains("is-lifting")) return;
+      if (box.scrollHeight > box.clientHeight) return;
+      const touch = e.touches[0];
+      start = { x: touch.clientX, y: touch.clientY };
+    };
+    const onMove = (e: TouchEvent) => {
+      if (!start) return;
+      if (e.touches.length !== 1) {
+        // A second finger: this is a pinch.
+        if (pulling) putBack();
+        start = null;
+        pulling = false;
+        return;
+      }
+      // Nothing in the viewer scrolls, so a drag is ours from its first
+      // move (Safari only lets a drag be claimed then).
+      if (e.cancelable) e.preventDefault();
+      const touch = e.touches[0];
+      const dx = touch.clientX - start.x;
+      const down = touch.clientY - start.y;
+      if (!pulling) {
+        if (Math.abs(dx) < 8 && Math.abs(down) < 8) return;
+        if (down <= 0 || down < Math.abs(dx) * 1.5) {
+          start = null; // sideways or upwards: not a pull
+          return;
+        }
+        pulling = true;
+        last = { y: touch.clientY, at: e.timeStamp };
+        for (const running of viewerPhotoRef.current?.getAnimations() ?? []) {
+          running.cancel();
+        }
+      }
+      const dt = e.timeStamp - last.at;
+      if (dt > 0) {
+        speed = 0.6 * speed + 0.4 * ((touch.clientY - last.y) / dt);
+        last = { y: touch.clientY, at: e.timeStamp };
+      }
+      dy = Math.max(0, down);
+      place(dx);
+    };
+    const onEnd = () => {
+      if (!start) return;
+      const wasPulling = pulling;
+      start = null;
+      pulling = false;
+      if (!wasPulling) return;
+      if (dy > 110 || (dy > 40 && speed > 0.5)) closeFrom(transform);
+      else putBack();
+      dy = 0;
+      speed = 0;
+    };
+
+    box.addEventListener("touchstart", onStart, { passive: true });
+    box.addEventListener("touchmove", onMove, { passive: false });
+    box.addEventListener("touchend", onEnd);
+    box.addEventListener("touchcancel", onEnd);
+    return () => {
+      box.removeEventListener("touchstart", onStart);
+      box.removeEventListener("touchmove", onMove);
+      box.removeEventListener("touchend", onEnd);
+      box.removeEventListener("touchcancel", onEnd);
+    };
+  }, [viewerUp, closeFrom]);
 
   useEffect(() => {
     if (open === null) return;

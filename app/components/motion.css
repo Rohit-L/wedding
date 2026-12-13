@@ -15,6 +15,11 @@
 .story-card.is-lifted .story-art {
   opacity: 0;
 }
+/* Pulling the viewer's photo down to close it (OurStory.tsx): the year,
+   caption and buttons fade with how far it has been pulled. */
+.story-lightbox [data-viewer-text] {
+  opacity: calc(1 - var(--pull, 0) * 1.6);
+}
 
 /* The RSVP's accept / decline cards (RsvpForm.tsx): a tick at the right of
    the chosen card, drawn in as it is chosen (its stroke is one unit long,
@@ -318,5 +323,24 @@ input:checked + .rsvp-choice .rsvp-tick path {
 @media (prefers-reduced-motion: reduce) {
   .rsvp-send.is-sending .rsvp-send-words::after {
     transition: none;
+  }
+}
+
+/* Signing in (routes/enter.tsx): the home page cross-fades in over the
+   sign-in page. Both open with the same photo at the same size, so the photo
+   holds still and the form dissolves as the names are written in. The form's
+   own fade starts as soon as the email is recognised, but the home page can
+   arrive part-way through it; this carries it to the end. A browser without
+   view transitions changes page as before. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.7s;
+  animation-timing-function: ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

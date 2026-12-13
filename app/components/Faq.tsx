@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 
 import { faqs, type Faq as FaqEntry } from "~/data/wedding";
+import { keepTogether } from "~/lib/typography";
 import { FadeIn } from "./FadeIn";
 import { Section } from "./Section";
 
@@ -43,7 +44,7 @@ function FaqItem({ faq }: { faq: FaqEntry }) {
         onClick={() => setOpen((value) => !value)}
         className="flex w-full cursor-pointer items-center justify-between gap-4 py-5 text-left"
       >
-        <span className="font-medium">{faq.question}</span>
+        <span className="text-balance font-medium">{faq.question}</span>
         <span
           aria-hidden
           className={`text-2xl font-light leading-none text-accent transition-transform duration-300 ease-out ${
@@ -61,7 +62,7 @@ function FaqItem({ faq }: { faq: FaqEntry }) {
       >
         <div className="faq-panel-inner">
           <p className="max-w-[65ch] pb-5 font-description font-light text-muted">
-            {faq.answer}
+            {keepTogether(faq.answer)}
           </p>
         </div>
       </div>

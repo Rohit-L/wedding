@@ -866,3 +866,106 @@ export function recordVisit(email: string, device: string): Promise<void> {
   visitWrite ??= writeVisits(config);
   return visitWrite;
 }
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Replies: who has answered, for the couple's own page (routes/replies.tsx)
+   ────────────────────────────────────────────────────────────────────────── */
+
+/** Everyone invited, sorted by where their answer stands. Names only: no
+ * emails, meals or messages leave the server for this. */
+export type Replies = {
+  /** Each person who has accepted, in sheet order. */
+  accepted: string[];
+  /** Each person who has declined. */
+  declined: string[];
+  /** Households with someone still to answer: those people, and whether
+   * anyone in the household has opened the site (per the Visits tab). */
+  waiting: Array<{ names: string[]; opened: boolean }>;
+};
+
+export type RepliesResult =
+  | { status: "found"; replies: Replies }
+  | { status: "error"; message: string };
+
+/**
+ * Read where every invitation stands. READ-ONLY: it never writes to the
+ * sheet (unlike the page-load reads above it doesn't even add a missing
+ * header row; a tab that isn't set up yet just counts as empty).
+ */
+export async function readReplies(): Promise<RepliesResult> {
+  const config = readConfig();
+  if (!config) {
+    if (isProduction()) {
+      return {
+        status: "error",
+        message: "Google Sheets credentials are not configured.",
+      };
+    }
+    // Dev without a sheet: the sample household, nobody answered yet.
+    return {
+      status: "found",
+      replies: {
+        accepted: [],
+        declined: [],
+        waiting: [{ names: SAMPLE_GUESTS.map((g) => g.name), opened: false }],
+      },
+    };
+  }
+
+  try {
+    // A fresh copy of the guest list, not the minute-old one page loads use.
+    const invites = await loadInvites(config, 5_000);
+    const guests = await readTab(
+      config,
+      (opened) => opened.guestsSheet,
+      [],
+      "Guests",
+    );
+
+    // The emails that have opened the site. No Visits tab yet (nobody has
+    // opened it), or one that can't be read: nobody counts as having opened.
+    const openedBy = new Set<string>();
+    try {
+      const { doc } = await openDocCached(config);
+      const sheet = doc.sheetsByTitle[VISITS_TAB];
+      if (sheet) {
+        const visits = await readTab(config, () => sheet, [], "Visits");
+        for (const row of visits?.rows ?? []) {
+          const email = normalize(row.get("Email"));
+          if (email) openedBy.add(email);
+        }
+      }
+    } catch (error) {
+      console.error("[Replies] Could not read the Visits tab:", error);
+    }
+
+    const replies: Replies = { accepted: [], declined: [], waiting: [] };
+    for (const record of invites.values()) {
+      const invitees = record.names.map((name) => ({ name, email: record.email }));
+      const paired = pairWithResponses(
+        invitees,
+        responsesFor(guests?.rows ?? [], record.email),
+      );
+      const unanswered: string[] = [];
+      invitees.forEach((person, i) => {
+        const attending = parseAttending(paired[i]?.get("Attending"));
+        if (attending === "yes") replies.accepted.push(person.name);
+        else if (attending === "no") replies.declined.push(person.name);
+        else unanswered.push(person.name);
+      });
+      if (unanswered.length > 0) {
+        replies.waiting.push({
+          names: unanswered,
+          opened: openedBy.has(normalize(record.email)),
+        });
+      }
+    }
+    return { status: "found", replies };
+  } catch (error) {
+    console.error("[Replies] Failed to read the replies:", error);
+    return {
+      status: "error",
+      message: error instanceof Error ? error.message : "Unknown error",
+    };
+  }
+}

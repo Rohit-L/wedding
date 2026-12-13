@@ -148,6 +148,22 @@
     scroll-behavior: smooth;
   }
 
+  /* Line breaks. Headings and the short centred lines under them break into
+     lines of even length, and a paragraph doesn't leave one word alone on its
+     last line. A browser that knows neither breaks lines as it always has.
+     (Dates and times are kept whole separately: lib/typography.ts.) */
+  body {
+    text-wrap: pretty;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  .eyebrow,
+  .rise-lines {
+    text-wrap: balance;
+  }
+
   ::selection {
     background: rgb(var(--color-accent-soft));
     color: rgb(var(--color-ink));
