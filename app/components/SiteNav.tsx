@@ -58,10 +58,31 @@ const ALL_LINKS = [
  * swapped for the bare one (`tucked`), and the page runs under the clock
  * again; a new solid bar slides back in when the page is scrolled up.
  */
-export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
-  const links = showRegistry
-    ? ALL_LINKS
-    : ALL_LINKS.filter((link) => link.hash !== "#registry");
+export function SiteNav({
+  showRegistry = false,
+  home,
+  returnAfter = 8,
+  pages,
+}: {
+  showRegistry?: boolean;
+  /** Whether this page is laid out like the home page (hero photo first,
+   *  sections on the same page). Worked out from the address when not given;
+   *  the layouts being tried under /try say so themselves. */
+  home?: boolean;
+  /** How far the page must be scrolled back up, in pixels, before the bar
+   *  returns. A few by default; a layout that settles the page by itself
+   *  (under /try) asks for more, so that settling doesn't bring the bar back. */
+  returnAfter?: number;
+  /** Links to separate pages, in place of the links to this page's sections
+   *  (a layout under /try). The one for the page being read is marked. */
+  pages?: { to: string; label: string }[];
+}) {
+  const links = pages
+    ? // `hash` holds the page's address here: it is what marks a link.
+      pages.map((page) => ({ hash: page.to, label: page.label }))
+    : showRegistry
+      ? ALL_LINKS
+      : ALL_LINKS.filter((link) => link.hash !== "#registry");
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   // The menu's own screen, which on an iPhone opens a moment after the bar has
@@ -104,7 +125,7 @@ export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const { pathname } = useLocation();
-  const isHome = pathname === "/";
+  const isHome = home ?? pathname === "/";
   const inverted = scrolled || open || !isHome;
   // Whether the header is the solid bar or the bare one.
   const solid = inverted && !(tucked && hidden);
@@ -142,7 +163,7 @@ export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
       if (y < 120) {
         setHidden(false);
         lastY.current = y;
-      } else if (Math.abs(moved) > 8) {
+      } else if (moved > 8 || moved < -returnAfter) {
         if (performance.now() > holdUntil.current) setHidden(moved > 0);
         lastY.current = y;
       }
@@ -179,6 +200,11 @@ export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
   // the hero, the photo band or the closing screen).
   const [active, setActive] = useState<string | null>(null);
   useEffect(() => {
+    if (pages) {
+      // Separate pages: the page itself is what is being read.
+      setActive(pages.find((page) => page.to === pathname)?.to ?? null);
+      return;
+    }
     if (!isHome || !("IntersectionObserver" in window)) {
       setActive(null);
       return;
@@ -201,8 +227,10 @@ export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
       if (section) observer.observe(section);
     }
     return () => observer.disconnect();
-    // The Registry section comes and goes with `showRegistry`.
-  }, [isHome, showRegistry]);
+    // The Registry section comes and goes with `showRegistry`. `pages` is
+    // the same list on every render of a page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isHome, showRegistry, pathname]);
 
   const setMenu = (next: boolean) => {
     window.clearTimeout(layerTimer.current);
@@ -291,7 +319,7 @@ export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
     // `solid`: an iPhone or iPad swaps the header, and the line with it.
   }, [active, links.length, solid]);
 
-  const sectionTo = (hash: string) => (isHome ? hash : `/${hash}`);
+  const sectionTo = (hash: string) => (pages ? hash : isHome ? hash : `/${hash}`);
 
   return (
     <>
@@ -361,6 +389,9 @@ export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
             <li key={link.hash}>
               <Link
                 to={sectionTo(link.hash)}
+                // Between separate pages, the browser carries what the two
+                // pages share (the photo) across.
+                viewTransition={Boolean(pages)}
                 onClick={() => hold()}
                 // `.nav-link` (app.css): a thin line draws under the link on
                 // hover. The section being read is marked by the one line
@@ -395,6 +426,7 @@ export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
               <li key={link.hash} style={{ "--i": i } as React.CSSProperties}>
                 <Link
                   to={sectionTo(link.hash)}
+                  viewTransition={Boolean(pages)}
                   className="menu-link font-display"
                   // The section being read keeps its full ivory and the
                   // others step back, so the menu shows where you are. Over
