@@ -15,7 +15,7 @@ import { Analytics, type BeforeSendEvent } from "@vercel/analytics/react";
 import type { Route } from "./+types/root";
 import stylesheet from "./app.css?url";
 import { couple, heroImage, lockScreenImage, wedding } from "./data/wedding";
-import { glideTo } from "./lib/glide";
+import { announcePlacing, glideTo } from "./lib/glide";
 
 export const links: Route.LinksFunction = () => [
   // Every typeface is served from this site (see the @font-face rules at the
@@ -183,6 +183,10 @@ function ScrollToHash() {
       target.scrollIntoView({ behavior: "instant" });
     }
 
+    // The menu bar stays in view for this (SiteNav.tsx): the page is going
+    // to a section, whose top is left clear for the bar.
+    announcePlacing();
+
     // Only when the section itself has moved: one above the RSVP form stays
     // where it is, and is left alone.
     const top = () => target.getBoundingClientRect().top + window.scrollY;
@@ -196,6 +200,7 @@ function ScrollToHash() {
       const now = top();
       if (Math.abs(now - was) < 1) return;
       was = now;
+      announcePlacing();
       if (!gliding) target.scrollIntoView({ behavior: "instant" });
     });
     return () => {

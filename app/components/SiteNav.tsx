@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 
+import { PLACING } from "~/lib/glide";
 import { Monogram } from "./Monogram";
 // The word in the phone's bar rolling between Menu and Close (`.nav-roll`).
 import "./motion.css";
@@ -84,13 +85,23 @@ export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
   const lastY = useRef(0);
   const holdUntil = useRef(0);
   /** Keeps the bar in view while the page travels to a section. */
-  const hold = () => {
-    holdUntil.current = performance.now() + 1500;
+  const hold = (ms = 1500) => {
+    holdUntil.current = performance.now() + ms;
     setHidden(false);
   };
   // On an iPhone: the bar has finished sliding away and has been swapped for
   // the bare one (see the note above).
   const [tucked, setTucked] = useState(false);
+  // It also stays whenever the page is put at a section by something other
+  // than the guest's own scrolling — arriving from the sign-in page at
+  // /#rsvp, say — for long enough to cover the glide there (lib/glide.ts).
+  useEffect(() => {
+    const keep = () => hold(2500);
+    window.addEventListener(PLACING, keep);
+    return () => window.removeEventListener(PLACING, keep);
+    // `hold` only touches a ref and a state setter.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const { pathname } = useLocation();
   const isHome = pathname === "/";
   const inverted = scrolled || open || !isHome;
@@ -296,7 +307,7 @@ export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
             <li key={link.hash}>
               <Link
                 to={sectionTo(link.hash)}
-                onClick={hold}
+                onClick={() => hold()}
                 // `.nav-link` (app.css): a thin line draws under the link on
                 // hover, and stays under the section being read.
                 aria-current={active === link.hash ? "true" : undefined}

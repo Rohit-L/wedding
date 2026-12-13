@@ -1,4 +1,19 @@
 /**
+ * Sent on the window each time the page itself is put at a section (a link
+ * followed, or a section held in place while the page above it settles), as
+ * opposed to the guest scrolling. The menu bar listens, and stays in view:
+ * the section's top is left clear for it.
+ */
+export const PLACING = "page-placing";
+
+/** Says so now, and again on the next frame, for a listener that is only
+ *  just arriving with the page. */
+export function announcePlacing() {
+  window.dispatchEvent(new Event(PLACING));
+  requestAnimationFrame(() => window.dispatchEvent(new Event(PLACING)));
+}
+
+/**
  * Takes the page to a section in one eased movement, in place of the
  * browser's own smooth scroll: it starts and lands gently, and a long jump
  * takes a little longer than a short one without ever dragging. The section

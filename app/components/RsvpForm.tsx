@@ -16,6 +16,10 @@ const THANKS_PEN = penTimeline(thanksPen, { start: 900, msPerUnit: 0.75, pauseSc
 /** How long one step takes to fade out before the next takes its place, in
  *  ms; matches `.rsvp-swap` in app.css. */
 const SWAP_OUT_MS = 380;
+/** Where the height of a guest's form is remembered between visits, and how
+ *  long the room kept for the form takes to ease to its real height (ms). */
+const HELD_KEY = "rsvp-form-height";
+const HELD_EASE_MS = 500;
 /** How long the space takes to close up (or open) around the new step. */
 const SWAP_SIZE_MS = 900;
 
@@ -217,12 +221,74 @@ export function RsvpForm() {
     };
   }, [shown]);
 
+  // While the invitation is being found, the form's room is kept for it, so
+  // the rest of the page doesn't drop by a screen when the form arrives
+  // (`.rsvp-swap.is-opening` in motion.css holds about one guest's form).
+  // A guest who has been here before on this screen gets exactly the room
+  // their form took last time.
+  const held = useRef(0);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    try {
+      const last = JSON.parse(localStorage.getItem(HELD_KEY) ?? "null");
+      if (last?.width === window.innerWidth && last.height > 0) {
+        el.style.setProperty("--rsvp-hold", `${last.height}px`);
+      }
+    } catch {
+      // No storage (private browsing): the usual room is kept.
+    }
+    held.current = el.offsetHeight;
+  }, []);
+
+  // The first step arrives (the form, or a message that the look-up failed):
+  // whatever room was kept eases to the room it really needs.
+  const arrived = useRef(false);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el || shown === undefined || arrived.current) return;
+    arrived.current = true;
+    const from = held.current;
+    const to = el.offsetHeight;
+    if (shown.step === "form") {
+      try {
+        localStorage.setItem(HELD_KEY, JSON.stringify({ width: window.innerWidth, height: to }));
+      } catch {
+        // No storage: nothing is remembered.
+      }
+    }
+    if (
+      !from ||
+      Math.abs(to - from) < 2 ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+    const settle = () => {
+      el.style.height = "";
+      el.style.transition = "";
+      el.style.overflow = "";
+    };
+    el.style.overflow = "hidden";
+    el.style.height = `${from}px`;
+    void el.offsetHeight; // settle the starting point before easing from it
+    el.style.transition = `height ${HELD_EASE_MS}ms cubic-bezier(0.22, 1, 0.36, 1)`;
+    el.style.height = `${to}px`;
+    const timer = window.setTimeout(settle, HELD_EASE_MS + 50);
+    return () => {
+      window.clearTimeout(timer);
+      settle();
+    };
+  }, [shown]);
+
   return (
     <div
       ref={box}
       // Dimmed while a reply is on its way (not for the first look-up, when
       // nothing has been shown yet).
-      className={`rsvp-swap ${busy && shown !== undefined ? "is-waiting" : ""}`}
+      className={`rsvp-swap ${shown === undefined ? "is-opening" : ""} ${
+        busy && shown !== undefined ? "is-waiting" : ""
+      }`}
       aria-busy={busy || changingStep || undefined}
     >
       <div className="rsvp-swap-inner">

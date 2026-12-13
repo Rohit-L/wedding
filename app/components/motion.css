@@ -102,6 +102,19 @@ input:checked + .rsvp-choice .rsvp-tick path {
   }
 }
 
+/* While a guest's invitation is being found, the RSVP keeps the room one
+   guest's form takes (RsvpForm.tsx sets --rsvp-hold to what this guest's own
+   form took last time, where it knows), so the sections below it don't drop
+   by a screen when the form arrives. Whatever difference is left eases. */
+.rsvp-swap.is-opening {
+  min-height: var(--rsvp-hold, 47.5rem);
+}
+@media (min-width: 640px) {
+  .rsvp-swap.is-opening {
+    min-height: var(--rsvp-hold, 42.25rem);
+  }
+}
+
 /* The phone's bar (SiteNav.tsx): the word rolls between Menu and Close. The
    window is one line tall (the button's own line, so the word sits where it
    always did), with room around it for the word's soft shadow over the
