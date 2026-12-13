@@ -969,51 +969,51 @@ body:has(.gate-page) {
    exact wait to match the pen. */
 .hero-in-late { animation-delay: 0.9s; }
 
-/* The scroll cue (Hero.tsx): a thin line at the foot of the opening screen
-   with a light that runs down it, gone once the page is scrolled. It is
+/* The scroll cue (Hero.tsx): a thin chevron at the foot of the opening
+   screen that dips and returns, gone once the page is scrolled. It is
    placed from the top by the height of the visible screen (svh): the hero
    itself is taller than that on a phone, and its foot is out of sight. On
    phones it sits clear of the browser's toolbar. */
 .hero-cue {
   position: absolute;
   left: 50%;
-  top: calc(100svh - 2.75rem - env(safe-area-inset-bottom) - 1.5rem);
+  top: calc(100svh - 0.625rem - env(safe-area-inset-bottom) - 2.25rem);
   translate: -50% 0;
   pointer-events: none;
   transition: opacity 0.6s ease;
 }
 @media (min-width: 768px) {
   .hero-cue {
-    top: calc(100svh - 2.75rem - 2.25rem);
+    top: calc(100svh - 0.625rem - 2.75rem);
   }
 }
 .hero-cue.is-gone {
   opacity: 0;
 }
-.hero-cue-line {
-  position: relative;
+/* The chevron: wide, shallow and thin (the stroke keeps its width however
+   the mark is sized). It dips a little and comes back, growing brighter as
+   it goes down. */
+.hero-cue-mark {
   display: block;
-  width: 1px;
-  height: 2.75rem;
-  overflow: hidden;
-  background: rgb(var(--color-ivory) / 0.3);
+  width: 1.75rem;
+  height: 0.625rem;
+  overflow: visible;
+  fill: none;
+  stroke: rgb(var(--color-ivory));
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: hero-cue 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
-.hero-cue-line::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  top: 0;
-  height: 45%;
-  background: rgb(var(--color-ivory));
-  animation: hero-cue 2.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+.hero-cue-mark path {
+  vector-effect: non-scaling-stroke;
 }
 @keyframes hero-cue {
-  from { transform: translateY(-110%); }
-  65%, to { transform: translateY(230%); }
+  0%, 100% { transform: translateY(0); opacity: 0.8; }
+  50% { transform: translateY(0.4rem); opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero-cue-line::after { display: none; }
-  .hero-cue-line { background: rgb(var(--color-ivory) / 0.6); }
+  .hero-cue-mark { animation: none; opacity: 0.9; }
 }
 
 /* Script text written in by hand (Pen.tsx): the hero names, the RSVP

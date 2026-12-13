@@ -15,8 +15,8 @@ const NAMES = `${couple.partnerOne} & ${couple.partnerTwo}`;
 const PEN_FITS = heroPen.names === NAMES;
 
 /**
- * A thin line at the foot of the opening screen, with a light that runs down
- * it: there is more below (`.hero-cue` in app.css). It comes in after the
+ * A thin chevron at the foot of the opening screen that dips and returns:
+ * there is more below (`.hero-cue` in app.css). It comes in after the
  * names and date, leaves as soon as the page moves, and is back when the page
  * is at its top again. It keeps that to itself, so the first touch of the
  * page redraws this line and not the whole opening screen.
@@ -31,10 +31,16 @@ function ScrollCue() {
   }, []);
   return (
     <div aria-hidden className={`hero-cue ${scrolled ? "is-gone" : ""}`}>
+      {/* The span fades the chevron in; the chevron itself does the dipping
+          (one element can't run both animations). */}
       <span
-        className="hero-cue-line hero-in"
+        className="hero-in block"
         style={{ animationDelay: `${PEN_FITS ? PEN.end + CUE_WAIT : 2200}ms` }}
-      />
+      >
+        <svg viewBox="0 0 28 10" className="hero-cue-mark">
+          <path d="M1 1 14 9 27 1" />
+        </svg>
+      </span>
     </div>
   );
 }
