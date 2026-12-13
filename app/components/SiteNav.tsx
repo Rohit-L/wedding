@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 
 import { Monogram } from "./Monogram";
@@ -6,6 +6,10 @@ import { Monogram } from "./Monogram";
 /** How long the phone menu takes to fade out, in ms; matches `menu-out` in
  *  app.css. */
 const MENU_OUT_MS = 320;
+
+/** How long the bar takes to slide away, in ms; matches `.site-nav` in
+ *  app.css. */
+const NAV_OUT_MS = 450;
 
 const ALL_LINKS = [
   { hash: "#events", label: "Events" },
@@ -43,6 +47,12 @@ const ALL_LINKS = [
  * on an iPhone the header is a new element (`key`) each time it switches
  * between transparent and solid: with the solid one gone, the hero photo runs
  * under the clock again after the page has been scrolled and brought back.
+ *
+ * The same goes for the solid bar once it has slid away further down the
+ * page: left in place, it kept a cream strip behind the clock over the dark
+ * sections. So on an iPhone, once the bar has finished sliding away it too is
+ * swapped for the bare one (`tucked`), and the page runs under the clock
+ * again; a new solid bar slides back in when the page is scrolled up.
  */
 export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
   const links = showRegistry
@@ -76,9 +86,31 @@ export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
     holdUntil.current = performance.now() + 1500;
     setHidden(false);
   };
+  // On an iPhone: the bar has finished sliding away and has been swapped for
+  // the bare one (see the note above).
+  const [tucked, setTucked] = useState(false);
   const { pathname } = useLocation();
   const isHome = pathname === "/";
   const inverted = scrolled || open || !isHome;
+  // Whether the header is the solid bar or the bare one.
+  const solid = inverted && !(tucked && hidden);
+
+  useLayoutEffect(() => {
+    if (!ios) return;
+    if (!hidden) {
+      // Coming back: the new solid bar starts off the screen (it still has
+      // `nav-hidden` on this render, from `tucked`). Safari takes note of
+      // that, and then it is let go to slide in.
+      if (tucked) {
+        bar.current?.getBoundingClientRect();
+        setTucked(false);
+      }
+      return;
+    }
+    if (tucked) return;
+    const timer = window.setTimeout(() => setTucked(true), NAV_OUT_MS);
+    return () => window.clearTimeout(timer);
+  }, [hidden, tucked, ios]);
 
   useEffect(() => {
     const onScroll = () => {
@@ -195,7 +227,7 @@ export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
     <>
     <header
       ref={bar}
-      key={ios && !inverted ? "over-photo" : "bar"}
+      key={ios && !solid ? "over-photo" : "bar"}
       // Pages run edge to edge (viewport-fit=cover): keep the nav clear of a
       // phone's status bar / notch.
       style={{ paddingTop: "env(safe-area-inset-top)" }}
@@ -206,8 +238,8 @@ export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
       onFocus={() => setHidden(false)}
       className={`site-nav fixed inset-x-0 top-0 z-[900] ${
         open ? "menu-open " : ""
-      }${hidden && !open ? "nav-hidden " : ""}${
-        inverted
+      }${(hidden && !open) || tucked ? "nav-hidden " : ""}${
+        solid
           ? "border-b border-hairline bg-page"
           : "border-b border-transparent"
       }`}
