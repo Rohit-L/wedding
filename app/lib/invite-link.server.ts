@@ -12,24 +12,27 @@
  * builds the emails, and the site recognises them by making them again. It
  * cannot be turned back into the email, nor guessed for another household.
  *
- * The secret is the Google service account's private key, which the site and
- * the script must both already have in order to read the sheet at all; so
- * the two always agree with no extra setup. It does mean that replacing that
- * key retires every link already sent: a guest who opens an old one simply
- * lands on the sign-in page and types their email as before.
+ * The secret is the sheet's id (GOOGLE_SHEET_ID): the long unguessable part
+ * of the sheet's address, which the site and the script must both already
+ * have, and have the same, to be reading the same guest list at all. So the
+ * two always agree with no extra setup. (The service account's private key
+ * was tried first and doesn't work for this: an account can have several
+ * keys, and the site and a laptop needn't hold the same one.) Moving the
+ * guest list to another sheet retires every link already sent: a guest who
+ * opens an old one simply lands on the sign-in page and types their email as
+ * before.
  *
- * Like the email gate itself this is a privacy screen, not a lock: whoever
- * has the link is let in as that household, so forwarding the email forwards
- * the invitation.
+ * This asks no more of the id than the gate already does. Anyone who can see
+ * the sheet's id can see the sheet, and so every guest's email, which is all
+ * the sign-in page asks for. Like the gate itself it is a privacy screen, not
+ * a lock: whoever has a link is let in as that household, so forwarding the
+ * email forwards the invitation.
  */
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 /** What the codes are made with, or null where the sheet isn't set up. */
 export function inviteLinkSecret(): string | null {
-  const key = process.env.GOOGLE_PRIVATE_KEY;
-  // The same key can be stored with real line breaks or with "\n" written
-  // out (see readConfig in rsvp-store.server.ts); both must give one answer.
-  return key ? key.replace(/\\n/g, "\n").trim() : null;
+  return process.env.GOOGLE_SHEET_ID?.trim() || null;
 }
 
 /** The code for a household's email: 22 letters, digits, "-" and "_". */

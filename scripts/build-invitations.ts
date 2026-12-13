@@ -54,8 +54,8 @@ for (const row of await invites.getRows()) {
   households.set(id, household);
 }
 
-// What the links' codes are made with: the same key the site has (checked
-// above to be set).
+// What the links' codes are made with: the sheet's id, which the site has
+// too (checked above to be set).
 const secret = inviteLinkSecret()!;
 const linkFor = (address: string) => `${SITE}${invitePath(address, secret)}#rsvp`;
 
@@ -99,7 +99,7 @@ if (first) {
         ? `Checked with ${SITE}: it recognises the links.`
         : `WARNING: ${SITE} did not recognise a link (it answered ${answer.status}). ` +
             "Guests would land on the sign-in page. Either the site isn't deployed with " +
-            "invitation links yet, or it has a different GOOGLE_PRIVATE_KEY from the one here.",
+            "invitation links yet, or it reads a different sheet (GOOGLE_SHEET_ID) from the one here.",
     );
   } catch (error) {
     console.log(`Couldn't reach ${SITE} to check the links: ${error instanceof Error ? error.message : error}`);

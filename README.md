@@ -74,10 +74,10 @@ only reads the sheet. It then asks the live site whether it recognises one of
 the links and says so; send nothing until it does.
 
 A link carries a code, never the email. The code is worked out from the email
-and the Google service account's private key (`GOOGLE_PRIVATE_KEY`), so the
-site and the script agree as long as they use the same key, and nothing is
-stored. Replacing that key retires every link already sent; a guest with an
-old link simply lands on the sign-in page and types their email. The RSVP
+and the sheet's id (`GOOGLE_SHEET_ID`), so the site and the script agree as
+long as they read the same sheet, and nothing is stored. Moving the guest list
+to another sheet retires every link already sent; a guest with an old link
+simply lands on the sign-in page and types their email. The RSVP
 confirmation email uses the same link. See
 [`app/lib/invite-link.server.ts`](app/lib/invite-link.server.ts).
 
