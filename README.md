@@ -59,6 +59,31 @@ local dev.
 Without Google Sheets configured, local dev accepts any email (as the sample
 invite, registry shown); production refuses to let anyone in.
 
+### Invitation links
+
+Guests don't have to type their email at all if they arrive by the link in
+their invitation. Each household has its own link, which signs them in:
+
+```
+npx tsx --env-file=.env scripts/build-invitations.ts
+```
+
+builds one invitation email per household in `emails/out/` (git-ignored), each
+with that household's link, plus `invitations.csv` listing them. The script
+only reads the sheet. It then asks the live site whether it recognises one of
+the links and says so; send nothing until it does.
+
+A link carries a code, never the email. The code is worked out from the email
+and the Google service account's private key (`GOOGLE_PRIVATE_KEY`), so the
+site and the script agree as long as they use the same key, and nothing is
+stored. Replacing that key retires every link already sent; a guest with an
+old link simply lands on the sign-in page and types their email. The RSVP
+confirmation email uses the same link. See
+[`app/lib/invite-link.server.ts`](app/lib/invite-link.server.ts).
+
+Whoever has a link is let in as that household, so forwarding the invitation
+forwards access, just as telling someone the email would.
+
 ## RSVP: invites & guests → Google Sheet
 
 A guest has already entered **the email address their invitation was sent

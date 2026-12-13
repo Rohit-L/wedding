@@ -9,6 +9,7 @@ import type { GuestEntry, RsvpActionData } from "~/components/RsvpForm";
 import { mealOptions } from "~/data/wedding";
 import { requireCheckedGuest } from "~/lib/auth.server";
 import { sendRsvpConfirmation } from "~/lib/email.server";
+import { inviteLinkSecret, invitePath } from "~/lib/invite-link.server";
 import { lookupInvite, saveInviteRsvp } from "~/lib/rsvp-store.server";
 
 /** Sanity cap on submitted party size — real invites are far smaller. */
@@ -39,10 +40,15 @@ async function answerRsvp(
 
   if (intent === "lookup") return handleLookup(email);
   if (intent === "submit") {
-    // The link in the confirmation email: the RSVP section of this same
-    // site's home page. Behind the host's proxy the request can read as plain
-    // http, so force https everywhere but local dev.
-    const rsvpUrl = new URL("/#rsvp", request.url);
+    // The link in the confirmation email: the household's own link to the
+    // RSVP section of this same site, which opens without signing in again
+    // (invite-link.server.ts). Behind the host's proxy the request can read
+    // as plain http, so force https everywhere but local dev.
+    const secret = inviteLinkSecret();
+    const rsvpUrl = new URL(
+      secret ? `${invitePath(email, secret)}#rsvp` : "/#rsvp",
+      request.url,
+    );
     if (!["localhost", "127.0.0.1", "[::1]"].includes(rsvpUrl.hostname)) {
       rsvpUrl.protocol = "https:";
     }

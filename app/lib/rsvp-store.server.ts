@@ -47,6 +47,7 @@ import { JWT } from "google-auth-library";
 
 import type { GuestEntry } from "~/components/RsvpForm";
 import { mealOptions } from "~/data/wedding";
+import { inviteKey, inviteLinkSecret, sameKey } from "~/lib/invite-link.server";
 
 /** Tab 1 columns — all written by the app on submit. "Name" and "Email" are
  * copied from the person's Invites row. */
@@ -471,6 +472,47 @@ export async function findInvite(email: string): Promise<InviteResult> {
     };
   } catch (error) {
     console.error("[Invites] Failed to check the invite list:", error);
+    return {
+      status: "error",
+      message: error instanceof Error ? error.message : "Unknown error",
+    };
+  }
+}
+
+/**
+ * Find the invitation a household's own link belongs to (the `k` code in the
+ * link; see invite-link.server.ts). The code is compared against each
+ * household on the Invites tab, which is a hundred or so cheap checks.
+ */
+export async function findInviteByKey(key: string): Promise<InviteResult> {
+  const config = readConfig();
+  const secret = inviteLinkSecret();
+  // Without a sheet there are no households to match (dev lets any email in
+  // through the form instead).
+  if (!config || !secret || !/^[\w-]{22}$/.test(key)) {
+    return { status: "not-found" };
+  }
+
+  try {
+    const match = (invites: Map<string, InviteRecord>) => {
+      for (const record of invites.values()) {
+        if (sameKey(inviteKey(record.email, secret), key)) return record;
+      }
+      return undefined;
+    };
+    // As for an email: look again once if it isn't on the copy in memory, for
+    // a household only just added to the tab.
+    const record =
+      match(await loadInvites(config)) ??
+      match(await loadInvites(config, 5_000));
+    if (!record) return { status: "not-found" };
+    return {
+      status: "found",
+      email: record.email,
+      showRegistry: record.showRegistry,
+    };
+  } catch (error) {
+    console.error("[Invites] Failed to check an invitation link:", error);
     return {
       status: "error",
       message: error instanceof Error ? error.message : "Unknown error",

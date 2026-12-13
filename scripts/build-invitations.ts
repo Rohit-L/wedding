@@ -7,14 +7,23 @@
  * Everyone who shares an email address on the Invites tab is one household,
  * greeted together ("Dear Sophia and Rohit,"). Each household gets an .html
  * and .txt file in emails/out/ (named after its email), plus invitations.csv
- * listing every email and greeting. emails/out/ is git-ignored: it holds your
- * guests' names and emails.
+ * listing every email, greeting and link. emails/out/ is git-ignored: it
+ * holds your guests' names and emails.
+ *
+ * Each invitation carries the household's own link to the RSVP, which opens
+ * the site without signing in (app/lib/invite-link.server.ts). When it has
+ * built them, the script asks the live site whether it recognises one of the
+ * links, and says so; if it doesn't, the links would only bring guests to
+ * the sign-in page, so sort that out before sending.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { JWT } from "google-auth-library";
 import { GoogleSpreadsheet } from "google-spreadsheet";
 
 import { invitationGreeting } from "../app/lib/invitation-greeting";
+import { inviteLinkSecret, invitePath } from "../app/lib/invite-link.server";
+
+const SITE = "https://rohitsophia.com";
 
 const email = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
 const key = process.env.GOOGLE_PRIVATE_KEY?.replace(/\\n/g, "\n");
@@ -45,20 +54,54 @@ for (const row of await invites.getRows()) {
   households.set(id, household);
 }
 
+// What the links' codes are made with: the same key the site has (checked
+// above to be set).
+const secret = inviteLinkSecret()!;
+const linkFor = (address: string) => `${SITE}${invitePath(address, secret)}#rsvp`;
+
 const escapeHtml = (v: string) =>
   v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const html = readFileSync("emails/invitation.html", "utf8");
 const text = readFileSync("emails/invitation.txt", "utf8");
 
 mkdirSync("emails/out", { recursive: true });
-const csv = ['"Email","Greeting","Names"'];
+const csv = ['"Email","Greeting","Names","Link"'];
 for (const { email: address, names } of households.values()) {
   const greeting = invitationGreeting(names);
+  const link = linkFor(address);
   const file = address.toLowerCase().replace(/[^a-z0-9@._-]/g, "_");
-  writeFileSync(`emails/out/${file}.html`, html.replaceAll("{{GREETING}}", escapeHtml(greeting)));
-  writeFileSync(`emails/out/${file}.txt`, text.replaceAll("{{GREETING}}", greeting));
-  csv.push([address, greeting, names.join("; ")].map((v) => `"${v.replace(/"/g, '""')}"`).join(","));
+  writeFileSync(
+    `emails/out/${file}.html`,
+    html.replaceAll("{{GREETING}}", escapeHtml(greeting)).replaceAll("{{LINK}}", escapeHtml(link)),
+  );
+  writeFileSync(
+    `emails/out/${file}.txt`,
+    text.replaceAll("{{GREETING}}", greeting).replaceAll("{{LINK}}", link),
+  );
+  csv.push(
+    [address, greeting, names.join("; "), link].map((v) => `"${v.replace(/"/g, '""')}"`).join(","),
+  );
 }
 writeFileSync("emails/out/invitations.csv", csv.join("\n") + "\n");
 
-console.log(`Built ${households.size} invitations in emails/out/ (open invitations.csv to see every greeting).`);
+console.log(`Built ${households.size} invitations in emails/out/ (open invitations.csv to see every greeting and link).`);
+
+// Does the live site recognise these links? It answers a link it knows by
+// sending the guest on to the home page, and one it doesn't with the sign-in
+// page. One household's link is enough to tell: they are all made the same way.
+const first = households.values().next().value;
+if (first) {
+  try {
+    const answer = await fetch(linkFor(first.email).replace(/#.*$/, ""), { redirect: "manual" });
+    const sentOn = answer.status >= 300 && answer.status < 400 && answer.headers.get("location") === "/";
+    console.log(
+      sentOn
+        ? `Checked with ${SITE}: it recognises the links.`
+        : `WARNING: ${SITE} did not recognise a link (it answered ${answer.status}). ` +
+            "Guests would land on the sign-in page. Either the site isn't deployed with " +
+            "invitation links yet, or it has a different GOOGLE_PRIVATE_KEY from the one here.",
+    );
+  } catch (error) {
+    console.log(`Couldn't reach ${SITE} to check the links: ${error instanceof Error ? error.message : error}`);
+  }
+}

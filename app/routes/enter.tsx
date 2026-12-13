@@ -17,7 +17,7 @@ import {
   redirectIfSignedIn,
   safeRedirect,
 } from "~/lib/auth.server";
-import { findInvite } from "~/lib/rsvp-store.server";
+import { findInvite, findInviteByKey } from "~/lib/rsvp-store.server";
 
 type ActionData = { error: string; email: string } | undefined;
 
@@ -36,6 +36,27 @@ export function meta() {
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
+  // A household's own link from their invitation email (`?k=…`, see
+  // lib/invite-link.server.ts): it signs them in with no typing, whoever was
+  // signed in on this browser before. The #section the link ends in never
+  // reaches the server; the browser carries it over the redirect by itself.
+  // A link that isn't recognised (or a sheet that can't be read) just shows
+  // the form below.
+  const key = new URL(request.url).searchParams.get("k");
+  if (key) {
+    const invite = await findInviteByKey(key);
+    if (invite.status === "found") {
+      throw redirect("/", {
+        headers: {
+          "Set-Cookie": await createGuestCookie(
+            invite.email,
+            invite.showRegistry,
+          ),
+        },
+      });
+    }
+  }
+
   await redirectIfSignedIn(request);
   return null;
 }
@@ -88,7 +109,9 @@ export async function action({ request }: Route.ActionArgs): Promise<ActionData 
   const section =
     /^#[\w-]{1,40}$/.test(hash) && !target.includes("#") ? hash : "";
   return redirect(target + section, {
-    headers: { "Set-Cookie": await createGuestCookie(invite.email) },
+    headers: {
+      "Set-Cookie": await createGuestCookie(invite.email, invite.showRegistry),
+    },
   });
 }
 

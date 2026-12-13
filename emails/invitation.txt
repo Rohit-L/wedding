@@ -13,8 +13,8 @@ Lake Como, Italy
 
 Please visit our website for the full schedule, travel and hotel details, and dress code. You can RSVP for everyone in your party on the website by March 1, 2027.
 
-RSVP: https://rohitsophia.com/#rsvp
-(Sign in with the email address this invitation was sent to, and you can respond for each guest in your party.)
+RSVP: {{LINK}}
+(This link is yours: it opens your invitation, where you can respond for each guest in your party.)
 
 With love,
 Sophia & Rohit

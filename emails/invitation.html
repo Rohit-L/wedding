@@ -11,7 +11,9 @@
 </head>
 <!--
   Wedding invitation email. Before sending, replace {{GREETING}} for each
-  household, e.g. "Dear The Patel Family," or "Dear Priya and Dev,".
+  household, e.g. "Dear The Patel Family," or "Dear Priya and Dev,", and
+  {{LINK}} with that household's own link to the RSVP, which opens the site
+  without signing in (scripts/build-invitations.ts does both).
   The links and images use https://rohitsophia.com. The images load from /email/
   on the site (the files are in public/email/) and only appear once the site
   has been deployed with them.
@@ -73,14 +75,14 @@
               <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto 14px auto;">
                 <tr>
                   <td align="center" bgcolor="#48111e" style="background-color:#48111e;">
-                    <a href="https://rohitsophia.com/#rsvp" style="display:inline-block;padding:16px 46px;font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-weight:500;font-size:15px;letter-spacing:4px;text-transform:uppercase;color:#f4ece4;text-decoration:none;">
+                    <a href="{{LINK}}" style="display:inline-block;padding:16px 46px;font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-weight:500;font-size:15px;letter-spacing:4px;text-transform:uppercase;color:#f4ece4;text-decoration:none;">
                       RSVP
                     </a>
                   </td>
                 </tr>
               </table>
               <p style="margin:0 0 44px 0;font-family:'Nunito Sans',Helvetica,Arial,sans-serif;font-weight:300;font-size:13px;line-height:1.7;color:#7a6a63;">
-                Sign in with the email address this invitation was sent to, and you can respond for each guest in your party.
+                This link is yours: it opens your invitation, where you can respond for each guest in your party.
               </p>
 
               <p style="margin:0 0 10px 0;font-family:'Nunito Sans',Helvetica,Arial,sans-serif;font-weight:300;font-size:15px;line-height:1.7;color:#33312b;">
