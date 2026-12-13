@@ -3,6 +3,10 @@ import { Link, useLocation } from "react-router";
 
 import { Monogram } from "./Monogram";
 
+/** How long the phone menu takes to fade out, in ms; matches `menu-out` in
+ *  app.css. */
+const MENU_OUT_MS = 320;
+
 const ALL_LINKS = [
   { hash: "#events", label: "Events" },
   { hash: "#dress-code", label: "Dress Code" },
@@ -50,6 +54,9 @@ export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
   // turned dark (see the menu below).
   const [layer, setLayer] = useState(false);
   const layerTimer = useRef<number | undefined>(undefined);
+  // On the way out the menu's screen stays a moment to fade (`.is-closing`
+  // in app.css) before it is taken away.
+  const [closing, setClosing] = useState(false);
   // The nav eases in with the hero when the page opens — but not again each
   // time an iPhone swaps the header.
   const [intro, setIntro] = useState(true);
@@ -154,10 +161,18 @@ export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
   const setMenu = (next: boolean) => {
     window.clearTimeout(layerTimer.current);
     setOpen(next);
-    if (next && ios) {
-      layerTimer.current = window.setTimeout(() => setLayer(true), 100);
+    if (next) {
+      setClosing(false);
+      if (ios) layerTimer.current = window.setTimeout(() => setLayer(true), 100);
+      else setLayer(true);
+    } else if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setLayer(false);
     } else {
-      setLayer(next);
+      setClosing(true);
+      layerTimer.current = window.setTimeout(() => {
+        setLayer(false);
+        setClosing(false);
+      }, MENU_OUT_MS);
     }
   };
   useEffect(() => () => window.clearTimeout(layerTimer.current), []);
@@ -257,7 +272,7 @@ export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
           layer is up. */}
       {open && <div aria-hidden className="menu-foot md:hidden" />}
       {layer && (
-        <div className="menu-layer md:hidden">
+        <div className={`menu-layer md:hidden ${closing ? "is-closing" : ""}`}>
           <ul id="mobile-menu" className="menu-list">
             {links.map((link, i) => (
               <li key={link.hash} style={{ "--i": i } as React.CSSProperties}>

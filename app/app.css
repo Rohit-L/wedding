@@ -672,7 +672,8 @@
    FAQ — answers ease open and closed. The grid row animates between 0fr and
    1fr (so the height follows the answer's own length); the answer also fades
    and settles into place, and stays out of reach of keyboards and screen
-   readers while closed.
+   readers while closed. The RSVP form's dietary field opens the same way
+   when a guest accepts.
    ────────────────────────────────────────────────────────────────────────── */
 .faq-panel {
   display: grid;
@@ -1185,6 +1186,15 @@ body:has(.gate-page) {
 }
 @keyframes menu-in {
   from { opacity: 0; }
+}
+/* Closing: the menu's screen fades away over the page (SiteNav.tsx keeps it
+   that long), instead of vanishing. */
+@keyframes menu-out {
+  to { opacity: 0; }
+}
+.menu-layer.is-closing {
+  animation: menu-out 0.32s ease-in forwards;
+  pointer-events: none;
 }
 @keyframes menu-item {
   from {

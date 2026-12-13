@@ -417,9 +417,13 @@ function GuestFormStep({
               {errors[`g${i}-attending`]}
             </ErrorText>
 
-            {/* Dietary restrictions, only when accepting */}
-            {guest.attending === "yes" && (
-              <div className="mt-6 space-y-6">
+            {/* Dietary restrictions, only when accepting. The field is always
+                in the form and eases open (`.faq-panel` in app.css, as the
+                FAQ's answers do); while shut it cannot be seen or reached,
+                and the server ignores it for anyone not attending. */}
+            <div className={`faq-panel ${guest.attending === "yes" ? "is-open" : ""}`}>
+              <div className="faq-panel-inner">
+              <div className="space-y-6 pt-6">
                 <div>
                   <label htmlFor={`guest-${i}-dietary`} className={labelClass}>
                     Dietary restrictions{" "}
@@ -437,7 +441,8 @@ function GuestFormStep({
                   />
                 </div>
               </div>
-            )}
+              </div>
+            </div>
           </fieldset>
           </FadeIn>
         ))}
