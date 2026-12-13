@@ -68,6 +68,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
             (iOS 27.3) recolours the cream sections dark gray on a phone in
             dark mode. Also declared in app.css. */}
         <meta name="color-scheme" content="light only" />
+        {/* A private site: search engines are asked not to list any page of
+            it, nor to follow its links. Here, not in a route's own `meta`,
+            so that it is on every page; vercel.json sends the same as a
+            header, which also covers the photos and other files. There is
+            deliberately no robots.txt forbidding crawlers: one that cannot
+            read a page never sees this, and may list the bare address. */}
+        <meta name="robots" content="noindex, nofollow" />
         <Meta />
         {/* The card shown when the link is shared by text or chat: the
             couple's monogram and names on near-black (public/og.jpg). It says
