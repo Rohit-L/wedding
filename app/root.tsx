@@ -10,6 +10,8 @@ import {
   useNavigationType,
 } from "react-router";
 
+import { Analytics, type BeforeSendEvent } from "@vercel/analytics/react";
+
 import type { Route } from "./+types/root";
 import stylesheet from "./app.css?url";
 import { couple, heroImage, lockScreenImage, wedding } from "./data/wedding";
@@ -287,6 +289,18 @@ function WarmHomePage() {
   return null;
 }
 
+/**
+ * Vercel Web Analytics reports each page view's address. Nothing after the
+ * "?" goes with it, so anything a link ever carries there (a sign-in
+ * destination today) stays on this site. The counts are anonymous: Vercel is
+ * never told which guest is looking.
+ */
+function withoutQuery(event: BeforeSendEvent): BeforeSendEvent {
+  const url = new URL(event.url);
+  url.search = "";
+  return { ...event, url: url.toString() };
+}
+
 export default function App() {
   // Anchor links scroll smoothly (`html.smooth-scroll` in app.css), but not
   // until the first page has loaded and its scroll position is restored.
@@ -311,6 +325,9 @@ export default function App() {
       <ScrollToHash />
       <KeepPlaceOnReload />
       <WarmHomePage />
+      {/* Page views, devices and countries, in the Vercel dashboard. In
+          development it only logs to the console. */}
+      <Analytics beforeSend={withoutQuery} />
       <Outlet />
     </>
   );
