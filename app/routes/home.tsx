@@ -37,7 +37,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         <Travel />
         <Rsvp light={!showRegistry} />
         <PhotoBand
-          src="/images/terrace_steps.jpg"
+          src="/images/terrace_steps.webp"
           alt="The couple walking hand in hand down the wide stone steps of a terrace, in black and white"
           // The couple are small and right of centre: keep them in the crop
           // on narrow screens.

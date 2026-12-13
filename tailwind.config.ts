@@ -49,7 +49,6 @@ export default {
           "sans-serif",
         ],
         sans: [
-          '"Urbanist"',
           "ui-sans-serif",
           "system-ui",
           "sans-serif",

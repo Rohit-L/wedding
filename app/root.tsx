@@ -21,13 +21,13 @@ export const links: Route.LinksFunction = () => [
     href: "https://fonts.gstatic.com",
     crossOrigin: "anonymous",
   },
-  // Urbanist (countdown) + Cormorant Garamond (display) + Libre Baskerville
-  // (body).
+  // Cormorant Garamond (display) + Libre Baskerville (body) + Nunito Sans
+  // (descriptions).
   // The couple's names (hero and email gate pages) use a self-hosted font
   // (see app.css) since it isn't on Google Fonts.
   {
     rel: "stylesheet",
-    href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Nunito+Sans:wght@300&family=Urbanist:ital,wght@0,100..900;1,100..900&display=swap",
+    href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Nunito+Sans:wght@300&display=swap",
   },
   { rel: "stylesheet", href: stylesheet },
   // The names' font: fetch it straight away (the email gate does this too,
