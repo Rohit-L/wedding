@@ -41,7 +41,7 @@ export default {
         heroNames: ['"Chandia"', "cursive"],
         // Decorative initial capitals in the hero names.
         heroInitial: ['"Manstein"', "cursive"],
-        // Delicate sans for descriptive paragraph text (use with font-extralight).
+        // Delicate sans for descriptive paragraph text (use with font-light).
         description: [
           '"Nunito Sans"',
           "ui-sans-serif",
