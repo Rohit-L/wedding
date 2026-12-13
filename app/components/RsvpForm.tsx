@@ -309,7 +309,9 @@ export function RsvpForm() {
             key={shown.guests.map((g) => g.name).join("|")}
             data={shown}
             fetcher={fetcher}
-            busy={busy}
+            // Still "sending" while the form fades out for the thank-you, so
+            // the line under Send RSVP runs on to its end (below).
+            busy={busy || changingStep}
           />
         ) : (
           <FadeIn eager>
@@ -572,9 +574,20 @@ function GuestFormStep({
         </FormErrorBanner>
 
         <div className="flex flex-col items-center gap-4">
-          <button type="submit" disabled={busy} className="btn btn-ghost">
-            {busy ? "Sending…" : "Send RSVP"}
+          {/* The words stay as they are while the reply is on its way: a
+              thin line draws out beneath them, and runs to its end as the
+              thank-you arrives (`.rsvp-send` in motion.css). A screen
+              reader is told in words. */}
+          <button
+            type="submit"
+            disabled={busy}
+            className={`btn btn-ghost rsvp-send ${busy ? "is-sending" : ""}`}
+          >
+            <span className="rsvp-send-words">Send RSVP</span>
           </button>
+          <span role="status" className="sr-only">
+            {busy ? "Sending your RSVP…" : ""}
+          </span>
         </div>
       </div>
       </FadeIn>

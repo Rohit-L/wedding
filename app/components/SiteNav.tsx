@@ -3,7 +3,8 @@ import { Link, useLocation } from "react-router";
 
 import { PLACING } from "~/lib/glide";
 import { Monogram } from "./Monogram";
-// The word in the phone's bar rolling between Menu and Close (`.nav-roll`).
+// The word in the phone's bar rolling between Menu and Close (`.nav-roll`)
+// and the line under the desktop links (`.nav-marker`).
 import "./motion.css";
 
 /** How long the phone menu takes to fade out, in ms; matches `menu-out` in
@@ -244,6 +245,52 @@ export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
+  // One line under the desktop links marks the section being read, and
+  // slides from link to link as the page moves on (`.nav-marker` in
+  // motion.css). Where no section is being read it draws back; the next one
+  // is then drawn in under its own link, without sliding there.
+  const list = useRef<HTMLUListElement>(null);
+  const marker = useRef<HTMLLIElement>(null);
+  useLayoutEffect(() => {
+    const place = () => {
+      const line = marker.current;
+      const row = list.current;
+      if (!line || !row) return;
+      const link = active
+        ? row.querySelector<HTMLElement>(`[data-hash="${active}"]`)
+        : null;
+      const box = link?.getBoundingClientRect();
+      if (!link || !box || !box.width) {
+        line.classList.remove("is-on");
+        return;
+      }
+      const from = row.getBoundingClientRect();
+      // Not under the tracking after the last letter.
+      const tracking = parseFloat(getComputedStyle(link).letterSpacing) || 0;
+      const put = () => {
+        line.style.transform = `translate(${box.left - from.left}px, ${box.bottom - from.top - 1}px)`;
+        line.style.width = `${box.width - tracking}px`;
+      };
+      if (line.classList.contains("is-on")) put();
+      else {
+        line.style.transition = "none";
+        put();
+        line.getBoundingClientRect();
+        line.style.transition = "";
+        line.classList.add("is-on");
+      }
+    };
+    place();
+    window.addEventListener("resize", place);
+    let live = true;
+    document.fonts?.ready.then(() => live && place());
+    return () => {
+      live = false;
+      window.removeEventListener("resize", place);
+    };
+    // `solid`: an iPhone or iPad swaps the header, and the line with it.
+  }, [active, links.length, solid]);
+
   const sectionTo = (hash: string) => (isHome ? hash : `/${hash}`);
 
   return (
@@ -302,15 +349,24 @@ export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
         </button>
 
         {/* Desktop links, centered */}
-        <ul className="col-start-2 hidden items-center gap-6 whitespace-nowrap md:flex">
+        <ul
+          ref={list}
+          // The colour here is the travelling line's (it is drawn in the
+          // current colour); the links set their own.
+          className={`nav-marked relative col-start-2 hidden items-center gap-6 whitespace-nowrap transition-colors md:flex ${
+            inverted ? "text-ink" : "text-ivory"
+          }`}
+        >
           {links.map((link) => (
             <li key={link.hash}>
               <Link
                 to={sectionTo(link.hash)}
                 onClick={() => hold()}
                 // `.nav-link` (app.css): a thin line draws under the link on
-                // hover, and stays under the section being read.
+                // hover. The section being read is marked by the one line
+                // below, which travels between the links.
                 aria-current={active === link.hash ? "true" : undefined}
+                data-hash={link.hash}
                 className={`nav-link text-xs font-medium uppercase tracking-[0.14em] transition-colors ${
                   inverted ? "text-ink hover:text-accent" : "text-ivory hover:text-page"
                 }`}
@@ -319,6 +375,7 @@ export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
               </Link>
             </li>
           ))}
+          <li ref={marker} aria-hidden className="nav-marker" />
         </ul>
       </nav>
     </header>
