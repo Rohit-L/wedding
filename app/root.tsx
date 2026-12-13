@@ -15,21 +15,19 @@ import stylesheet from "./app.css?url";
 import { couple, heroImage, lockScreenImage, wedding } from "./data/wedding";
 
 export const links: Route.LinksFunction = () => [
-  { rel: "preconnect", href: "https://fonts.googleapis.com" },
+  // Every typeface is served from this site (see the @font-face rules at the
+  // top of app.css): Cormorant Garamond (display), Libre Baskerville (body),
+  // Nunito Sans (descriptions), and the two the couple's names use.
+  { rel: "stylesheet", href: stylesheet },
+  // The body typeface: fetch it alongside the stylesheet instead of after it,
+  // since every page opens with words set in it.
   {
-    rel: "preconnect",
-    href: "https://fonts.gstatic.com",
+    rel: "preload",
+    href: "/fonts/libre-baskerville-latin.woff2",
+    as: "font",
+    type: "font/woff2",
     crossOrigin: "anonymous",
   },
-  // Cormorant Garamond (display) + Libre Baskerville (body) + Nunito Sans
-  // (descriptions).
-  // The couple's names (hero and email gate pages) use a self-hosted font
-  // (see app.css) since it isn't on Google Fonts.
-  {
-    rel: "stylesheet",
-    href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Nunito+Sans:wght@300&display=swap",
-  },
-  { rel: "stylesheet", href: stylesheet },
   // The names' font: fetch it straight away (the email gate does this too,
   // so it is already cached when the home page opens) instead of waiting for
   // the stylesheet to say the hero needs it.
