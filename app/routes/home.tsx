@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { data } from "react-router";
 
 import type { Route } from "./+types/home";
@@ -32,8 +33,32 @@ export async function action({ request }: Route.ActionArgs) {
   return handleRsvpAction(request);
 }
 
+/** How long a browser waits before reporting another visit. */
+const VISIT_GAP_MS = 30 * 60 * 1000;
+const VISIT_KEY = "visit-reported-at";
+
+/**
+ * Tells the server that this household has the site open, for the sheet's
+ * Visits tab (routes/visit.ts). It is sent in the background once the page is
+ * up, and at most once every half hour per browser, so reloading or coming
+ * back to the tab doesn't count again.
+ */
+function useVisitSignal() {
+  useEffect(() => {
+    try {
+      const last = Number(window.localStorage.getItem(VISIT_KEY)) || 0;
+      if (Date.now() - last < VISIT_GAP_MS) return;
+      window.localStorage.setItem(VISIT_KEY, String(Date.now()));
+    } catch {
+      // No storage (a private window, say): report this visit anyway.
+    }
+    navigator.sendBeacon?.("/visit");
+  }, []);
+}
+
 export default function Home({ loaderData }: Route.ComponentProps) {
   const { showRegistry } = loaderData;
+  useVisitSignal();
   return (
     <>
       <SiteNav showRegistry={showRegistry} />

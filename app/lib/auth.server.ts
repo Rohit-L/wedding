@@ -146,6 +146,12 @@ export async function requireGuestForPage(
   return requireCheckedGuest(request);
 }
 
+/** The email in the request's sign-in cookie, or null. It is not checked
+ * against the Invites tab here. */
+export async function signedInEmail(request: Request): Promise<string | null> {
+  return (await getSession(request)).get("email") ?? null;
+}
+
 /**
  * Validates a user-supplied post-sign-in destination: only same-site absolute
  * paths are allowed (no `//evil.example` protocol-relative escapes).

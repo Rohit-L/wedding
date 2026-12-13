@@ -97,6 +97,13 @@ rows are updated in place. `Attending`/`Meal`/`Dietary` are per-guest;
 rows); `Timestamp` records when the household last responded. Someone with no
 row on the Guests tab simply hasn't responded yet.
 
+The site also keeps a **Visits** tab, which it adds itself the first time a
+guest opens the site. It is a log: one row per visit, newest at the bottom,
+with `Time` (New York time), `Email`, `Names` and `Device`. A visit is counted
+when a signed-in guest opens the home page, at most once every half hour per
+browser, so reloading doesn't add rows. The site only ever adds rows here; to
+start afresh, delete the rows (or the whole tab) and it begins again.
+
 Responses are matched to people by email + name. If you rename someone on the
 Invites tab after they've responded, their next submission adds a new row
 under the new name and the old row is left for you to delete — the site never

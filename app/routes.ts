@@ -5,4 +5,6 @@ export default [
   route("enter", "routes/enter.tsx"),
   // The wedding as a calendar entry, for the "Add to calendar" links.
   route("wedding.ics", "routes/calendar.ts"),
+  // Where the home page reports that a guest has it open (the Visits tab).
+  route("visit", "routes/visit.ts"),
 ] satisfies RouteConfig;

@@ -1,9 +1,14 @@
 /**
  * Server-only guest list and RSVP persistence, backed by a Google Sheet with
- * two tabs:
+ * two tabs, found by position:
  *
  *   Tab 1 — Guests:  Timestamp | Name | Email | Attending | Meal | Dietary | Song | Message
  *   Tab 2 — Invites: Full Name | Email | Show Registry
+ *
+ * and a third the site adds for itself, by name, the first time a guest opens
+ * the site (see recordVisit at the end of this file):
+ *
+ *   Visits: Time | Email | Names | Device   (one row per visit)
  *
  * The couple maintains ONLY the Invites tab: one row per invited person. The
  * Email ties a household together — everyone sharing an email is one
@@ -215,7 +220,7 @@ async function openDoc(config: SheetsConfig) {
     );
   }
 
-  return { guestsSheet, invitesSheet };
+  return { doc, guestsSheet, invitesSheet };
 }
 
 /** Open the doc and both tabs, validating each tab's header row. */
@@ -596,5 +601,78 @@ export async function saveInviteRsvp(
       status: "error",
       message: error instanceof Error ? error.message : "Unknown error",
     };
+  }
+}
+
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Visits: who has opened the site, and when
+   ────────────────────────────────────────────────────────────────────────── */
+
+/** The Visits tab — written entirely by the app: a log with one row per
+ * visit, newest at the bottom. "Time" is New York time, written so the sheet
+ * reads it as a date. */
+const VISITS_TAB = "Visits";
+const VISIT_HEADERS = ["Time", "Email", "Names", "Device"] as const;
+
+/** "2027-01-05 19:42:10", New York time. */
+const visitTime = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: "America/New_York",
+  dateStyle: "short",
+  timeStyle: "medium",
+});
+
+/** The Visits tab, kept between requests so a visit is a single write with
+ * nothing read first; dropped again if a call on it fails (say the tab was
+ * renamed). */
+let visitsSheet: GoogleSpreadsheetWorksheet | null = null;
+
+async function openVisits(
+  config: SheetsConfig,
+): Promise<GoogleSpreadsheetWorksheet> {
+  if (visitsSheet) return visitsSheet;
+  const { doc } = await openDoc(config);
+  let sheet = doc.sheetsByTitle[VISITS_TAB];
+  if (sheet) {
+    await ensureHeaders(sheet, VISIT_HEADERS, VISIT_HEADERS, "Visits");
+  } else {
+    // Added after the tabs the couple already has, so Guests and Invites
+    // keep their places.
+    sheet = await doc.addSheet({
+      title: VISITS_TAB,
+      headerValues: [...VISIT_HEADERS],
+    });
+  }
+  visitsSheet = sheet;
+  return sheet;
+}
+
+/**
+ * Add a row to the Visits tab: this household has the site open, now, on
+ * this kind of device. Rows are only ever added, so visits that arrive
+ * together can't trip over each other.
+ *
+ * Nothing a guest sees depends on this, so it never throws: a failure is
+ * logged and the visit goes unrecorded. It does nothing for an email that
+ * isn't on the Invites tab, or in dev without a sheet.
+ */
+export async function recordVisit(email: string, device: string): Promise<void> {
+  const config = readConfig();
+  if (!config) return;
+
+  try {
+    const record = await findInviteRecord(config, email);
+    if (!record) return;
+
+    const sheet = await openVisits(config);
+    await sheet.addRow({
+      Time: visitTime.format(new Date()),
+      Email: record.email,
+      Names: record.names.join(", "),
+      Device: device,
+    });
+  } catch (error) {
+    visitsSheet = null;
+    console.error("[Visits] Could not record a visit:", error);
   }
 }
