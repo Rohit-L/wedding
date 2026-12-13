@@ -138,3 +138,59 @@ input:checked + .rsvp-choice .rsvp-tick path {
     transition: none;
   }
 }
+
+/* The closing screen's photo (Closing.tsx) pushes in very slowly towards the
+   villa once the screen is in view, as the opening photo does at the top of
+   the page. It starts from the crop it has always had. The screen is in view
+   when the sign-off's block has been revealed. */
+.closing-photo {
+  transform-origin: 52% 62%;
+}
+.closing:has(.reveal-pen.is-visible) .closing-photo {
+  transform: scale(1.07);
+  transition: transform 22s cubic-bezier(0.15, 0.5, 0.3, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .closing:has(.reveal-pen.is-visible) .closing-photo {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* A number that rolls up into place (Roll.tsx): each digit is a strip of 0–9
+   behind a window one line tall, resting on 0 until the block around it is
+   revealed and then sliding to its digit (--digit), the last digit first and
+   the ones to its left a beat behind (--place). The window is as wide as the
+   digit it ends on; the others pass through it centred, and may overhang its
+   sides a little on the way. On the closing screen it waits for the pen, as
+   the line it sits in does (--closing-after). */
+.roll {
+  display: inline-flex;
+}
+.roll-digit {
+  position: relative;
+  display: block;
+  overflow: hidden; /* for browsers without the two lines below */
+  overflow-x: visible;
+  overflow-y: clip;
+}
+.roll-strip {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  translate: -50% 0;
+}
+.reveal.is-visible .roll-strip {
+  transform: translateY(calc(var(--digit) * -10%));
+  transition: transform 1.5s cubic-bezier(0.22, 1, 0.36, 1)
+    calc(var(--closing-after, 0s) + 0.15s + var(--place) * 0.09s);
+}
+@media (prefers-reduced-motion: reduce) {
+  .roll-strip {
+    transform: translateY(calc(var(--digit) * -10%));
+    transition: none !important;
+  }
+}

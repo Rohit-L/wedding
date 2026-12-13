@@ -7,6 +7,9 @@ import { AddToCalendar } from "./AddToCalendar";
 import { FadeIn } from "./FadeIn";
 import { Monogram } from "./Monogram";
 import { PenText, penTimeline } from "./Pen";
+import { Roll } from "./Roll";
+// The photo's slow push-in (`.closing-photo`).
+import "./motion.css";
 
 // The sign-off is written in by hand once it scrolls into view (Pen.tsx).
 // Times in ms.
@@ -21,10 +24,13 @@ const SIGN_OFF = "See you in Como";
  * The photo is Villa Pizzo on the lake, shown in black and white and darkened
  * a little so the light text reads over it.
  *
- * The photo fills the screen and stays still. On phones it is cropped at the
- * sides to the villa itself; on wide screens it is pinned to its top edge, so
- * the hillside above the villa is in view and the words sit over that, well
- * clear of the menu bar above and the roof below.
+ * The photo fills the screen. On phones it is cropped at the sides to the
+ * villa itself; on wide screens it is pinned to its top edge, so the hillside
+ * above the villa is in view and the words sit over that, well clear of the
+ * menu bar above and the roof below. Once the screen is in view the photo
+ * pushes in very slowly towards the villa, as the opening photo does
+ * (`.closing-photo` in motion.css), and the number of days rolls up into
+ * place (Roll.tsx).
  */
 export function Closing() {
   // The line under the sign-off (lib/countdown.ts). Worked out in the browser
@@ -53,7 +59,7 @@ export function Closing() {
         alt=""
         loading="lazy"
         decoding="async"
-        className="absolute inset-0 h-full w-full object-cover object-[52%_55%] brightness-[0.72] grayscale"
+        className="closing-photo absolute inset-0 h-full w-full object-cover object-[52%_55%] brightness-[0.72] grayscale"
       />
       {/* Darker over the top half, where the words sit, down to the villa's
           roof; lighter over the villa itself. */}
@@ -79,7 +85,9 @@ export function Closing() {
         <div aria-hidden className="closing-rule mx-auto mt-4 h-px w-12 bg-ivory/70 md:mt-5" />
         {line && (
           <p className="closing-after mt-3 text-balance text-[0.875rem] uppercase leading-[1.6] tracking-[0.2em] text-ivory [text-shadow:0_1px_2px_rgb(0_0_0/0.7),0_0_16px_rgb(0_0_0/0.6)] md:mt-5 md:text-lg md:tracking-[0.22em]">
-            {line.text}
+            {/* "279 days to go": the number rolls, the words are plain. */}
+            <Roll value={/^\d+/.exec(line.text)?.[0] ?? ""} />
+            {line.text.replace(/^\d+/, "")}
           </p>
         )}
         {/* Saves the wedding days to the guest's calendar; left out once the

@@ -15,6 +15,7 @@ import { Analytics, type BeforeSendEvent } from "@vercel/analytics/react";
 import type { Route } from "./+types/root";
 import stylesheet from "./app.css?url";
 import { couple, heroImage, lockScreenImage, wedding } from "./data/wedding";
+import { glideTo } from "./lib/glide";
 
 export const links: Route.LinksFunction = () => [
   // Every typeface is served from this site (see the @font-face rules at the
@@ -180,20 +181,27 @@ function ScrollToHash() {
       // it was. Only a fresh visit to a link with a #section goes to it.
       if (!first || arrivalType() !== "navigate") return;
       target.scrollIntoView({ behavior: "instant" });
-    } else {
-      target.scrollIntoView();
     }
 
     // Only when the section itself has moved: one above the RSVP form stays
     // where it is, and is left alone.
     const top = () => target.getBoundingClientRect().top + window.scrollY;
     let was = top();
-    return whilePageSettles(() => {
+    // A link in the page (the menu's, say) glides there (lib/glide.ts), and
+    // the glide follows the section itself; the page is held to it only once
+    // the glide is over.
+    let gliding = navigationType !== "POP";
+    const stopGlide = gliding ? glideTo(target, () => (gliding = false)) : () => {};
+    const stopHolding = whilePageSettles(() => {
       const now = top();
       if (Math.abs(now - was) < 1) return;
       was = now;
-      target.scrollIntoView({ behavior: "instant" });
+      if (!gliding) target.scrollIntoView({ behavior: "instant" });
     });
+    return () => {
+      stopGlide();
+      stopHolding();
+    };
   }, [hash, key, navigationType]);
   return null;
 }

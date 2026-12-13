@@ -22,6 +22,12 @@ const VIEWER_MIN_PHOTO = 160;
 const LIFT_IN_MS = 620;
 const LIFT_OUT_MS = 460;
 const LIFT_EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+/** In the viewer, one year gives way to the next: the photo slips out the way
+ *  the row is travelling and the next one arrives from the other side. How
+ *  long each half takes (ms), and how far the photo travels (px). */
+const GLIDE_OUT_MS = 170;
+const GLIDE_IN_MS = 460;
+const GLIDE_PX = 36;
 
 const mod = (a: number, m: number) => ((a % m) + m) % m;
 const pad = (v: number) => String(v).padStart(2, "0");
@@ -537,11 +543,43 @@ export function OurStory({ refined = false }: { refined?: boolean }) {
   };
 
   // ── full-size viewer ──
+  /** A step to another year under way in the viewer: which way, and the
+   *  year it will land on (a second press while the photo is leaving goes
+   *  one further). */
+  const leaving = useRef<{ dir: 1 | -1; to: number; timer: number } | null>(null);
+  /** Which side the next photo is to arrive from, once it is in the page. */
+  const arriving = useRef<1 | -1 | 0>(0);
   const stepViewer = useCallback((dir: 1 | -1) => {
-    if (closing.current) return;
+    const from = openRef.current;
+    if (closing.current || from === null) return;
     liftOwed.current = false;
-    setOpen((i) => (i === null ? i : (i + dir + N) % N));
+    const photo = viewerPhotoRef.current;
+    const caption = viewerRef.current?.querySelector("[data-viewer-caption]");
+    if (!photo || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setOpen(mod(from + dir, N));
+      return;
+    }
+    if (leaving.current) {
+      leaving.current.to = mod(leaving.current.to + dir, N);
+      leaving.current.dir = dir;
+      return;
+    }
+    const step = { dir, to: mod(from + dir, N), timer: 0 };
+    leaving.current = step;
+    photo.animate([{ opacity: 0, transform: `translateX(${-dir * GLIDE_PX}px)` }], {
+      duration: GLIDE_OUT_MS,
+      easing: "cubic-bezier(0.4, 0, 1, 1)",
+      fill: "forwards",
+    });
+    caption?.animate([{ opacity: 0 }], { duration: GLIDE_OUT_MS, fill: "forwards" });
+    step.timer = window.setTimeout(() => {
+      leaving.current = null;
+      arriving.current = step.dir;
+      setOpen(step.to);
+    }, GLIDE_OUT_MS);
   }, []);
+  // A step still waiting when the viewer goes is dropped.
+  useEffect(() => () => window.clearTimeout(leaving.current?.timer), []);
 
   // Keep the carousel underneath on the photo the viewer is showing, so it
   // turns with each Prev / Next instead of catching up when the viewer closes.
@@ -596,6 +634,9 @@ export function OurStory({ refined = false }: { refined?: boolean }) {
   const closeViewer = useCallback(() => {
     const i = openRef.current;
     if (i === null || closing.current) return;
+    window.clearTimeout(leaving.current?.timer);
+    leaving.current = null;
+    arriving.current = 0;
     const done = () => {
       closing.current = false;
       setOpen(null);
@@ -611,6 +652,7 @@ export function OurStory({ refined = false }: { refined?: boolean }) {
     if (!to) return done();
     closing.current = true;
     for (const el of box.querySelectorAll("[data-viewer-text]")) {
+      for (const running of el.getAnimations()) running.cancel();
       el.animate([{ opacity: 0 }], { duration: 160, fill: "forwards" });
     }
     if (!CSS.supports("-webkit-touch-callout", "none")) {
@@ -676,6 +718,26 @@ export function OurStory({ refined = false }: { refined?: boolean }) {
     if (liftOwed.current && viewerPhotoRef.current?.complete) {
       liftOwed.current = false;
       playLift(open);
+    }
+    // The next year's photo and caption arrive, from the side the row is
+    // travelling towards.
+    const dir = arriving.current;
+    arriving.current = 0;
+    const photo = viewerPhotoRef.current;
+    if (dir && photo) {
+      const caption = viewerRef.current?.querySelector("[data-viewer-caption]");
+      for (const running of photo.getAnimations()) running.cancel();
+      for (const running of caption?.getAnimations() ?? []) running.cancel();
+      photo.animate(
+        [{ opacity: 0, transform: `translateX(${dir * GLIDE_PX}px)` }, { opacity: 1, transform: "none" }],
+        { duration: GLIDE_IN_MS, easing: LIFT_EASE },
+      );
+      caption?.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: GLIDE_IN_MS,
+        delay: 60,
+        easing: "ease-out",
+        fill: "backwards",
+      });
     }
     window.addEventListener("resize", fitViewer);
     return () => window.removeEventListener("resize", fitViewer);
@@ -891,10 +953,12 @@ export function OurStory({ refined = false }: { refined?: boolean }) {
 
             {/* Caption plate: engraved year, hairline, then the story. */}
             <h3 data-viewer-text className="mt-6 font-display text-base uppercase tracking-[0.3em]">
-              {viewing.year}
+              {/* The year rolls over from one photo to the next, as it does
+                  beside the carousel. */}
+              <RollingYear year={viewing.year} />
             </h3>
             <div aria-hidden data-viewer-text className="mx-auto mt-3 h-px w-10 bg-[rgb(224_213_205/0.5)]" />
-            <p data-viewer-text className="mx-auto mt-4 max-w-[50ch] font-description font-light">
+            <p data-viewer-text data-viewer-caption className="mx-auto mt-4 max-w-[50ch] font-description font-light">
               {viewing.caption}
             </p>
 
