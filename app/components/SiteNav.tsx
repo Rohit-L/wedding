@@ -2,6 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 
 import { Monogram } from "./Monogram";
+// The word in the phone's bar rolling between Menu and Close (`.nav-roll`).
+import "./motion.css";
 
 /** How long the phone menu takes to fade out, in ms; matches `menu-out` in
  *  app.css. */
@@ -209,6 +211,16 @@ export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
   };
   useEffect(() => () => window.clearTimeout(layerTimer.current), []);
 
+  // The word in the phone's bar rolls from Menu to Close and back, like the
+  // year in Our Story (`.nav-roll` in motion.css). It follows `open` a frame
+  // behind: an iPhone swaps the header when the menu opens over the photo,
+  // and the new one has to be seen with the old word before it can roll.
+  const [word, setWord] = useState(open);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setWord(open));
+    return () => cancelAnimationFrame(frame);
+  }, [open]);
+
   // Escape closes the open menu.
   useEffect(() => {
     if (!open) return;
@@ -269,7 +281,12 @@ export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
                   : "text-ivory [text-shadow:0_1px_10px_rgb(0_0_0/45%)]"
             }`}
           >
-            {open ? "Close" : "Menu"}
+            <span aria-hidden className={`nav-roll ${word ? "is-close" : ""}`}>
+              <span className="nav-roll-strip">
+                <span>Menu</span>
+                <span>Close</span>
+              </span>
+            </span>
           </span>
         </button>
 

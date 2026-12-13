@@ -35,30 +35,39 @@ export function Schedule() {
     const drawn = lists.map(() => 0);
     for (const list of lists) list.dataset.scrollDraw = "";
 
-    const update = () => {
+    // The events still to arrive. Once every rule is drawn and every event
+    // has arrived there is nothing left to do, and the page is no longer
+    // followed.
+    const waiting = lists.map((list) => [...list.children]);
+    const stop = () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+    function update() {
       const tip = window.innerHeight * 0.9;
+      // Every position is read before anything is changed, so the page is
+      // laid out once per scroll and not once per day.
+      const rects = lists.map((list) => list.getBoundingClientRect());
+      const reached = waiting.map((items) =>
+        items.filter((item) => item.getBoundingClientRect().top < tip),
+      );
       lists.forEach((list, i) => {
-        const rect = list.getBoundingClientRect();
+        const rect = rects[i];
         if (!rect.height) return;
         const now = Math.min(1, Math.max(0, (tip - rect.top) / rect.height));
         if (now > drawn[i]) {
           drawn[i] = now;
           list.style.setProperty("--draw", now.toFixed(4));
         }
-        for (const item of list.children) {
-          if (!item.classList.contains("is-reached") && item.getBoundingClientRect().top < tip) {
-            item.classList.add("is-reached");
-          }
-        }
+        for (const item of reached[i]) item.classList.add("is-reached");
+        waiting[i] = waiting[i].filter((item) => !reached[i].includes(item));
       });
-    };
+      if (drawn.every((d) => d >= 1) && waiting.every((items) => !items.length)) stop();
+    }
     update();
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
-    return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
+    return stop;
   }, []);
 
   return (

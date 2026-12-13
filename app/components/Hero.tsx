@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { heroPen } from "~/data/heroPen";
+import { openingPhotoLayers } from "~/data/openingPhotoPreview";
 import { couple, heroImage, wedding } from "~/data/wedding";
 import { PenSvg, penTimeline } from "./Pen";
 
@@ -13,13 +14,14 @@ const NAMES = `${couple.partnerOne} & ${couple.partnerTwo}`;
 // The strokes only fit the exact text they were traced from.
 const PEN_FITS = heroPen.names === NAMES;
 
-export function Hero() {
-  const nameRef = useRef<HTMLHeadingElement>(null);
-  const dateRef = useRef<HTMLParagraphElement>(null);
-  const [dateFontSize, setDateFontSize] = useState<number | null>(null);
-
-  // The scroll cue at the foot of the screen leaves as soon as the page
-  // moves, and is back when the page is at its top again.
+/**
+ * A thin line at the foot of the opening screen, with a light that runs down
+ * it: there is more below (`.hero-cue` in app.css). It comes in after the
+ * names and date, leaves as soon as the page moves, and is back when the page
+ * is at its top again. It keeps that to itself, so the first touch of the
+ * page redraws this line and not the whole opening screen.
+ */
+function ScrollCue() {
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -27,6 +29,20 @@ export function Hero() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+  return (
+    <div aria-hidden className={`hero-cue ${scrolled ? "is-gone" : ""}`}>
+      <span
+        className="hero-cue-line hero-in"
+        style={{ animationDelay: `${PEN_FITS ? PEN.end + CUE_WAIT : 2200}ms` }}
+      />
+    </div>
+  );
+}
+
+export function Hero() {
+  const nameRef = useRef<HTMLHeadingElement>(null);
+  const dateRef = useRef<HTMLParagraphElement>(null);
+  const [dateFontSize, setDateFontSize] = useState<number | null>(null);
 
   // Keep the date/location line's rendered width proportional to the names'
   // width: measure how much width the date text produces per pixel of
@@ -76,13 +92,14 @@ export function Hero() {
       className="hero-screen relative z-0 flex min-h-screen flex-col items-center overflow-hidden px-6 pb-20 pt-28 text-center text-ivory"
       style={{ textShadow: "0 2px 20px rgb(0 0 0 / 35%)", backgroundColor: "#33312b" }}
     >
-      {/* Full-bleed photo. The gradient is a second background layer, so it
-          shows through as an elegant placeholder until heroImage is set. */}
+      {/* Full-bleed photo. Behind it sit a tiny, blurred preview of the same
+          photo, which is there from the first instant, and a plain warm grey
+          in case there is no photo (openingPhotoLayers). */}
       <div
         aria-hidden
         className="screen-photo hero-zoom absolute inset-x-0 top-0 -z-20 bg-cover bg-[position:49%_center]"
         style={{
-          backgroundImage: `${heroImage ? `url(${JSON.stringify(heroImage)}), ` : ""}linear-gradient(160deg, #6b6558, #33312b)`,
+          backgroundImage: openingPhotoLayers(heroImage),
         }}
       />
       {/* Darkening scrim so light text stays legible over any photo. */}
@@ -149,15 +166,7 @@ export function Hero() {
         </p>
       </div>
 
-      {/* A thin line at the foot of the opening screen, with a light that
-          runs down it: there is more below (`.hero-cue` in app.css). It
-          comes in after the names and date. */}
-      <div aria-hidden className={`hero-cue ${scrolled ? "is-gone" : ""}`}>
-        <span
-          className="hero-cue-line hero-in"
-          style={{ animationDelay: `${PEN_FITS ? PEN.end + CUE_WAIT : 2200}ms` }}
-        />
-      </div>
+      <ScrollCue />
     </section>
   );
 }

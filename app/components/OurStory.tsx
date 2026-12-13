@@ -5,6 +5,8 @@ import { BURGUNDY_PANEL } from "~/lib/panels";
 import { useReveal } from "./FadeIn";
 // Styles for the refined look only (everything under `.story-refined`).
 import "./OurStory.refined.css";
+// The photo lifting out of the carousel into the viewer (`.is-lifting`).
+import "./motion.css";
 
 const N = story.length;
 /** Below this width the year and caption stack above the photos (see app.css). */
@@ -14,6 +16,12 @@ const CARD_RATIO = 4 / 3;
 const FALLBACK_UNIT = 1200;
 /** The viewer's photo never shrinks below this height (px); it scrolls instead. */
 const VIEWER_MIN_PHOTO = 160;
+
+/** The viewer's photo lifts out of the carousel and settles back into it:
+ *  how long each way takes (ms), and how it eases. */
+const LIFT_IN_MS = 620;
+const LIFT_OUT_MS = 460;
+const LIFT_EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 
 const mod = (a: number, m: number) => ((a % m) + m) % m;
 const pad = (v: number) => String(v).padStart(2, "0");
@@ -71,6 +79,48 @@ function cardAt(cards: (HTMLButtonElement | null)[], x: number, y: number) {
     if (i >= 0) return i;
   }
   return -1;
+}
+
+/**
+ * Where the viewer's photo has to be put, and how much of it shown, for it to
+ * lie exactly over a card's photo in the carousel: the card shows the photo
+ * cropped to fill it (around `focus`), the viewer shows all of it. Returns
+ * null when either can't be measured.
+ */
+function liftFrom(
+  card: HTMLElement,
+  photo: HTMLImageElement,
+  focus?: string,
+): { transform: string; clipPath: string } | null {
+  const art = card.querySelector("img");
+  const nw = photo.naturalWidth;
+  const nh = photo.naturalHeight;
+  if (!art || !nw || !nh) return null;
+  const c = card.getBoundingClientRect(); // what shows of the card's photo
+  const a = art.getBoundingClientRect(); // the box the card's photo fills
+  const to = photo.getBoundingClientRect(); // the viewer's photo, at rest
+  if (!c.width || !a.width || !to.width || !to.height) return null;
+  const [px, py] = (focus ?? "50% 50%")
+    .split(/\s+/)
+    .map((v) => (Number.isFinite(parseFloat(v)) ? parseFloat(v) / 100 : 0.5));
+  // The whole photo as the card draws it, most of it out of sight.
+  const cover = Math.max(a.width / nw, a.height / nh);
+  const w = nw * cover;
+  const h = nh * cover;
+  const left = a.left + (a.width - w) * px;
+  const top = a.top + (a.height - h) * (py ?? 0.5);
+  const sx = w / to.width;
+  const sy = h / to.height;
+  const inset = [
+    (c.top - top) / sy,
+    (left + w - c.right) / sx,
+    (top + h - c.bottom) / sy,
+    (c.left - left) / sx,
+  ].map((v) => `${round(Math.max(0, v))}px`);
+  return {
+    transform: `translate(${round(left - to.left)}px, ${round(top - to.top)}px) scale(${sx}, ${sy})`,
+    clipPath: `inset(${inset.join(" ")})`,
+  };
 }
 
 const DIGITS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
@@ -185,6 +235,13 @@ export function OurStory({ refined = false }: { refined?: boolean }) {
   const [open, setOpen] = useState<number | null>(null);
   const openRef = useRef(open);
   openRef.current = open;
+  // The viewer's photo lifts out of the carousel when it opens and settles
+  // back when it closes (see playLift). `lift` is whether this viewer does
+  // (not for a guest who has asked for less motion); the refs are a lift
+  // still owed to a photo that had not arrived, and a close under way.
+  const [lift, setLift] = useState(false);
+  const liftOwed = useRef(false);
+  const closing = useRef(false);
 
   // Fade the text out, swap it, fade it back in.
   useEffect(() => {
@@ -461,6 +518,10 @@ export function OurStory({ refined = false }: { refined?: boolean }) {
    * a moment later, by which time Safari has picked the dark up.
    */
   const openViewer = (i: number) => {
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setLift(!still);
+    liftOwed.current = !still;
+    closing.current = false;
     document.documentElement.classList.add("story-open");
     if (CSS.supports("-webkit-touch-callout", "none")) {
       window.setTimeout(() => setOpen(i), 100);
@@ -477,6 +538,8 @@ export function OurStory({ refined = false }: { refined?: boolean }) {
 
   // ── full-size viewer ──
   const stepViewer = useCallback((dir: 1 | -1) => {
+    if (closing.current) return;
+    liftOwed.current = false;
     setOpen((i) => (i === null ? i : (i + dir + N) % N));
   }, []);
 
@@ -488,11 +551,82 @@ export function OurStory({ refined = false }: { refined?: boolean }) {
     goToRef.current(open);
   }, [open]);
 
-  /** Close the viewer; the carousel is already on the photo it was showing. */
+  const viewerRef = useRef<HTMLDivElement>(null);
+  const viewerPhotoRef = useRef<HTMLImageElement>(null);
+
+  /**
+   * The photo lifts out of the carousel: the viewer's photo starts exactly
+   * over the card that was tapped, cropped as the card crops it, and grows to
+   * its place while the rest of the viewer arrives around it. The card's own
+   * photo is hidden meanwhile (`.is-lifted`), so there is only ever one.
+   */
+  const playLift = useCallback((i: number) => {
+    const box = viewerRef.current;
+    const photo = viewerPhotoRef.current;
+    const card = cardRefs.current[i];
+    if (!box || !photo || !card) return;
+    const from = liftFrom(card, photo, story[i].focus);
+    if (!from) return;
+    photo.animate([from, { transform: "none", clipPath: "inset(0px)" }], {
+      duration: LIFT_IN_MS,
+      easing: LIFT_EASE,
+    });
+    // The dark behind it. (On an iPhone it is there at once: see app.css.)
+    if (!CSS.supports("-webkit-touch-callout", "none")) {
+      box.animate(
+        [{ backgroundColor: "rgb(18 6 10 / 0)" }, {}],
+        { duration: LIFT_IN_MS * 0.75, easing: "ease-out" },
+      );
+    }
+    // The year, caption and buttons follow.
+    for (const el of box.querySelectorAll("[data-viewer-text]")) {
+      el.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: 450,
+        delay: LIFT_IN_MS * 0.4,
+        easing: "ease-out",
+        fill: "backwards",
+      });
+    }
+  }, []);
+
+  /**
+   * Close the viewer; the carousel is already on the photo it was showing.
+   * The photo settles back into its card first, where it can.
+   */
   const closeViewer = useCallback(() => {
     const i = openRef.current;
-    setOpen(null);
-    if (i !== null) goToRef.current(i);
+    if (i === null || closing.current) return;
+    const done = () => {
+      closing.current = false;
+      setOpen(null);
+      goToRef.current(i);
+    };
+    const box = viewerRef.current;
+    const photo = viewerPhotoRef.current;
+    const card = cardRefs.current[i];
+    if (!box?.classList.contains("is-lifting") || !photo || !card) return done();
+    // Measured at rest, so a lift still under way is dropped first.
+    for (const running of photo.getAnimations()) running.cancel();
+    const to = liftFrom(card, photo, story[i].focus);
+    if (!to) return done();
+    closing.current = true;
+    for (const el of box.querySelectorAll("[data-viewer-text]")) {
+      el.animate([{ opacity: 0 }], { duration: 160, fill: "forwards" });
+    }
+    if (!CSS.supports("-webkit-touch-callout", "none")) {
+      box.animate([{ backgroundColor: "rgb(18 6 10 / 0)" }], {
+        duration: LIFT_OUT_MS,
+        easing: "ease-in",
+        fill: "forwards",
+      });
+    }
+    photo
+      .animate([{ transform: "none", clipPath: "inset(0px)" }, to], {
+        duration: LIFT_OUT_MS,
+        easing: LIFT_EASE,
+        fill: "forwards",
+      })
+      .finished.then(done, done);
   }, []);
 
   useEffect(() => {
@@ -521,8 +655,6 @@ export function OurStory({ refined = false }: { refined?: boolean }) {
    * Safari won't carry under its own bars, which leaves a band of the page
    * showing below it — so it stays unscrollable whenever it can.
    */
-  const viewerRef = useRef<HTMLDivElement>(null);
-  const viewerPhotoRef = useRef<HTMLImageElement>(null);
   const fitViewer = useCallback(() => {
     const box = viewerRef.current;
     if (!box) return;
@@ -540,9 +672,14 @@ export function OurStory({ refined = false }: { refined?: boolean }) {
   useLayoutEffect(() => {
     if (open === null) return;
     fitViewer();
+    // The lift, as the viewer opens — or when its photo arrives (onLoad).
+    if (liftOwed.current && viewerPhotoRef.current?.complete) {
+      liftOwed.current = false;
+      playLift(open);
+    }
     window.addEventListener("resize", fitViewer);
     return () => window.removeEventListener("resize", fitViewer);
-  }, [open, fitViewer]);
+  }, [open, fitViewer, playLift]);
 
   const text = story[shown];
   const label = labelFor(shown);
@@ -607,7 +744,7 @@ export function OurStory({ refined = false }: { refined?: boolean }) {
                     cardRefs.current[i] = el;
                   }}
                   type="button"
-                  className="story-card"
+                  className={`story-card ${i === open && lift ? "is-lifted" : ""}`}
                   style={arcStyle(offsetFrom(i, 0), FALLBACK_UNIT, refined)}
                   tabIndex={i === active ? 0 : -1}
                   aria-label={
@@ -722,7 +859,7 @@ export function OurStory({ refined = false }: { refined?: boolean }) {
           aria-modal="true"
           aria-label={`Our story, ${viewing.year}`}
           ref={viewerRef}
-          className="story-lightbox fixed inset-0 z-[1000] flex overflow-hidden bg-[rgb(18_6_10/0.94)] p-4"
+          className={`story-lightbox fixed inset-0 z-[1000] flex overflow-hidden bg-[rgb(18_6_10/0.94)] p-4 ${lift ? "is-lifting" : ""}`}
           onClick={closeViewer}
         >
           <div
@@ -736,8 +873,14 @@ export function OurStory({ refined = false }: { refined?: boolean }) {
                   ref={viewerPhotoRef}
                   src={viewing.photo}
                   alt={`Sophia and Rohit, ${viewing.year}`}
-                  onLoad={fitViewer}
-                  className="block max-h-[58vh] w-auto max-w-full object-contain"
+                  onLoad={() => {
+                    fitViewer();
+                    if (liftOwed.current) {
+                      liftOwed.current = false;
+                      playLift(open);
+                    }
+                  }}
+                  className="block max-h-[58vh] w-auto max-w-full origin-top-left object-contain"
                 />
               ) : (
                 <div className="flex aspect-[4/3] w-[min(36rem,80vw)] items-center justify-center bg-[rgb(238_231_231)] font-description text-xs font-light uppercase tracking-[0.18em] text-black/60">
@@ -747,15 +890,15 @@ export function OurStory({ refined = false }: { refined?: boolean }) {
             </div>
 
             {/* Caption plate: engraved year, hairline, then the story. */}
-            <h3 className="mt-6 font-display text-base uppercase tracking-[0.3em]">
+            <h3 data-viewer-text className="mt-6 font-display text-base uppercase tracking-[0.3em]">
               {viewing.year}
             </h3>
-            <div aria-hidden className="mx-auto mt-3 h-px w-10 bg-[rgb(224_213_205/0.5)]" />
-            <p className="mx-auto mt-4 max-w-[50ch] font-description font-light">
+            <div aria-hidden data-viewer-text className="mx-auto mt-3 h-px w-10 bg-[rgb(224_213_205/0.5)]" />
+            <p data-viewer-text className="mx-auto mt-4 max-w-[50ch] font-description font-light">
               {viewing.caption}
             </p>
 
-            <div className="mt-8 flex items-center justify-center gap-6 font-display text-xs uppercase tracking-[0.3em]">
+            <div data-viewer-text className="mt-8 flex items-center justify-center gap-6 font-display text-xs uppercase tracking-[0.3em]">
               <button type="button" onClick={() => stepViewer(-1)} aria-label="Previous year" className="px-2 py-2 hover:opacity-70">
                 Prev
               </button>

@@ -7,6 +7,8 @@ import { AddToCalendar } from "./AddToCalendar";
 import { FadeIn } from "./FadeIn";
 import { PenText, penTimeline } from "./Pen";
 
+// The tick on the chosen answer (`.rsvp-choice`).
+import "./motion.css";
 // The confirmation's "Thank you" is written in by hand (Pen.tsx). Times in ms.
 // It starts once the card has eased in after the form (see `RsvpForm`).
 const THANKS_PEN = penTimeline(thanksPen, { start: 900, msPerUnit: 0.75, pauseScale: 0.35 });
@@ -409,7 +411,15 @@ function GuestFormStep({
                         : undefined
                     }
                   />
-                  <div className={cardClass}>{option.label}</div>
+                  {/* The chosen answer is ticked, the tick drawn in as it is
+                      chosen, and the other answer steps back (`.rsvp-choice`
+                      in motion.css). */}
+                  <div className={`rsvp-choice relative ${cardClass}`}>
+                    {option.label}
+                    <svg aria-hidden viewBox="0 0 16 16" className="rsvp-tick">
+                      <path d="M3 8.6l3.3 3.3L13 4.6" pathLength={1} />
+                    </svg>
+                  </div>
                 </label>
               ))}
             </div>
@@ -420,8 +430,10 @@ function GuestFormStep({
             {/* Dietary restrictions, only when accepting. The field is always
                 in the form and eases open (`.faq-panel` in app.css, as the
                 FAQ's answers do); while shut it cannot be seen or reached,
-                and the server ignores it for anyone not attending. */}
-            <div className={`faq-panel ${guest.attending === "yes" ? "is-open" : ""}`}>
+                and the server ignores it for anyone not attending. It
+                shuts more gently than an answer does (`.rsvp-dietary` in
+                motion.css). */}
+            <div className={`faq-panel rsvp-dietary ${guest.attending === "yes" ? "is-open" : ""}`}>
               <div className="faq-panel-inner">
               <div className="space-y-6 pt-6">
                 <div>

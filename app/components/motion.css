@@ -1,0 +1,140 @@
+/* ──────────────────────────────────────────────────────────────────────────
+   Small pieces of motion that belong to one component each. (The rest of the
+   site's motion is in app.css.)
+   ────────────────────────────────────────────────────────────────────────── */
+
+/* Our Story: the photo lifts out of the carousel into the viewer and settles
+   back when it closes (playLift and closeViewer in OurStory.tsx move it). The
+   viewer then no longer fades in as a whole — its parts arrive around the
+   photo — and the card the photo came from keeps its place, empty, until the
+   photo is back. */
+.story-lightbox.is-lifting,
+.story-lightbox.is-lifting > * {
+  animation: none;
+}
+.story-card.is-lifted .story-art {
+  opacity: 0;
+}
+
+/* The RSVP's accept / decline cards (RsvpForm.tsx): a tick at the right of
+   the chosen card, drawn in as it is chosen (its stroke is one unit long,
+   thanks to pathLength="1"), and the answer not chosen steps back to a
+   lighter ink.
+
+   A card's fill and its words swap between dark and light when the answer
+   changes. Faded together they pass through the same grey, and for an
+   instant the words vanish, which reads as a flicker. So only the fill and
+   the border fade; the words change in one step, at the moment the fill is
+   half way, and are legible on either side of it. */
+div.rsvp-choice {
+  transition-property: background-color, border-color, color;
+  transition-duration: 0.15s, 0.15s, 0s;
+  transition-delay: 0s, 0s, 0.055s;
+}
+fieldset:has(input[type="radio"]:checked) input[type="radio"]:not(:checked) + .rsvp-choice {
+  color: rgb(var(--color-ink) / 0.55);
+  border-color: rgb(var(--color-ink) / 0.4);
+}
+/* Back to full ink under a mouse, or when reached with the keyboard. */
+@media (hover: hover) {
+  fieldset:has(input[type="radio"]:checked) label:hover input[type="radio"]:not(:checked) + .rsvp-choice {
+    color: inherit;
+    border-color: rgb(var(--color-ink));
+  }
+}
+fieldset:has(input[type="radio"]:checked) input[type="radio"]:focus-visible:not(:checked) + .rsvp-choice {
+  color: inherit;
+  border-color: rgb(var(--color-ink));
+}
+.rsvp-tick {
+  position: absolute;
+  right: 0.9rem;
+  top: 50%;
+  width: 0.95rem;
+  height: 0.95rem;
+  translate: 0 -50%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+  /* Not drawn at all until chosen: an undrawn stroke with round ends still
+     leaves a dot where it starts. */
+  visibility: hidden;
+}
+.rsvp-tick path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+/* The tick appears as its stroke starts, once the card has filled. */
+input:checked + .rsvp-choice .rsvp-tick {
+  visibility: visible;
+  transition: visibility 0s 0.12s;
+}
+input:checked + .rsvp-choice .rsvp-tick path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.45s cubic-bezier(0.65, 0, 0.35, 1) 0.12s;
+}
+@media (prefers-reduced-motion: reduce) {
+  div.rsvp-choice,
+  input:checked + .rsvp-choice .rsvp-tick,
+  input:checked + .rsvp-choice .rsvp-tick path {
+    transition: none;
+  }
+}
+
+/* The dietary field under those cards (a `.faq-panel`, app.css) opens when a
+   guest accepts and shuts when they decline. An answer in the FAQ shuts with
+   most of its travel in the first few hundredths of a second, which suits a
+   tap on the question itself; here, where the tap was on a card above, the
+   field seemed to blink out. So this one fades first and then folds away at
+   an even pace. */
+.faq-panel.rsvp-dietary:not(.is-open) {
+  transition:
+    opacity 0.22s ease,
+    grid-template-rows 0.42s cubic-bezier(0.5, 0, 0.3, 1) 0.1s,
+    visibility 0s linear 0.52s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .faq-panel.rsvp-dietary:not(.is-open) {
+    transition: none;
+  }
+}
+
+/* The phone's bar (SiteNav.tsx): the word rolls between Menu and Close. The
+   window is one line tall (the button's own line, so the word sits where it
+   always did), with room around it for the word's soft shadow over the
+   photo; the two words sit further apart than that room, so the one not
+   showing stays out of sight. */
+.nav-roll {
+  display: inline-block;
+  vertical-align: top;
+  overflow: hidden;
+  height: 1.625rem;
+  box-sizing: content-box;
+  padding: 0.75rem;
+  margin: -0.75rem;
+  text-align: left;
+}
+.nav-roll-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nav-roll-strip > span {
+  display: block;
+  position: relative;
+  top: 1px; /* where the word sat as plain text in the button's line */
+  height: 1.625rem;
+  line-height: 1.625rem;
+}
+.nav-roll.is-close .nav-roll-strip {
+  transform: translateY(-3.125rem);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-roll-strip {
+    transition: none;
+  }
+}

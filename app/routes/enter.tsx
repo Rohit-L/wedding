@@ -9,6 +9,7 @@ import {
 
 import type { Route } from "./+types/enter";
 import { Monogram } from "~/components/Monogram";
+import { openingPhotoLayers } from "~/data/openingPhotoPreview";
 import { couple, lockScreenImage } from "~/data/wedding";
 import {
   clearGuestCookie,
@@ -123,7 +124,7 @@ export default function Enter() {
         aria-hidden
         className="screen-photo absolute inset-x-0 top-0 -z-20 bg-cover bg-[position:49%_center]"
         style={{
-          backgroundImage: `${lockScreenImage ? `url(${JSON.stringify(lockScreenImage)}), ` : ""}linear-gradient(160deg, #6b6558, #33312b)`,
+          backgroundImage: openingPhotoLayers(lockScreenImage),
         }}
       />
       <div aria-hidden className="absolute inset-0 -z-10 bg-black/25 md:bg-black/40" />
