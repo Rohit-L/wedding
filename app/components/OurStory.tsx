@@ -133,6 +133,35 @@ export function OurStory({ refined = false }: { refined?: boolean }) {
   // is marked on the page around it (`.stage-in` in app.css).
   const headerRef = useRef<HTMLElement>(null);
   useReveal(headerRef);
+
+  // The photos are not fetched with the page: the section is a long way down
+  // it, and thirteen photos are most of the page's weight. They are asked for
+  // once the guest is within two screens of the section (or at once, where
+  // that can't be watched for), the centre photo and its neighbours ahead of
+  // the rest, and each fades in when it has arrived (`.is-loaded` in
+  // app.css). Left without a `src` until then, the server's page does not
+  // hint them to the browser either.
+  const sectionRef = useRef<HTMLElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || near) return;
+    if (!("IntersectionObserver" in window)) {
+      setNear(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setNear(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "200% 0px" },
+    );
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, [near]);
   useReveal(stageRef, { mark: (stage) => stage.parentElement, as: "stage-in" });
   const scrollerRef = useRef<HTMLDivElement>(null);
   const areaRef = useRef<HTMLDivElement>(null);
@@ -521,6 +550,7 @@ export function OurStory({ refined = false }: { refined?: boolean }) {
 
   return (
     <section
+      ref={sectionRef}
       id="our-story"
       className={`py-24 sm:py-28 md:py-36 ${BURGUNDY_PANEL} ${refined ? "story-refined" : ""}`}
     >
@@ -589,16 +619,37 @@ export function OurStory({ refined = false }: { refined?: boolean }) {
                 >
                   <span className="story-art">
                     {moment.photo && (
-                      <img
-                        src={moment.photo}
-                        alt=""
-                        draggable={false}
-                        style={
-                          moment.focus
-                            ? { objectPosition: moment.focus }
-                            : undefined
-                        }
-                      />
+                      <>
+                        <img
+                          src={near ? moment.photo : undefined}
+                          alt=""
+                          draggable={false}
+                          decoding="async"
+                          // The centre photo and its neighbours first.
+                          fetchPriority={
+                            Math.abs(offsetFrom(i, active)) <= 1 ? "auto" : "low"
+                          }
+                          onLoad={(e) => e.currentTarget.classList.add("is-loaded")}
+                          style={
+                            moment.focus
+                              ? { objectPosition: moment.focus }
+                              : undefined
+                          }
+                        />
+                        {/* Without JavaScript nothing asks for the photo
+                            above, so it is given outright here. */}
+                        <noscript>
+                          <img
+                            src={moment.photo}
+                            alt=""
+                            style={
+                              moment.focus
+                                ? { objectPosition: moment.focus }
+                                : undefined
+                            }
+                          />
+                        </noscript>
+                      </>
                     )}
                   </span>
                 </button>

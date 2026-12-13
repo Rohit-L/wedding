@@ -531,6 +531,13 @@
   object-fit: cover;
   display: block;
   pointer-events: none;
+  /* A photo is fetched only once the guest is near the section, and fades in
+     when it has arrived (OurStory.tsx adds `is-loaded`). */
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+.story-art img.is-loaded {
+  opacity: 1;
 }
 
 /* Year and caption share one line under the photos: year | caption. */
@@ -742,7 +749,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .story-flank,
-  .story-card .story-art { transition: none; }
+  .story-card .story-art,
+  .story-art img { transition: none; }
 }
 
 /* The email gate is a full-screen dark photo. Mobile Safari paints the strips

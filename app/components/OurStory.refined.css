@@ -41,11 +41,15 @@
    eases back when it leaves. The centre card is the one the carousel keeps
    in the tab order. */
 .story-refined .story-art img {
-  transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    transform 1.4s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.7s ease; /* the fade-in on arrival, from app.css */
 }
 .story-refined .story-card[tabindex="0"] .story-art img {
   transform: scale(1.07);
-  transition: transform 14s cubic-bezier(0.15, 0.5, 0.3, 1);
+  transition:
+    transform 14s cubic-bezier(0.15, 0.5, 0.3, 1),
+    opacity 0.7s ease;
 }
 
 /* The year rolls over like an odometer (RollingYear in OurStory.tsx): each
