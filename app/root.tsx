@@ -52,7 +52,7 @@ export const links: Route.LinksFunction = () => [
 ];
 
 export const meta: Route.MetaFunction = () => [
-  { title: `${couple.combined} · We're Getting Married` },
+  { title: couple.combined },
   {
     name: "description",
     content: `Join us to celebrate the wedding of ${couple.combined} on ${wedding.dateLong} in ${wedding.city}.`,
