@@ -7,7 +7,7 @@ import type { Route } from "./+types/home";
 import { Closing } from "~/components/Closing";
 import { Faq } from "~/components/Faq";
 import { Hero } from "~/components/Hero";
-import { OurStorySingle } from "~/components/OurStorySingle";
+import { OurStoryRow } from "~/components/OurStoryRow";
 import { PhotoBand } from "~/components/PhotoBand";
 import { Registry } from "~/components/Registry";
 import { Rsvp } from "~/components/Rsvp";
@@ -168,7 +168,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         {showRegistry && <Registry />}
         {/* One photo at a time. (The earlier arc carousel is still in
             OurStory.tsx; swap `<OurStory refined />` back in to use it.) */}
-        <OurStorySingle />
+        <OurStoryRow />
         <Faq />
         <Closing />
       </main>
