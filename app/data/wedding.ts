@@ -322,7 +322,7 @@ export const faqs: Faq[] = [
   {
     question: "How do I get from Milan to Lake Como?",
     answer:
-      "Lake Como is about a 30 minute car ride from Milan. We recommend flying into Milan and taking a taxi or train from Milan to Lake Como.",
+      "Lake Como is about a 30 minute car ride from Milan. We recommend flying into Milan and taking a taxi from Milan to Lake Como.",
   },
   {
     question: "When should I arrive and leave?",
