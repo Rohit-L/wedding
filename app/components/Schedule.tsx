@@ -45,7 +45,7 @@ export function Schedule() {
             >
                 {/* Left, top: the day's name and date. */}
                 <FadeIn className="reveal-kids md:col-start-1 md:row-start-1">
-                  <h3 className="font-heroInitial text-5xl leading-none md:text-6xl">
+                  <h3 className="-mx-4 -my-3 px-4 py-3 font-heroInitial text-5xl leading-none md:text-6xl">
                     {group.heading}
                   </h3>
                   <p className="mt-5 font-display text-base font-medium uppercase tracking-[0.18em] text-muted">

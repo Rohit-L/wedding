@@ -21,7 +21,7 @@ function Intro({
   return (
     <FadeIn className={className}>
       <div className="grid gap-x-16 gap-y-6 md:grid-cols-2">
-        <h3 className="font-heroInitial text-5xl leading-none md:text-6xl">{title}</h3>
+        <h3 className="-mx-4 -my-3 px-4 py-3 font-heroInitial text-5xl leading-none md:text-6xl">{title}</h3>
         <RiseLines text={children} className="max-w-[48ch] font-description font-light text-muted" />
       </div>
     </FadeIn>
@@ -91,7 +91,7 @@ export function Travel() {
 
       <div className="mt-24 md:mt-32">
         <FadeIn>
-          <h3 className="font-heroInitial text-5xl leading-none md:text-6xl">Celebrate</h3>
+          <h3 className="-mx-4 -my-3 px-4 py-3 font-heroInitial text-5xl leading-none md:text-6xl">Celebrate</h3>
         </FadeIn>
       </div>
       <ul className="mt-14">
