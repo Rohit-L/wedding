@@ -29,6 +29,7 @@ Photographs of Lake Como used by the new version of the site (app/new).
 | pizzo-11.jpg | Wikimedia Commons, CC BY-SA 4.0 | Chiyako92 | https://commons.wikimedia.org/wiki/File:Villa_Pizzo_11.jpg |
 | pizzo-8.jpg | Wikimedia Commons, CC BY-SA 4.0 | Chiyako92 | https://commons.wikimedia.org/wiki/File:Villa_Pizzo_08.jpg |
 | durini-garden.jpg | Wikimedia Commons, CC BY-SA 4.0 | Carlopescini | https://commons.wikimedia.org/wiki/File:Giardino_all%27italiana_di_Castello_Durini.jpg |
+| durini-hill.webp | Wikimedia Commons, CC BY-SA 4.0 | Carlopescini | https://commons.wikimedia.org/wiki/File:Villa_Durini_di_Alzate_Brianza.jpg |
 | aerial-day-1.webp | Unsplash | gabrieltamblin | https://unsplash.com/photos/1667425287689-69f9bfb8b2c1 |
 | aerial-day-2.webp | Unsplash | gabrieltamblin | https://unsplash.com/photos/1667425287626-43df5ec736cf |
 | aerial-mist.webp | Unsplash | fadster666 | https://unsplash.com/photos/1666545530700-c1cf987b59f7 |
