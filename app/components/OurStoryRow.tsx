@@ -79,7 +79,7 @@ export function OurStoryRow() {
         ref={row}
         tabIndex={0}
         aria-label="Our story, year by year"
-        className="mx-auto mt-14 flex max-w-[90rem] snap-x snap-proximity scroll-px-6 gap-5 overflow-x-auto px-6 outline-none [scrollbar-width:none] md:mt-16 md:scroll-px-12 md:gap-10 md:px-12 [&::-webkit-scrollbar]:hidden"
+        className="mx-auto mt-14 flex max-w-[90rem] snap-x snap-proximity scroll-px-6 gap-5 overflow-x-auto overflow-y-hidden px-6 pb-12 outline-none [scrollbar-width:none] md:mt-16 md:scroll-px-12 md:gap-10 md:px-12 [&::-webkit-scrollbar]:hidden"
       >
         {story.map((moment) => (
           <article key={moment.year} className="w-[min(72vw,19rem)] flex-none snap-start">
@@ -110,7 +110,7 @@ export function OurStoryRow() {
         ))}
       </div>
 
-      <FadeIn className="mt-10 text-center">
+      <FadeIn className="mt-2 text-center">
         <p className="eyebrow flex justify-center gap-7">
           <button type="button" className={`${LINK} uppercase`} onClick={() => move(-1)}>
             Previous
