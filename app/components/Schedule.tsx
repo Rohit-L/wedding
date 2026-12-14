@@ -93,7 +93,7 @@ export function Schedule() {
                 <div className="divide-y divide-hairline md:mt-[5rem]">
                   {group.items.map((event) => (
                     <FadeIn key={event.id} className="py-5 first:pt-0 last:pb-0">
-                      <h4 className="font-display text-xl">
+                      <h4 className="font-display text-xl font-bold">
                         {event.name}
                         {event.optional && (
                           <span className="ml-2 whitespace-nowrap align-middle font-description text-xs font-medium uppercase tracking-[0.14em] text-muted">
