@@ -1,6 +1,5 @@
 import { venmoQr } from "~/data/venmoQr";
 import { venmoHandle } from "~/data/wedding";
-import { BURGUNDY_PANEL } from "~/lib/panels";
 import { FadeIn } from "./FadeIn";
 import { Section } from "./Section";
 
@@ -17,7 +16,6 @@ export function Registry() {
     <Section
       id="registry"
       title="Registry"
-      className={BURGUNDY_PANEL}
       intro="We don't have a registry, as celebrating with our family and closest friends is the greatest gift we could ask for. Should you wish to give something, we'd be grateful for a contribution to our honeymoon fund."
     >
       <FadeIn className="mx-auto max-w-md">
@@ -30,19 +28,15 @@ export function Registry() {
               under it. Phones and tablets get the button alone. */}
           {showCode && (
             <div className="mt-7 hidden [@media(hover:hover)_and_(pointer:fine)]:block">
-              {/* Dark on a light tile, whatever the section's colour: a scan
-                  code has to be dark on light to be read reliably. */}
-              <div className="mx-auto w-fit rounded-sm bg-ivory p-3">
-                <svg
-                  viewBox={`0 0 ${venmoQr.size} ${venmoQr.size}`}
-                  role="img"
-                  aria-label="Scan code that opens Venmo on your phone"
-                  shapeRendering="crispEdges"
-                  className="block h-36 w-36 text-[#1c1c1e]"
-                >
-                  <path d={venmoQr.path} fill="currentColor" />
-                </svg>
-              </div>
+              <svg
+                viewBox={`0 0 ${venmoQr.size} ${venmoQr.size}`}
+                role="img"
+                aria-label="Scan code that opens Venmo on your phone"
+                shapeRendering="crispEdges"
+                className="mx-auto h-36 w-36 text-ink"
+              >
+                <path d={venmoQr.path} fill="currentColor" />
+              </svg>
               <p className="eyebrow mt-5">Scan with your phone</p>
               <a
                 href={venmoUrl}
