@@ -42,10 +42,10 @@ export const links: Route.LinksFunction = () => [
     crossOrigin: "anonymous",
   },
   // Tab icon: the couple's monogram (as Monogram.tsx draws it), ivory on
-  // near-black.
-  { rel: "icon", href: "/favicon.ico?v=3", sizes: "32x32" },
-  { rel: "icon", type: "image/png", href: "/favicon-48.png?v=3", sizes: "48x48" },
-  { rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=3" },
+  // burgundy.
+  { rel: "icon", href: "/favicon.ico?v=4", sizes: "32x32" },
+  { rel: "icon", type: "image/png", href: "/favicon-48.png?v=4", sizes: "48x48" },
+  { rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=4" },
   // Lets a guest save the site to their phone's home screen, where it opens
   // full screen under the couple's monogram (public/site.webmanifest).
   { rel: "manifest", href: "/site.webmanifest" },
