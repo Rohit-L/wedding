@@ -56,7 +56,7 @@ export function Travel() {
         Lake Como is about a 30 minute car ride from Milan. We recommend flying into Milan and taking a taxi from Milan to Lake Como.
       </Intro>
 
-      <Intro title="Stay" className="mt-24 md:mt-32">
+      <Intro title="Stay" className="mt-14 md:mt-20">
         The wedding party and family will be staying at Hotel Como and The Padel
         Resort. We suggest booking accommodations in the vicinity of these
         hotels, as shuttle service will be provided back to them at the end of
@@ -89,7 +89,7 @@ export function Travel() {
         ))}
       </ul>
 
-      <div className="mt-24 text-center md:mt-32">
+      <div className="mt-14 text-center md:mt-20">
         <FadeIn>
           <h3 className="-mx-4 -my-3 px-4 py-3 font-heroInitial text-5xl leading-none md:text-6xl">Celebrate</h3>
         </FadeIn>
