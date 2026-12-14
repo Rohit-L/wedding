@@ -51,7 +51,7 @@ export function OurStoryRow() {
         {story.map((moment) => (
           <article key={moment.year} className="w-[min(72vw,19rem)] flex-none snap-start">
             {/* Photos, years and words are all simply there as the row is scrolled. */}
-            <div className="relative aspect-[4/5] overflow-hidden bg-ink/5">
+            <div className="relative w-full overflow-hidden bg-ink/5 pt-[125%]">
               {moment.photo && (
                 <img
                   src={moment.photo}
