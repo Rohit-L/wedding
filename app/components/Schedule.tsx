@@ -2,6 +2,7 @@ import {
   dressCodeNotes,
   dressCodeShopping,
   events,
+  venues,
   type WeddingEvent,
 } from "~/data/wedding";
 import { keepTogether } from "~/lib/typography";
@@ -36,29 +37,45 @@ export function Schedule() {
           const first = group.items[0];
           const note = dressCodeNotes[first.dressCode];
           const shopping = dressCodeShopping[first.dressCode];
+          const venue = venues.find((v) => v.name === first.venue);
           return (
             <div
               key={`${group.heading}-${group.sub}`}
-              className="grid gap-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-14 lg:gap-20"
+              className="grid gap-x-14 gap-y-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-x-20"
             >
-                {/* Left: the day's name, date and place, then what to wear. */}
-                <FadeIn className="reveal-kids md:sticky md:top-24 md:self-start">
+                {/* Left, top: the day's name and date. */}
+                <FadeIn className="reveal-kids md:col-start-1 md:row-start-1">
                   <h3 className="font-heroInitial text-5xl leading-none md:text-6xl">
                     {group.heading}
                   </h3>
                   <p className="mt-5 font-display text-base font-medium uppercase tracking-[0.18em] text-muted">
                     {group.sub}
-                    {first.venue && (
-                      <>
-                        <br />
-                        {first.venue}
-                      </>
-                    )}
                   </p>
+                </FadeIn>
 
-                  <p className="mt-4 font-display text-base font-medium uppercase tracking-[0.18em] text-ink">
-                    Attire · {first.dressCode}
-                  </p>
+                {/* Left, below: place and attire. Shares a row with the schedule so their headers line up. */}
+                <FadeIn className="reveal-kids md:sticky md:top-24 md:col-start-1 md:row-start-2 md:self-start">
+                  {first.venue && (
+                    <div>
+                      <p className="eyebrow">Location</p>
+                      <p className="mt-2 font-display text-xl">{first.venue}</p>
+                      {venue && (
+                        <a
+                          href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venue.mapsQuery)}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="eyebrow mt-3 inline-block underline decoration-hairline underline-offset-4 transition-colors hover:text-accent"
+                        >
+                          Get Directions
+                        </a>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="mt-8">
+                    <p className="eyebrow">Attire</p>
+                    <p className="mt-2 font-display text-xl">{first.dressCode}</p>
+                  </div>
                   {note && (
                     <p className="mt-3 max-w-[42ch] font-description font-light text-muted">
                       {keepTogether(note)}
@@ -90,7 +107,11 @@ export function Schedule() {
                 </FadeIn>
 
                 {/* Right: the running order, each event floating in as it is reached. */}
-                <div className="divide-y divide-hairline md:mt-[5rem]">
+                <div className="mt-2 md:col-start-2 md:row-start-2 md:mt-0">
+                  <FadeIn>
+                    <p className="eyebrow">Schedule</p>
+                  </FadeIn>
+                  <div className="mt-4 divide-y divide-hairline">
                   {group.items.map((event) => (
                     <FadeIn key={event.id} className="py-5 first:pt-0 last:pb-0">
                       <h4 className="font-display text-xl font-bold">
@@ -108,6 +129,7 @@ export function Schedule() {
                       )}
                     </FadeIn>
                   ))}
+                  </div>
                 </div>
             </div>
           );
