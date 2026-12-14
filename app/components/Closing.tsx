@@ -17,12 +17,12 @@ const PEN = penTimeline(closingPen, { start: 300, msPerUnit: 0.75, pauseScale: 0
 const SIGN_OFF = "See you in Como";
 
 /**
- * The last screen of the home page: a full-screen black-and-white photo with
+ * The last screen of the home page: a full-screen photo with
  * a short sign-off written by the pen, and a line beneath it that counts the
  * days left, reads "Today" on the wedding days and gives thanks afterwards.
  *
- * The photo is Villa Pizzo on the lake, shown in black and white and darkened
- * a little so the light text reads over it.
+ * The photo is Villa Pizzo on the lake, in colour and darkened a little so the
+ * light text reads over it.
  *
  * The photo fills the screen. On phones it is cropped at the sides to the
  * villa itself; on wide screens it is pinned to its top edge, so the hillside
@@ -59,7 +59,7 @@ export function Closing() {
         alt=""
         loading="lazy"
         decoding="async"
-        className="closing-photo absolute inset-0 h-full w-full object-cover object-[52%_55%] brightness-[0.72] grayscale"
+        className="closing-photo absolute inset-0 h-full w-full object-cover object-[52%_55%] brightness-[0.72]"
       />
       {/* Darker over the top half, where the words sit, down to the villa's
           roof; lighter over the villa itself. */}
