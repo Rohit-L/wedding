@@ -7,7 +7,7 @@ import type { Route } from "./+types/home";
 import { Closing } from "~/components/Closing";
 import { Faq } from "~/components/Faq";
 import { Hero } from "~/components/Hero";
-import { OurStory } from "~/components/OurStory";
+import { OurStorySingle } from "~/components/OurStorySingle";
 import { PhotoBand } from "~/components/PhotoBand";
 import { Registry } from "~/components/Registry";
 import { Rsvp } from "~/components/Rsvp";
@@ -157,7 +157,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         <Hero />
         <Schedule />
         <Travel />
-        <Rsvp light={!showRegistry} />
+        <Rsvp />
         <PhotoBand
           src="/images/terrace_steps.webp"
           alt="The couple walking hand in hand down the wide stone steps of a terrace, in black and white"
@@ -166,9 +166,9 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           position="58% center"
         />
         {showRegistry && <Registry />}
-        {/* The carousel in its refined look; without `refined` it is the
-            carousel as it was. */}
-        <OurStory refined />
+        {/* One photo at a time. (The earlier arc carousel is still in
+            OurStory.tsx; swap `<OurStory refined />` back in to use it.) */}
+        <OurStorySingle />
         <Faq />
         <Closing />
       </main>
