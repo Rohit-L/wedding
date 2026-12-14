@@ -46,9 +46,20 @@ function Photo({ children }: { children: React.ReactNode }) {
  */
 export function OurStoryRow() {
   const row = useRef<HTMLDivElement>(null);
+  // One year at a time: line the next (or previous) card up with the left
+  // edge of the row, so a year and its words are never left half cut off.
   const move = (direction: 1 | -1) => {
     const el = row.current;
-    if (el) el.scrollBy({ left: direction * el.clientWidth * 0.8, behavior: "smooth" });
+    if (!el) return;
+    const edge = el.getBoundingClientRect().left + parseFloat(getComputedStyle(el).paddingLeft);
+    const lefts = Array.from(el.children).map((card) => card.getBoundingClientRect().left - edge);
+    // `lefts` is each card's distance from where a card sits at rest.
+    const target =
+      direction === 1
+        ? lefts.find((x) => x > 4)
+        : [...lefts].reverse().find((x) => x < -4);
+    if (target === undefined) return;
+    el.scrollBy({ left: target, behavior: "smooth" });
   };
 
   return (
