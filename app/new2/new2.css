@@ -1,0 +1,492 @@
+/* ──────────────────────────────────────────────────────────────────────────
+   A SECOND NEW VERSION OF THE SITE, at /new2, to set beside the home page and
+   /new. Everything that makes it look the way it does is in this file and in
+   app/new2/Page.tsx. Every rule is scoped to `.n2`.
+
+   The idea: evening on the lake. The page is the dark blue of the lake at
+   dusk, with ivory lettering and the warm colour of the lamps on the shore
+   for its small labels. It shows three things only: Lake Como from the air,
+   Villa Pizzo, and Castello Durini. It opens on the lake at dusk; then the
+   three days stand side by side as three tall photographs to choose from;
+   and each day has its own run of photographs of its place to move through.
+   ────────────────────────────────────────────────────────────────────────── */
+
+@font-face {
+  font-family: "Cormorant New";
+  src: url("/fonts/cormorant-garamond-latin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cormorant New";
+  src: url("/fonts/cormorant-garamond-italic-latin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+html:has(.n2),
+html:has(.n2) body {
+  background-color: #0c1016;
+}
+html:has(.n2) {
+  scroll-padding-top: 0;
+}
+
+.n2 {
+  --night: #0c1016;
+  --ivory: #ece6da;
+  --lamp: #d8a86e;
+  --line: rgb(236 230 218 / 0.18);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --pad: clamp(1.25rem, 5vw, 5rem);
+
+  background: var(--night);
+  color: var(--ivory);
+  font-family: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 300;
+  /* The home page's theme, re-pointed, for its RSVP form used here. */
+  --color-page: 12 16 22;
+  --color-ink: 236 230 218;
+  --color-muted: 236 230 218;
+  --color-accent: 236 230 218;
+  --color-accent-strong: 255 255 255;
+  --color-accent-soft: 30 36 46;
+  --color-border: 112 120 132;
+  --btn-hover-bg: 236 230 218;
+  --btn-hover-text: 12 16 22;
+}
+.n2 ::selection {
+  background: var(--ivory);
+  color: var(--night);
+}
+/* An ivory panel, with everything on it turned dark. */
+.n2-light {
+  background: var(--ivory);
+  color: var(--night);
+  --line: rgb(12 16 22 / 0.16);
+  --color-page: 236 230 218;
+  --color-ink: 12 16 22;
+  --color-muted: 12 16 22;
+  --color-accent: 12 16 22;
+  --color-accent-strong: 0 0 0;
+  --color-accent-soft: 220 213 199;
+  --color-border: 190 183 170;
+  --btn-hover-bg: 12 16 22;
+  --btn-hover-text: 236 230 218;
+}
+
+/* ── Type ──────────────────────────────────────────────────────────────── */
+.n2-display {
+  font-family: "Cormorant New", "Cormorant Garamond", Georgia, serif;
+  font-style: italic;
+  font-weight: 300;
+  font-size: clamp(2.6rem, 6.4vw, 5.75rem);
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+.n2-title {
+  font-family: "Cormorant New", "Cormorant Garamond", Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(1.6rem, 2.6vw, 2.25rem);
+  line-height: 1.15;
+}
+.n2-label {
+  color: var(--lamp);
+  font-size: 0.6875rem;
+  font-weight: 300;
+  letter-spacing: 0.24em;
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+.n2-light .n2-label {
+  color: inherit;
+  opacity: 0.7;
+}
+.n2-body {
+  font-size: 1.0625rem;
+  line-height: 1.8;
+}
+.n2-link {
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 0.2em;
+  transition: opacity 0.3s ease;
+}
+@media (hover: hover) {
+  .n2-link:hover {
+    opacity: 0.6;
+  }
+}
+
+/* Arriving: `n2-in` is added when an element comes into view. */
+.n2-rise {
+  opacity: 0;
+  transform: translateY(1.5rem);
+  transition:
+    opacity 1s ease,
+    transform 1.2s var(--ease);
+  transition-delay: var(--d, 0s);
+}
+.n2-rise.n2-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── The bar ───────────────────────────────────────────────────────────────
+   Words only, over the photographs and the dark alike. It slips away on the
+   way down the page and returns on the way up. */
+.n2-nav {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: calc(env(safe-area-inset-top) + 1.25rem) var(--pad) 1rem;
+  color: var(--ivory);
+  transition:
+    transform 0.6s var(--ease),
+    opacity 0.4s ease;
+}
+.n2-nav.is-away {
+  transform: translateY(-110%);
+  opacity: 0;
+}
+.n2-nav .n2-label {
+  color: inherit;
+}
+.n2-nav-links {
+  display: none;
+  gap: 2rem;
+  margin-left: auto;
+}
+@media (min-width: 900px) {
+  .n2-nav-links {
+    display: flex;
+  }
+}
+.n2-nav-rsvp {
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 0.55rem 1.1rem;
+}
+.n2-mark {
+  font-family: "Cormorant New", Georgia, serif;
+  font-style: italic;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+/* ── The opening ───────────────────────────────────────────────────────────
+   The lake from the air at dusk, drawing slowly nearer, with the names
+   written over it. */
+.n2-open {
+  position: relative;
+  display: flex;
+  height: 100vh;
+  height: 100lvh;
+  flex-direction: column;
+  align-items: center;
+  /* Low on the picture, where the water is dark, clear of the town. */
+  justify-content: flex-end;
+  overflow: hidden;
+  padding: 0 1.25rem calc(env(safe-area-inset-bottom) + 15vh);
+  color: #fff;
+  text-align: center;
+}
+.n2-open > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 60%;
+  animation: n2-near 24s ease-out both;
+}
+@keyframes n2-near {
+  from { transform: scale(1.14); }
+  to { transform: scale(1); }
+}
+.n2-open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgb(12 16 22 / 0.4), rgb(12 16 22 / 0) 35%, rgb(12 16 22 / 0.55) 68%, var(--night));
+}
+.n2-open > * {
+  z-index: 1;
+}
+.n2-open > img {
+  z-index: 0;
+}
+.n2-open-names {
+  display: flex;
+  justify-content: center;
+  white-space: nowrap;
+  font-size: clamp(2.6rem, 12.5vw, 8rem);
+  line-height: 1.2;
+}
+.n2-open-date {
+  margin-top: 1.5rem;
+  color: #fff;
+  animation: n2-fade 1.8s ease 2.8s both;
+}
+@keyframes n2-fade {
+  from { opacity: 0; }
+}
+
+/* ── Sections ──────────────────────────────────────────────────────────── */
+.n2-sec {
+  padding: clamp(4.5rem, 10vw, 9rem) var(--pad);
+}
+.n2-wrap {
+  max-width: 80rem;
+  margin-inline: auto;
+}
+
+/* ── The three days, side by side ──────────────────────────────────────────
+   Three tall photographs, one a day. On a screen with a pointer the one
+   under it widens and the others give way; each leads to its day. Phones:
+   one above another. */
+.n2-places {
+  display: flex;
+  gap: 0.5rem;
+  height: min(76vh, 46rem);
+}
+.n2-place {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  color: #fff;
+  transition: flex-grow 0.9s var(--ease);
+}
+.n2-place img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1.6s var(--ease);
+}
+.n2-place::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(8 10 14 / 0.9), rgb(8 10 14 / 0.45) 38%, rgb(8 10 14 / 0) 70%);
+}
+.n2-place-words {
+  position: absolute;
+  z-index: 1;
+  inset: auto 1.5rem 1.5rem 1.5rem;
+}
+.n2-place .n2-label {
+  color: #fff;
+}
+@media (hover: hover) and (min-width: 800px) {
+  .n2-place:hover {
+    flex-grow: 2.2;
+  }
+  .n2-place:hover img {
+    transform: scale(1.04);
+  }
+}
+@media (max-width: 799.98px) {
+  .n2-places {
+    flex-direction: column;
+    height: auto;
+  }
+  .n2-place {
+    flex: none;
+    height: 31vh;
+    min-height: 13rem;
+  }
+}
+
+/* ── A day ─────────────────────────────────────────────────────────────────
+   Its photographs in a row to move through (swiped, scrolled sideways, or
+   with the arrows), then its details. */
+.n2-day {
+  padding-block: clamp(4rem, 9vw, 8rem);
+  border-top: 1px solid var(--line);
+}
+.n2-day-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+  padding-inline: var(--pad);
+}
+.n2-run {
+  display: flex;
+  gap: clamp(0.5rem, 1.2vw, 1rem);
+  margin-top: clamp(2rem, 4vw, 3.5rem);
+  padding-inline: var(--pad);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--pad);
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.n2-run::-webkit-scrollbar {
+  display: none;
+}
+.n2-run > img {
+  flex: none;
+  height: clamp(15rem, 60vh, 36rem);
+  width: auto;
+  max-width: 88vw;
+  object-fit: cover;
+  scroll-snap-align: start;
+  background: rgb(236 230 218 / 0.06);
+}
+/* A day with one photograph: the width of the page. */
+.n2-run.is-one > img {
+  width: 100%;
+  max-width: none;
+}
+.n2-day-grid {
+  display: grid;
+  gap: 3rem clamp(2.5rem, 6vw, 6rem);
+  margin-top: clamp(2.5rem, 5vw, 4.5rem);
+  padding-inline: var(--pad);
+}
+@media (min-width: 900px) {
+  .n2-day-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+}
+.n2-events > li {
+  padding-block: 1.4rem;
+  border-top: 1px solid var(--line);
+}
+.n2-events > li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+/* ── Rows (hotels, venues) ─────────────────────────────────────────────── */
+.n2-rows > li {
+  display: grid;
+  gap: 0.5rem 2rem;
+  align-items: baseline;
+  padding-block: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+.n2-rows > li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+@media (min-width: 720px) {
+  .n2-rows > li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+
+/* ── Our story ─────────────────────────────────────────────────────────── */
+.n2-years {
+  display: flex;
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  margin-top: clamp(2rem, 4vw, 3.5rem);
+  padding-inline: var(--pad);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--pad);
+  scrollbar-width: none;
+}
+.n2-years::-webkit-scrollbar {
+  display: none;
+}
+.n2-years > article {
+  flex: none;
+  width: min(72vw, 19rem);
+  scroll-snap-align: start;
+}
+.n2-years-photo {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: rgb(236 230 218 / 0.06);
+}
+.n2-years-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ── Questions ─────────────────────────────────────────────────────────── */
+.n2-q {
+  border-top: 1px solid var(--line);
+}
+.n2-q:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.n2-q-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.6s var(--ease),
+    opacity 0.5s ease;
+}
+.n2-q-panel > div {
+  min-height: 0;
+  overflow: hidden;
+}
+.n2-q.is-open .n2-q-panel {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+/* ── The close ─────────────────────────────────────────────────────────── */
+.n2-close {
+  position: relative;
+  display: flex;
+  min-height: 100vh;
+  min-height: 100lvh;
+  flex-direction: column;
+  align-items: center;
+  /* Low on the picture, over the water. */
+  justify-content: flex-end;
+  overflow: hidden;
+  padding: 6rem 1.5rem calc(env(safe-area-inset-bottom) + 16vh);
+  color: #fff;
+  text-align: center;
+}
+.n2-close > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.62);
+}
+.n2-close .n2-label {
+  color: #fff;
+}
+.n2-credits {
+  padding: 1.5rem var(--pad) calc(env(safe-area-inset-bottom) + 1.75rem);
+  color: rgb(236 230 218 / 0.5);
+  font-size: 0.6875rem;
+  line-height: 1.7;
+  text-align: center;
+}
+.n2-credits a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .n2-rise {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .n2-open > img,
+  .n2-open-date {
+    animation: none;
+  }
+}

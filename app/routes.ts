@@ -7,6 +7,12 @@ export default [
   route("wedding.ics", "routes/calendar.ts"),
   // Where the home page reports that a guest has it open (the Visits tab).
   route("visit", "routes/visit.ts"),
+  // A second version of the site, to compare with the home page (app/new).
+  route("new", "routes/new.tsx"),
+  // And another, a different idea again (app/new2).
+  route("new2", "routes/new2.tsx"),
+  // And a third (app/new3).
+  route("new3", "routes/new3.tsx"),
   // The couple's own page: who has answered (lib/hosts.server.ts).
   route("replies", "routes/replies.tsx"),
 ] satisfies RouteConfig;
