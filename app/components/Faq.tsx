@@ -7,18 +7,22 @@ import { Section } from "./Section";
 
 export function Faq() {
   return (
-    <Section
-      id="faq"
-      title="FAQ"
-      intro="Still have a question? Reach out to us any time — we're happy to help."
-    >
-      <FadeIn className="mx-auto max-w-3xl">
-        <div className="reveal-kids border-t border-hairline">
-          {faqs.map((faq) => (
-            <FaqItem key={faq.question} faq={faq} />
-          ))}
-        </div>
-      </FadeIn>
+    <Section id="faq" title="FAQ">
+      <div className="grid gap-x-16 gap-y-10 md:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
+        {/* Left: stays in view while you read down the questions. */}
+        <FadeIn className="reveal-kids md:sticky md:top-28 md:self-start">
+          <p className="max-w-[34ch] font-description font-light text-muted">
+            Still have a question? Reach out to us any time — we're happy to help.
+          </p>
+        </FadeIn>
+        <FadeIn delay={100}>
+          <div className="reveal-kids border-t border-hairline">
+            {faqs.map((faq) => (
+              <FaqItem key={faq.question} faq={faq} />
+            ))}
+          </div>
+        </FadeIn>
+      </div>
     </Section>
   );
 }
@@ -42,9 +46,9 @@ function FaqItem({ faq }: { faq: FaqEntry }) {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((value) => !value)}
-        className="flex w-full cursor-pointer items-center justify-between gap-4 py-5 text-left"
+        className="flex w-full cursor-pointer items-center justify-between gap-4 py-6 text-left"
       >
-        <span className="text-balance font-medium">{faq.question}</span>
+        <span className="text-balance font-display text-xl md:text-2xl">{faq.question}</span>
         <span
           aria-hidden
           className={`text-2xl font-light leading-none text-accent transition-transform duration-300 ease-out ${

@@ -1,10 +1,43 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 
 import { story } from "~/data/wedding";
 import { FadeIn } from "./FadeIn";
 
 const LINK =
   "underline decoration-ink/50 underline-offset-4 transition-colors hover:decoration-ink";
+
+/**
+ * A photo that is already in the row when the page opens stays put; one that
+ * is off to the right floats in (the same `.reveal` as the rest of the site)
+ * when it is scrolled into view.
+ */
+function Photo({ children }: { children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    const scroller = el?.parentElement?.parentElement;
+    if (!el || !scroller) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (el.getBoundingClientRect().left < scroller.getBoundingClientRect().right - 8) return;
+    el.classList.add("reveal");
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          el.classList.add("is-visible");
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.2 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div ref={ref} className="relative aspect-[4/5] overflow-hidden bg-ink/5">
+      {children}
+    </div>
+  );
+}
 
 /**
  * Our Story as one row of every year, each a photo with its year and a few
@@ -39,8 +72,8 @@ export function OurStoryRow() {
       >
         {story.map((moment) => (
           <article key={moment.year} className="w-[min(72vw,19rem)] flex-none snap-start">
-            {/* The photo is there from the start; the year and its words float in. */}
-            <div className="relative aspect-[4/5] overflow-hidden bg-ink/5">
+            {/* Photos off to the right float in as they are scrolled to; the year and its words always do. */}
+            <Photo>
               {moment.photo && (
                 <img
                   src={moment.photo}
@@ -51,7 +84,7 @@ export function OurStoryRow() {
                   style={moment.focus ? { objectPosition: moment.focus } : undefined}
                 />
               )}
-            </div>
+            </Photo>
             <FadeIn>
               <div className="reveal-kids">
               <p className="mt-5 font-display text-[2.5rem] font-light leading-none lining-nums">
