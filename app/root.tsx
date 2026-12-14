@@ -83,11 +83,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <meta name="robots" content="noindex, nofollow" />
         <Meta />
         {/* The card shown when the link is shared by text or chat: the
-            couple's monogram and names on near-black (public/og.jpg). It says
+            opening photo of the two of them, the same one as on the sign-in and
+            landing pages, cropped to 1200x630 (public/og-photo.jpg). It says
             no more than the page title does, since anyone can see it. */}
         <meta property="og:type" content="website" />
         <meta property="og:title" content={couple.combined} />
-        <meta property="og:image" content="https://rohitsophia.com/og.jpg" />
+        <meta property="og:image" content="https://rohitsophia.com/og-photo.jpg" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta name="twitter:card" content="summary_large_image" />
