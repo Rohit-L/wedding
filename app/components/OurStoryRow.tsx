@@ -37,29 +37,32 @@ export function OurStoryRow() {
         aria-label="Our story, year by year"
         className="mx-auto mt-14 flex max-w-[90rem] snap-x snap-proximity scroll-px-6 gap-5 overflow-x-auto px-6 outline-none [scrollbar-width:none] md:mt-16 md:scroll-px-12 md:gap-10 md:px-12 [&::-webkit-scrollbar]:hidden"
       >
-        {story.map((moment, i) => (
-          <FadeIn key={moment.year} delay={Math.min(i, 4) * 80} className="w-[min(72vw,19rem)] flex-none snap-start">
-            <article>
-              <div className="relative aspect-[4/5] overflow-hidden bg-ink/5">
-                {moment.photo && (
-                  <img
-                    src={moment.photo}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    className="absolute inset-0 h-full w-full object-cover"
-                    style={moment.focus ? { objectPosition: moment.focus } : undefined}
-                  />
-                )}
-              </div>
+        {story.map((moment) => (
+          <article key={moment.year} className="w-[min(72vw,19rem)] flex-none snap-start">
+            {/* The photo is there from the start; the year and its words float in. */}
+            <div className="relative aspect-[4/5] overflow-hidden bg-ink/5">
+              {moment.photo && (
+                <img
+                  src={moment.photo}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  className="absolute inset-0 h-full w-full object-cover"
+                  style={moment.focus ? { objectPosition: moment.focus } : undefined}
+                />
+              )}
+            </div>
+            <FadeIn>
+              <div className="reveal-kids">
               <p className="mt-5 font-display text-[2.5rem] font-light leading-none lining-nums">
                 {moment.year}
               </p>
               <p className="mt-3 font-description text-[0.9375rem] font-light leading-[1.7]">
                 {moment.caption}
               </p>
-            </article>
-          </FadeIn>
+              </div>
+            </FadeIn>
+          </article>
         ))}
       </div>
 
