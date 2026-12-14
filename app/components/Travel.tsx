@@ -44,11 +44,11 @@ export function Travel() {
     <Section
       id="logistics"
       title="Logistics"
-      // Castello Durini photo behind a dark wash so the light text stays
+      // Castello Durini photo, in black and white, behind a dark wash so the light text stays
       // legible and the section stays neutral. The wash is graded: darkest at
       // the top, where the photo is pale haze, a little darker again behind
       // the hotels, and lightest at the foot, where the photo is dark trees.
-      className="selection:bg-[rgb(238_231_231)] selection:text-black bg-cover bg-center text-ink [--color-accent-soft:var(--color-page)] [--color-accent:var(--color-page)] [--color-border:var(--color-page)] [--color-ink:var(--color-page)] [--color-muted:var(--color-page)] bg-[linear-gradient(to_bottom,rgb(0_0_0/0.66),rgb(0_0_0/0.5)_26%,rgb(0_0_0/0.56)_55%,rgb(0_0_0/0.4)),url('/images/castello%20durini.webp')]"
+      className="relative isolate selection:bg-[rgb(238_231_231)] selection:text-black text-ink [--color-accent-soft:var(--color-page)] [--color-accent:var(--color-page)] [--color-border:var(--color-page)] [--color-ink:var(--color-page)] [--color-muted:var(--color-page)] before:absolute before:inset-0 before:-z-20 before:bg-cover before:bg-center before:bg-[url('/images/castello%20durini.webp')] before:grayscale before:content-[''] after:absolute after:inset-0 after:-z-10 after:bg-[linear-gradient(to_bottom,rgb(0_0_0/0.66),rgb(0_0_0/0.5)_26%,rgb(0_0_0/0.56)_55%,rgb(0_0_0/0.4))] after:content-['']"
     >
       <Step title="Travel">
         Lake Como is about a 30 minute car ride from Milan. We recommend flying into Milan and taking a taxi or train from Milan to Lake Como.

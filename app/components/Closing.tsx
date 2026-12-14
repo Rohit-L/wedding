@@ -21,7 +21,7 @@ const SIGN_OFF = "See you in Como";
  * a short sign-off written by the pen, and a line beneath it that counts the
  * days left, reads "Today" on the wedding days and gives thanks afterwards.
  *
- * The photo is Villa Pizzo on the lake, in colour and darkened a little so the
+ * The photo is Villa Pizzo on the lake, in black and white and darkened a little so the
  * light text reads over it.
  *
  * The photo fills the screen. On phones it is cropped at the sides to the
@@ -59,7 +59,7 @@ export function Closing() {
         alt=""
         loading="lazy"
         decoding="async"
-        className="closing-photo absolute inset-0 h-full w-full object-cover object-[52%_55%] brightness-[0.72]"
+        className="closing-photo absolute inset-0 h-full w-full object-cover object-[52%_55%] brightness-[0.72] grayscale"
       />
       {/* Darker over the top half, where the words sit, down to the villa's
           roof; lighter over the villa itself. */}

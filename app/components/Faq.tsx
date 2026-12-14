@@ -1,7 +1,6 @@
 import { useId, useState } from "react";
 
 import { faqs, type Faq as FaqEntry } from "~/data/wedding";
-import { BURGUNDY_PANEL } from "~/lib/panels";
 import { keepTogether } from "~/lib/typography";
 import { FadeIn } from "./FadeIn";
 import { Section } from "./Section";
@@ -11,7 +10,6 @@ export function Faq() {
     <Section
       id="faq"
       title="FAQ"
-      className={BURGUNDY_PANEL}
       intro="Still have a question? Reach out to us any time — we're happy to help."
     >
       <FadeIn className="mx-auto max-w-3xl">
