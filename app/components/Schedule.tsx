@@ -1,7 +1,9 @@
-import { useEffect, useRef } from "react";
-
-import { events, type WeddingEvent } from "~/data/wedding";
-import { BURGUNDY_PANEL } from "~/lib/panels";
+import {
+  dressCodeNotes,
+  dressCodeShopping,
+  events,
+  type WeddingEvent,
+} from "~/data/wedding";
 import { keepTogether } from "~/lib/typography";
 import { FadeIn } from "./FadeIn";
 import { Section } from "./Section";
@@ -23,103 +25,93 @@ function groupByDay(list: WeddingEvent[]) {
 export function Schedule() {
   const groups = groupByDay(events);
 
-  // Each day unfolds with the page: the rule down its left is drawn as far
-  // as a line near the foot of the screen, and each event appears
-  // as the rule reaches it (`[data-scroll-draw]` in app.css). Nothing is
-  // undrawn on the way back up. Without this (no JS, or less motion asked
-  // for) the rule draws and the events arrive when the day comes into view.
-  const days = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const root = days.current;
-    if (!root || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const lists = [...root.querySelectorAll<HTMLElement>(".draw-line")];
-    const drawn = lists.map(() => 0);
-    for (const list of lists) list.dataset.scrollDraw = "";
-
-    // The events still to arrive. Once every rule is drawn and every event
-    // has arrived there is nothing left to do, and the page is no longer
-    // followed.
-    const waiting = lists.map((list) => [...list.children]);
-    const stop = () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
-    function update() {
-      const tip = window.innerHeight * 0.9;
-      // Every position is read before anything is changed, so the page is
-      // laid out once per scroll and not once per day.
-      const rects = lists.map((list) => list.getBoundingClientRect());
-      const reached = waiting.map((items) =>
-        items.filter((item) => item.getBoundingClientRect().top < tip),
-      );
-      lists.forEach((list, i) => {
-        const rect = rects[i];
-        if (!rect.height) return;
-        const now = Math.min(1, Math.max(0, (tip - rect.top) / rect.height));
-        if (now > drawn[i]) {
-          drawn[i] = now;
-          list.style.setProperty("--draw", now.toFixed(4));
-        }
-        for (const item of reached[i]) item.classList.add("is-reached");
-        waiting[i] = waiting[i].filter((item) => !reached[i].includes(item));
-      });
-      if (drawn.every((d) => d >= 1) && waiting.every((items) => !items.length)) stop();
-    }
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    return stop;
-  }, []);
-
   return (
     <Section
       id="events"
       title="Events"
-      intro="We can't wait to see you in Lake Como! Join us for welcome cocktails on Thursday, followed by two days of multi-cultural wedding celebrations. Exact timing of events and details to come."
-      className={BURGUNDY_PANEL}
+      intro="We can't wait to see you in Lake Como! Join us for welcome cocktails on Thursday, followed by two days of multi-cultural wedding celebrations. Exact timing of events and details to come. We kindly ask you to refrain from wearing white (or colors like white) and red to wedding events. When in doubt, dress to impress!"
     >
-      <div ref={days} className="grid gap-14 md:grid-cols-3 md:gap-8 lg:gap-10">
-        {groups.map((group, i) => (
-          <FadeIn key={`${group.heading}-${group.sub}`} delay={i * 120}>
-            <div>
-              <h3 className="font-heroInitial text-3xl">
-                {group.heading}
-                {/* The date stays whole: it goes to the next line as one piece. */}
-                <span className="ml-2 whitespace-nowrap font-display text-base text-muted">· {group.sub}</span>
-              </h3>
-              {/* Venue and attire are uniform within a day, shown once. */}
-              {group.items[0].venue && (
-                <p className="mt-2 text-muted">{group.items[0].venue}</p>
-              )}
-              <p className="mt-2 font-description text-xs font-medium uppercase tracking-[0.14em] text-ink">
-                Attire · {group.items[0].dressCode}
-              </p>
-
-              {/* The rule down the left is drawn and the events follow one by
-                  one, in step with the page (see above; `.draw-line`,
-                  `.reveal-kids` in app.css). */}
-              <ol className="draw-line reveal-kids mt-8 space-y-8 pl-8">
-                {group.items.map((event) => (
-                  <li key={event.id}>
-                    <h4 className="font-display text-xl">
-                      {event.name}
-                      {event.optional && (
-                        <span className="ml-2 whitespace-nowrap align-middle font-description text-xs font-medium uppercase tracking-[0.14em] text-muted">
-                          · Optional
-                        </span>
-                      )}
-                    </h4>
-                    {event.description && (
-                      <p className="mt-2 font-description font-light text-muted">
-                        {keepTogether(event.description)}
-                      </p>
+      <div className="mx-auto max-w-5xl space-y-24 md:space-y-32">
+        {groups.map((group) => {
+          const first = group.items[0];
+          const note = dressCodeNotes[first.dressCode];
+          const shopping = dressCodeShopping[first.dressCode];
+          return (
+            <div
+              key={`${group.heading}-${group.sub}`}
+              className="grid gap-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-14 lg:gap-20"
+            >
+                {/* Left: the day's name, date and place, then what to wear. */}
+                <FadeIn className="reveal-kids md:sticky md:top-24 md:self-start">
+                  <h3 className="font-heroInitial text-5xl leading-none md:text-6xl">
+                    {group.heading}
+                  </h3>
+                  <p className="mt-5 font-display text-base font-medium uppercase tracking-[0.18em] text-muted">
+                    {group.sub}
+                    {first.venue && (
+                      <>
+                        <br />
+                        {first.venue}
+                      </>
                     )}
-                  </li>
-                ))}
-              </ol>
+                  </p>
+
+                  <p className="mt-4 font-display text-base font-medium uppercase tracking-[0.18em] text-ink">
+                    Attire · {first.dressCode}
+                  </p>
+                  {note && (
+                    <p className="mt-3 max-w-[42ch] font-description font-light text-muted">
+                      {keepTogether(note)}
+                    </p>
+                  )}
+                  {shopping && (
+                    <div className="mt-5 max-w-[42ch]">
+                      <p className="font-description font-light text-muted">{shopping.intro}</p>
+                      {shopping.groups.map((g) => (
+                        <p key={g.heading} className="mt-2 font-description font-light text-muted">
+                          <span className="eyebrow mr-2">{g.heading}</span>
+                          {g.links.map((link, n) => (
+                            <span key={link.url}>
+                              {n > 0 && ", "}
+                              <a
+                                href={link.url}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="underline decoration-hairline underline-offset-4 transition-colors hover:text-accent"
+                              >
+                                {link.name}
+                              </a>
+                            </span>
+                          ))}
+                        </p>
+                      ))}
+                    </div>
+                  )}
+                </FadeIn>
+
+                {/* Right: the running order, each event floating in as it is reached. */}
+                <div className="divide-y divide-hairline md:mt-[5rem]">
+                  {group.items.map((event) => (
+                    <FadeIn key={event.id} className="py-5 first:pt-0 last:pb-0">
+                      <h4 className="font-display text-xl">
+                        {event.name}
+                        {event.optional && (
+                          <span className="ml-2 whitespace-nowrap align-middle font-description text-xs font-medium uppercase tracking-[0.14em] text-muted">
+                            · Optional
+                          </span>
+                        )}
+                      </h4>
+                      {event.description && (
+                        <p className="mt-2 font-description font-light text-muted">
+                          {keepTogether(event.description)}
+                        </p>
+                      )}
+                    </FadeIn>
+                  ))}
+                </div>
             </div>
-          </FadeIn>
-        ))}
+          );
+        })}
       </div>
     </Section>
   );

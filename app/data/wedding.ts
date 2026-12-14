@@ -154,7 +154,7 @@ export const dressCodeNotes: Record<string, string> = {
   Cocktail:
     "Smart clothing, like a suit or dress shirt and tie, and knee-length dresses.",
   "Black Tie Optional":
-    "We invite you to dress elegantly for our first day of celebration. Gentlemen are encouraged to wear tuxedos or dark suits, and ladies are invited to wear long dresses.",
+    "Our first day of celebration is black tie optional. Gentlemen are encouraged to wear tuxedos or dark suits, and ladies are invited to wear long, elegant dresses.",
   "Indian Formal":
     "Our Saturday celebration honors Indian tradition and festivity, and we encourage bright and vibrant colors. Gentlemen are invited to wear an Indo-Western suit, a Jodhpuri (bandhgala) suit, or a dressy kurta set paired with a Nehru jacket, and ladies are welcome to wear lehengas or sarees. Formal attire from your own culture, like a qipao, is also welcome. If you need any help with the dress code, just reach out to us.",
 };

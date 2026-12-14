@@ -5,7 +5,6 @@ import type { ShouldRevalidateFunctionArgs } from "react-router";
 import type { Route } from "./+types/home";
 
 import { Closing } from "~/components/Closing";
-import { DressCode } from "~/components/DressCode";
 import { Faq } from "~/components/Faq";
 import { Hero } from "~/components/Hero";
 import { OurStory } from "~/components/OurStory";
@@ -157,7 +156,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       <main id="main">
         <Hero />
         <Schedule />
-        <DressCode />
         <Travel />
         <Rsvp light={!showRegistry} />
         <PhotoBand

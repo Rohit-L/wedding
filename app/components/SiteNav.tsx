@@ -17,7 +17,6 @@ const NAV_OUT_MS = 450;
 
 const ALL_LINKS = [
   { hash: "#events", label: "Events" },
-  { hash: "#dress-code", label: "Dress Code" },
   { hash: "#logistics", label: "Logistics" },
   { hash: "#rsvp", label: "RSVP" },
   { hash: "#registry", label: "Registry" },
