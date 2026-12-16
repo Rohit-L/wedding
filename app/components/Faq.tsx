@@ -8,20 +8,21 @@ import { Section } from "./Section";
 export function Faq() {
   return (
     <Section id="faq" title="FAQ">
-      <div className="grid gap-x-16 gap-y-10 md:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
-        {/* Left: stays in view while you read down the questions. */}
-        <FadeIn className="reveal-kids md:sticky md:top-28 md:self-start">
+      {/* On the columns the other sections use: a line of words on the left,
+          the questions on the right (stacked on phones). */}
+      <div className="grid gap-x-14 gap-y-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-x-20">
+        <FadeIn eager className="reveal-kids">
           <p className="body-text max-w-[34ch] font-description font-light text-muted">
             Still have a question? Reach out to us any time — we're happy to help.
           </p>
         </FadeIn>
-        <FadeIn delay={100}>
-          <div className="reveal-kids border-t border-hairline">
-            {faqs.map((faq) => (
-              <FaqItem key={faq.question} faq={faq} />
-            ))}
-          </div>
-        </FadeIn>
+        {/* Each question floats in, with the rule above it, as it is reached,
+            as a day's events do. */}
+        <div>
+          {faqs.map((faq) => (
+            <FaqItem key={faq.question} faq={faq} />
+          ))}
+        </div>
       </div>
     </Section>
   );
@@ -39,7 +40,7 @@ function FaqItem({ faq }: { faq: FaqEntry }) {
   const panelId = `${id}-answer`;
 
   return (
-    <div className="border-b border-hairline">
+    <FadeIn className="border-t border-hairline last:border-b">
       <button
         id={buttonId}
         type="button"
@@ -70,6 +71,6 @@ function FaqItem({ faq }: { faq: FaqEntry }) {
           </p>
         </div>
       </div>
-    </div>
+    </FadeIn>
   );
 }
