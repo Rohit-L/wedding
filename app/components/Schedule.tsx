@@ -54,7 +54,7 @@ export function Schedule() {
                 </FadeIn>
 
                 {/* Left, below: place and attire. Shares a row with the schedule so their headers line up. */}
-                <FadeIn className="reveal-kids md:sticky md:top-24 md:col-start-1 md:row-start-2 md:self-start">
+                <FadeIn className="reveal-kids md:col-start-1 md:row-start-2 md:self-start">
                   {first.venue && (
                     <div>
                       <p className="eyebrow">Location</p>
