@@ -367,7 +367,7 @@ function Logistics() {
             <h3 className="n2-title">Travel</h3>
             <p className="n2-body mt-4 max-w-[46ch]">
               Lake Como is about a 30 minute car ride from Milan. We recommend flying into Milan and
-              taking a taxi or train from Milan to Lake Como.
+              taking a taxi from Milan to Lake Como.
             </p>
           </Rise>
           <Rise delay={0.1}>

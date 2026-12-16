@@ -379,7 +379,7 @@ export function Logistics() {
             <Lines as="h3" className="nv-title" lines={["Travel"]} />
             <Reveal as="p" className="nv-body nv-rise max-w-[48ch]" delay={0.15}>
               Lake Como is about a 30 minute car ride from Milan. We recommend flying into Milan and
-              taking a taxi or train from Milan to Lake Como.
+              taking a taxi from Milan to Lake Como.
             </Reveal>
           </div>
 
