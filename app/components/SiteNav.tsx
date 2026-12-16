@@ -57,7 +57,15 @@ const ALL_LINKS = [
  * swapped for the bare one (`tucked`), and the page runs under the clock
  * again; a new solid bar slides back in when the page is scrolled up.
  */
-export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
+export function SiteNav({
+  showRegistry = false,
+  home = "/",
+}: {
+  showRegistry?: boolean;
+  /** The page whose sections the links go to: the home page, or a copy of it
+   *  kept at another address (/new9). */
+  home?: string;
+}) {
   const links = showRegistry
     ? ALL_LINKS
     : ALL_LINKS.filter((link) => link.hash !== "#registry");
@@ -103,7 +111,7 @@ export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const { pathname } = useLocation();
-  const isHome = pathname === "/";
+  const isHome = pathname === home;
   const inverted = scrolled || open || !isHome;
   // Whether the header is the solid bar or the bare one.
   const solid = inverted && !(tucked && hidden);
@@ -290,7 +298,7 @@ export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
     // `solid`: an iPhone or iPad swaps the header, and the line with it.
   }, [active, links.length, solid]);
 
-  const sectionTo = (hash: string) => (isHome ? hash : `/${hash}`);
+  const sectionTo = (hash: string) => (isHome ? hash : `${home}${hash}`);
 
   return (
     <>
