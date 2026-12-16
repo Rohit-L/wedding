@@ -61,7 +61,7 @@ export const events: WeddingEvent[] = [
     day: "Thursday",
     date: "September 16, 2027",
     name: "Welcome Cocktails",
-    venue: "Location TBD",
+    venue: "To be announced",
     dressCode: "Cocktail",
     optional: true,
     description:

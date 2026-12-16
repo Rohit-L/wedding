@@ -32,8 +32,10 @@ export function RiseLines({ text, className = "" }: { text: string; className?: 
       }
     };
     number();
+    // Watch the paragraph: the span is inline, and an inline box reports no
+    // size, so watching it would never notice the lines breaking differently.
     const observer = new ResizeObserver(number);
-    observer.observe(box);
+    observer.observe(box.parentElement ?? box);
     // Lines can break differently once the web font is in.
     document.fonts?.ready.then(number);
     return () => observer.disconnect();

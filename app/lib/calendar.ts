@@ -23,7 +23,7 @@ function weddingDays(): Day[] {
       continue;
     }
     const time = Date.parse(`${event.date} UTC`);
-    const hasVenue = event.venue && !/tbd/i.test(event.venue);
+    const hasVenue = event.venue && !/tbd|to be announced/i.test(event.venue);
     days.set(event.date, {
       label: `${event.day}, ${event.date.replace(/,\s*\d{4}$/, "")}`,
       date: Number.isNaN(time) ? null : new Date(time),

@@ -7,12 +7,15 @@ import { RiseLines } from "./RiseLines";
  * short accent hairline, an optional intro, then the section body. The header
  * is centered and revealed on scroll, piece by piece (`.reveal-seq` in app.css);
  * an intro given as plain text arrives a line at a time (RiseLines.tsx).
+ * `note` is a second, separate line under the intro, for a request that
+ * should not be lost at the end of it.
  */
 export function Section({
   id,
   eyebrow,
   title,
   intro,
+  note,
   children,
   className = "",
   divider = true,
@@ -21,6 +24,7 @@ export function Section({
   eyebrow?: string;
   title: string;
   intro?: ReactNode;
+  note?: string;
   children: ReactNode;
   className?: string;
   /** Show the short accent line under the title. */
@@ -46,6 +50,11 @@ export function Section({
               <p className={introClass}>{intro}</p>
             ))}
         </FadeIn>
+        {note && (
+          <FadeIn className="reveal-seq mt-5 text-center">
+            <RiseLines text={note} className="mx-auto max-w-[60ch] font-description font-light" />
+          </FadeIn>
+        )}
         <div className="mt-14 md:mt-16">{children}</div>
       </div>
     </section>

@@ -386,6 +386,30 @@
 .reveal.is-visible .reveal-kids > :nth-child(6) { transition-delay: 0.8s; }
 .reveal.is-visible .reveal-kids > :nth-child(n + 7) { transition-delay: 0.92s; }
 
+/* The class can also sit on the revealed block itself (a day's name and date,
+   its place, its attire in Schedule.tsx). The block then stays where it is
+   and its children arrive one after another, the first without a wait. */
+.reveal.reveal-kids {
+  opacity: 1;
+  transform: none;
+}
+.reveal.reveal-kids > * {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.7s ease-out,
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal.reveal-kids.is-visible > * {
+  opacity: 1;
+  transform: none;
+}
+.reveal.reveal-kids.is-visible > :nth-child(2) { transition-delay: 0.12s; }
+.reveal.reveal-kids.is-visible > :nth-child(3) { transition-delay: 0.24s; }
+.reveal.reveal-kids.is-visible > :nth-child(4) { transition-delay: 0.36s; }
+.reveal.reveal-kids.is-visible > :nth-child(5) { transition-delay: 0.48s; }
+.reveal.reveal-kids.is-visible > :nth-child(n + 6) { transition-delay: 0.6s; }
+
 /* Lines that draw themselves from the top once their block is revealed:
    `.draw-line` is the rule down the left of a day's events (in place of a
    border), `.grow-line` the short connector between the Logistics steps. */
