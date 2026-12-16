@@ -30,6 +30,10 @@ export function RiseLines({ text, className = "" }: { text: string; className?: 
         }
         word.style.setProperty("--line", String(line));
       }
+      // The block around the paragraph is told how many lines there are, for
+      // anything in it that should wait for the last of them (`.after-lines`
+      // in app.css).
+      box.parentElement?.parentElement?.style.setProperty("--rise-lines", String(line + 1));
     };
     number();
     // Watch the paragraph: the span is inline, and an inline box reports no

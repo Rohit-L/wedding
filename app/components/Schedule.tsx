@@ -7,6 +7,7 @@ import {
 } from "~/data/wedding";
 import { keepTogether } from "~/lib/typography";
 import { FadeIn } from "./FadeIn";
+import { RiseLines } from "./RiseLines";
 import { Section } from "./Section";
 
 /** Group events by day, preserving their order in the data file. */
@@ -110,13 +111,15 @@ export function Schedule() {
               <FadeIn className="reveal-kids md:col-start-1 md:row-start-3 md:self-start">
                 <p className="eyebrow">Attire</p>
                 <p className="mt-2 font-display text-xl">{first.dressCode}</p>
+                {/* The note arrives a line at a time; the links wait for its last line. */}
                 {note && (
-                  <p className="mt-3 max-w-[42ch] font-description font-light text-muted">
-                    {keepTogether(note)}
-                  </p>
+                  <RiseLines
+                    text={note}
+                    className="mt-3 max-w-[42ch] font-description font-light text-muted"
+                  />
                 )}
                 {shopping && (
-                  <div className="mt-5 max-w-[42ch] space-y-1.5">
+                  <div className="after-lines mt-5 max-w-[42ch] space-y-1.5">
                     {shopping.groups.map((g) => (
                       <p key={g.heading} className="font-description font-light text-muted">
                         <span className="eyebrow mr-3">Where to {g.heading.toLowerCase()}</span>

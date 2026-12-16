@@ -409,6 +409,16 @@
 .reveal.reveal-kids.is-visible > :nth-child(4) { transition-delay: 0.36s; }
 .reveal.reveal-kids.is-visible > :nth-child(5) { transition-delay: 0.48s; }
 .reveal.reveal-kids.is-visible > :nth-child(n + 6) { transition-delay: 0.6s; }
+/* A paragraph in such a block that arrives a line at a time (RiseLines.tsx)
+   stays put while its words rise, and whatever comes after it (.after-lines)
+   waits for its last line (--rise-lines is how many lines it has). */
+.reveal.reveal-kids > .rise-lines {
+  opacity: 1;
+  transform: none;
+}
+.reveal.reveal-kids.is-visible > .after-lines {
+  transition-delay: calc(0.3s + var(--rise-lines, 4) * 0.14s);
+}
 
 /* Lines that draw themselves from the top once their block is revealed:
    `.draw-line` is the rule down the left of a day's events (in place of a
