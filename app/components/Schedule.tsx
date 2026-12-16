@@ -30,7 +30,6 @@ export function Schedule() {
   return (
     <Section
       id="events"
-      className="[&_.rise-lines]:text-[1.0625rem] [&_.rise-lines]:leading-[1.8]"
       title="Events"
       intro="We can't wait to see you in Lake Como! Join us for welcome cocktails on Thursday, followed by two days of multi-cultural wedding celebrations. Exact timing of events and details to come."
       note="We kindly ask you to refrain from wearing white (or colors like white) and red to wedding events. When in doubt, dress to impress!"
@@ -66,7 +65,7 @@ export function Schedule() {
               {first.venue && (
                 <FadeIn eager className="reveal-kids md:col-start-1 md:row-start-2">
                   <p className="eyebrow">Location</p>
-                  <p className="mt-2 font-display text-[clamp(1.6rem,2.6vw,2.25rem)] font-normal leading-[1.15]">{first.venue}</p>
+                  <p className="item-title mt-2">{first.venue}</p>
                   {venue && (
                     <p className="mt-3">
                       <a
@@ -90,7 +89,7 @@ export function Schedule() {
                 <div className="mt-4 divide-y divide-hairline">
                   {group.items.map((event) => (
                     <FadeIn key={event.id} className="py-5 first:pt-0 last:pb-0">
-                      <h4 className="font-display text-[clamp(1.6rem,2.6vw,2.25rem)] font-normal leading-[1.15]">
+                      <h4 className="item-title">
                         {event.name}
                         {event.optional && (
                           <span className="ml-2 whitespace-nowrap align-middle font-description text-xs font-medium uppercase tracking-[0.14em] text-muted">
@@ -99,7 +98,7 @@ export function Schedule() {
                         )}
                       </h4>
                       {event.description && (
-                        <p className="mt-2 font-description text-[1.0625rem] leading-[1.8] font-light text-muted">
+                        <p className="body-text mt-2 font-description font-light text-muted">
                           {keepTogether(event.description)}
                         </p>
                       )}
@@ -111,18 +110,18 @@ export function Schedule() {
               {/* Left, below the place: what to wear, and where to find it. */}
               <FadeIn className="reveal-kids md:col-start-1 md:row-start-3 md:self-start">
                 <p className="eyebrow">Attire</p>
-                <p className="mt-2 font-display text-[clamp(1.6rem,2.6vw,2.25rem)] font-normal leading-[1.15]">{first.dressCode}</p>
+                <p className="item-title mt-2">{first.dressCode}</p>
                 {/* The note arrives a line at a time; the links wait for its last line. */}
                 {note && (
                   <RiseLines
                     text={note}
-                    className="mt-3 max-w-[42ch] font-description font-light text-muted"
+                    className="body-text mt-3 max-w-[42ch] font-description font-light text-muted"
                   />
                 )}
                 {shopping && (
                   <div className="after-lines mt-5 max-w-[42ch] space-y-1.5">
                     {shopping.groups.map((g) => (
-                      <p key={g.heading} className="font-description text-[1.0625rem] leading-[1.8] font-light text-muted">
+                      <p key={g.heading} className="body-text font-description font-light text-muted">
                         <span className="eyebrow mr-3">Where to {g.heading.toLowerCase()}</span>
                         {g.links.map((link, n) => (
                           <span key={link.url}>

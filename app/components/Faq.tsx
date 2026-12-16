@@ -11,7 +11,7 @@ export function Faq() {
       <div className="grid gap-x-16 gap-y-10 md:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
         {/* Left: stays in view while you read down the questions. */}
         <FadeIn className="reveal-kids md:sticky md:top-28 md:self-start">
-          <p className="max-w-[34ch] font-description font-light text-muted">
+          <p className="body-text max-w-[34ch] font-description font-light text-muted">
             Still have a question? Reach out to us any time — we're happy to help.
           </p>
         </FadeIn>
@@ -48,7 +48,7 @@ function FaqItem({ faq }: { faq: FaqEntry }) {
         onClick={() => setOpen((value) => !value)}
         className="flex w-full cursor-pointer items-center justify-between gap-4 py-6 text-left"
       >
-        <span className="text-balance font-display text-xl md:text-2xl">{faq.question}</span>
+        <span className="item-title text-balance">{faq.question}</span>
         <span
           aria-hidden
           className={`text-2xl font-light leading-none text-accent transition-transform duration-300 ease-out ${
@@ -65,7 +65,7 @@ function FaqItem({ faq }: { faq: FaqEntry }) {
         className={`faq-panel ${open ? "is-open" : ""}`}
       >
         <div className="faq-panel-inner">
-          <p className="max-w-[65ch] pb-5 font-description font-light text-muted">
+          <p className="body-text max-w-[65ch] pb-5 font-description font-light text-muted">
             {keepTogether(faq.answer)}
           </p>
         </div>

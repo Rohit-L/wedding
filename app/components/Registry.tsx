@@ -21,14 +21,14 @@ export function Registry() {
     >
       <div className="grid gap-x-16 gap-y-10 md:grid-cols-2">
         <FadeIn>
-          <h3 className="-mx-4 -my-3 px-4 py-3 font-heroInitial text-5xl leading-[1.2] md:text-6xl">
+          <h3 className="-mx-4 -my-3 px-4 py-3 font-heroInitial text-5xl leading-[1.2] md:text-7xl">
             Your presence
             <br />
             is the gift
           </h3>
         </FadeIn>
         <FadeIn delay={100}>
-          <p className="max-w-[48ch] font-description font-light text-muted">
+          <p className="body-text max-w-[48ch] font-description font-light text-muted">
             We don't have a registry, as celebrating with our family and closest friends is the
             greatest gift we could ask for. Should you wish to give something, we'd be grateful for
             a contribution to our honeymoon fund.
@@ -54,7 +54,7 @@ export function Registry() {
             )}
             <div>
               <p className="eyebrow">Venmo</p>
-              <p className="mt-2 font-display text-3xl">@{venmoHandle}</p>
+              <p className="item-title mt-2">@{venmoHandle}</p>
               <a
                 href={venmoUrl}
                 target="_blank"

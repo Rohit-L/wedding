@@ -37,7 +37,7 @@ export function OurStoryRow() {
           Our Story
         </h2>
         <div className="hairline mt-6" />
-        <p className="mx-auto mt-6 max-w-[60ch] font-description font-light text-muted">
+        <p className="body-text mx-auto mt-6 max-w-[60ch] font-description font-light text-muted">
           Twelve years together.
         </p>
       </FadeIn>
@@ -67,7 +67,7 @@ export function OurStoryRow() {
               <p className="mt-5 font-display text-[2.5rem] font-light leading-none lining-nums">
                 {moment.year}
               </p>
-              <p className="mt-3 font-description text-[0.9375rem] font-light leading-[1.7]">
+              <p className="body-text mt-3 font-description font-light">
                 {moment.caption}
               </p>
             </div>

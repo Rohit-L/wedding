@@ -30,7 +30,7 @@ export function Section({
   /** Show the short accent line under the title. */
   divider?: boolean;
 }) {
-  const introClass = `mx-auto max-w-[60ch] font-description font-light text-muted ${divider ? "mt-6" : "mt-8"}`;
+  const introClass = `body-text mx-auto max-w-[60ch] font-description font-light text-muted ${divider ? "mt-6" : "mt-8"}`;
   return (
     <section
       id={id}
@@ -52,7 +52,7 @@ export function Section({
         </FadeIn>
         {note && (
           <FadeIn className="reveal-seq mt-5 text-center">
-            <RiseLines text={note} className="mx-auto max-w-[60ch] font-description font-light" />
+            <RiseLines text={note} className="body-text mx-auto max-w-[60ch] font-description font-light" />
           </FadeIn>
         )}
         <div className="mt-14 md:mt-16">{children}</div>

@@ -21,8 +21,8 @@ function Intro({
   return (
     <FadeIn className={className}>
       <div className="text-center">
-        <h3 className="-mx-4 -my-3 px-4 py-3 font-heroInitial text-5xl leading-none md:text-6xl">{title}</h3>
-        <RiseLines text={children} className="mx-auto mt-6 max-w-[56ch] font-description font-light text-muted" />
+        <h3 className="-mx-4 -my-3 px-4 py-3 font-heroInitial text-5xl leading-none md:text-7xl">{title}</h3>
+        <RiseLines text={children} className="body-text mx-auto mt-6 max-w-[56ch] font-description font-light text-muted" />
       </div>
     </FadeIn>
   );
@@ -66,8 +66,8 @@ export function Travel() {
         {hotels.map((hotel, i) => (
           <Row key={hotel.name} delay={i * 80}>
             <div>
-              <h4 className="font-display text-2xl md:text-3xl">{hotel.name}</h4>
-              <p className="mt-1 font-description font-light text-muted">{hotel.address}</p>
+              <h4 className="item-title">{hotel.name}</h4>
+              <p className="body-text mt-1 font-description font-light text-muted">{hotel.address}</p>
             </div>
             <p className="eyebrow flex gap-7">
               <a href={hotel.website} target="_blank" rel="noreferrer" className={LINK}>
@@ -91,7 +91,7 @@ export function Travel() {
 
       <div className="mt-14 text-center md:mt-20">
         <FadeIn>
-          <h3 className="-mx-4 -my-3 px-4 py-3 font-heroInitial text-5xl leading-none md:text-6xl">Celebrate</h3>
+          <h3 className="-mx-4 -my-3 px-4 py-3 font-heroInitial text-5xl leading-none md:text-7xl">Celebrate</h3>
         </FadeIn>
       </div>
       <ul className="mt-14">
@@ -99,7 +99,7 @@ export function Travel() {
           <Row key={venue.name} delay={i * 80}>
             <div>
               <p className="eyebrow">{venue.day}</p>
-              <h4 className="mt-2 font-display text-2xl md:text-3xl">{venue.name}</h4>
+              <h4 className="item-title mt-2">{venue.name}</h4>
             </div>
             <p className="eyebrow">
               <a

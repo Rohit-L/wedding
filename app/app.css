@@ -191,6 +191,15 @@
     font-weight: 500;
   }
 
+  /* The page's two reading sizes: the name of a thing (a place, an event, a
+     hotel, a question) and running text. */
+  .item-title {
+    @apply font-display text-[clamp(1.6rem,2.6vw,2.25rem)] font-normal leading-[1.15];
+  }
+  .body-text {
+    @apply text-[1.0625rem] leading-[1.8];
+  }
+
   /* Uppercase eyebrow label that sits above every section title. */
   .eyebrow {
     @apply text-[0.6875rem] font-medium uppercase tracking-[0.18em] text-muted;
