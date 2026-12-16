@@ -450,7 +450,9 @@ function GuestFormStep({
         {entries.map((guest, i) => (
           <FadeIn key={guest.name + i}>
           <fieldset className="py-2">
-            <legend className="mb-4 font-heroInitial text-3xl">
+            {/* The guest's name, in the script, between the size it had (30px)
+                and that of the section's script headings. */}
+            <legend className="mb-4 font-heroInitial text-[2rem] leading-[1.2] md:text-[2.5rem]">
               {guest.name}
             </legend>
             <input type="hidden" name={`guest-${i}-name`} value={guest.name} />

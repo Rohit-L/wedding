@@ -43,7 +43,7 @@
   display: flex;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(4rem, 19vw, 6.5rem);
+  font-size: clamp(3.5rem, 16vw, 5rem);
   line-height: 1;
   font-variant-numeric: lining-nums;
 }
@@ -138,7 +138,7 @@
   height: 1.9rem;
   padding: 0.4rem 0 0.2rem;
   white-space: nowrap;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.14em;
   font-variant-numeric: lining-nums;
@@ -223,7 +223,7 @@
     align-self: center;
   }
   .told-year {
-    font-size: clamp(6rem, 12vw, 11rem);
+    font-size: clamp(5rem, 8.4vw, 7.5rem);
   }
   .told-caption {
     min-height: 8.75em;
@@ -266,7 +266,7 @@
   justify-content: space-between;
   gap: 1.5rem;
   padding: 1.1rem clamp(1.25rem, 3vw, 2.5rem);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.18em;
   text-transform: uppercase;

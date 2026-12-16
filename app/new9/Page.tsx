@@ -32,7 +32,10 @@ export function Page({ showRegistry }: { showRegistry: boolean }) {
   return (
     <>
       <SiteNav showRegistry={showRegistry} home="/new9" dressCode />
-      <main id="main">
+      {/* The small labels and the guest's name in the RSVP are held at the
+          sizes they had then (the home page's have since changed: the labels
+          from 11px to 12px, the name from 30px to a little larger). */}
+      <main id="main" className="[&_.eyebrow]:text-[0.6875rem] [&_fieldset>legend]:text-3xl">
         <Hero />
         <Schedule />
         <DressCode />

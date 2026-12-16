@@ -206,7 +206,7 @@
 
   /* Uppercase eyebrow label that sits above every section title. */
   .eyebrow {
-    @apply text-[0.6875rem] font-medium uppercase tracking-[0.18em] text-muted;
+    @apply text-xs font-medium uppercase tracking-[0.18em] text-muted;
   }
 
   /* Short centered accent rule used beneath section titles / hero name. */
