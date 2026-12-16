@@ -42,11 +42,9 @@ export const links: Route.LinksFunction = () => [
     crossOrigin: "anonymous",
   },
   // Tab icon: the couple's monogram (as Monogram.tsx draws it), ivory on
-  // burgundy. At tab size (the two icons below) the monogram is drawn larger
-  // and with heavier strokes than in the home-screen icons, so the thin
-  // script still reads.
-  { rel: "icon", href: "/favicon.ico?v=5", sizes: "32x32" },
-  { rel: "icon", type: "image/png", href: "/favicon-48.png?v=5", sizes: "48x48" },
+  // burgundy.
+  { rel: "icon", href: "/favicon.ico?v=4", sizes: "32x32" },
+  { rel: "icon", type: "image/png", href: "/favicon-48.png?v=4", sizes: "48x48" },
   { rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=4" },
   // Lets a guest save the site to their phone's home screen, where it opens
   // full screen under the couple's monogram (public/site.webmanifest).
