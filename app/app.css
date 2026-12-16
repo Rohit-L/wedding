@@ -191,13 +191,17 @@
     font-weight: 500;
   }
 
-  /* The page's two reading sizes: the name of a thing (a place, an event, a
+  /* The page's reading sizes: the script name of a day or of a part of a
+     section (Friday, Travel), the name of a thing (a place, an event, a
      hotel, a question) and running text. */
+  .script-title {
+    @apply font-heroInitial text-[2.5rem] leading-none md:text-[3.5rem];
+  }
   .item-title {
-    @apply font-display text-[clamp(1.6rem,2.6vw,2.25rem)] font-normal leading-[1.15];
+    @apply font-display text-[clamp(1.4rem,2.2vw,1.875rem)] font-normal leading-[1.15];
   }
   .body-text {
-    @apply text-[1.0625rem] leading-[1.8];
+    @apply text-base leading-[1.75];
   }
 
   /* Uppercase eyebrow label that sits above every section title. */

@@ -21,7 +21,7 @@ export function Registry() {
     >
       <div className="grid gap-x-16 gap-y-10 md:grid-cols-2">
         <FadeIn>
-          <h3 className="-mx-4 -my-3 px-4 py-3 font-heroInitial text-5xl leading-[1.2] md:text-7xl">
+          <h3 className="-mx-4 -my-3 px-4 py-3 script-title leading-[1.2]">
             Your presence
             <br />
             is the gift

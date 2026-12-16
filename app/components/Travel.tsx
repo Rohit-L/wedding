@@ -19,7 +19,7 @@ function Part({ title, children }: { title: string; children?: string }) {
   return (
     <div className="grid gap-x-14 gap-y-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:items-baseline lg:gap-x-20">
       <FadeIn eager className="reveal-kids">
-        <h3 className="-mx-4 -my-3 px-4 py-3 font-heroInitial text-5xl leading-none md:text-7xl">
+        <h3 className="-mx-4 -my-3 px-4 py-3 script-title">
           {title}
         </h3>
       </FadeIn>
