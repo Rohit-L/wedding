@@ -1,8 +1,9 @@
 /*
- * Part of /new9: the home page's Logistics section as it stood at commit a91de86 (14
- * December 2026), kept so that version can be set beside the home page as it
- * is now. Only what has changed on the home page since is copied here; the
- * rest of /new9 is the home page's own parts (app/new9/Page.tsx).
+ * Part of /new9: the home page's Logistics section as it stood at commit 9db92e8 (the
+ * morning of 14 December 2026), kept so that version can be set beside the
+ * home page as it is now. Only what has changed on the home page since is
+ * copied here; the rest of /new9 is the home page's own parts
+ * (app/new9/Page.tsx).
  */
 
 import type { ReactNode } from "react";
@@ -55,7 +56,7 @@ export function Travel() {
       // legible and the section stays neutral. The wash is graded: darkest at
       // the top, where the photo is pale haze, a little darker again behind
       // the hotels, and lightest at the foot, where the photo is dark trees.
-      className="relative isolate selection:bg-[rgb(238_231_231)] selection:text-black text-ink [--color-accent-soft:var(--color-page)] [--color-accent:var(--color-page)] [--color-border:var(--color-page)] [--color-ink:var(--color-page)] [--color-muted:var(--color-page)] before:absolute before:inset-0 before:-z-20 before:bg-cover before:bg-center before:bg-[url('/images/castello%20durini.webp')] before:content-[''] after:absolute after:inset-0 after:-z-10 after:bg-[linear-gradient(to_bottom,rgb(0_0_0/0.66),rgb(0_0_0/0.5)_26%,rgb(0_0_0/0.56)_55%,rgb(0_0_0/0.4))] after:content-['']"
+      className="selection:bg-[rgb(238_231_231)] selection:text-black bg-cover bg-center text-ink [--color-accent-soft:var(--color-page)] [--color-accent:var(--color-page)] [--color-border:var(--color-page)] [--color-ink:var(--color-page)] [--color-muted:var(--color-page)] bg-[linear-gradient(to_bottom,rgb(0_0_0/0.66),rgb(0_0_0/0.5)_26%,rgb(0_0_0/0.56)_55%,rgb(0_0_0/0.4)),url('/images/castello%20durini.webp')]"
     >
       <Step title="Travel">
         Lake Como is about a 30 minute car ride from Milan. We recommend flying into Milan and taking a taxi from Milan to Lake Como.

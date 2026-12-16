@@ -1,8 +1,9 @@
 /*
- * Part of /new9: the home page's FAQ as it stood at commit a91de86 (14
- * December 2026), kept so that version can be set beside the home page as it
- * is now. Only what has changed on the home page since is copied here; the
- * rest of /new9 is the home page's own parts (app/new9/Page.tsx).
+ * Part of /new9: the home page's FAQ as it stood at commit 9db92e8 (the
+ * morning of 14 December 2026), kept so that version can be set beside the
+ * home page as it is now. Only what has changed on the home page since is
+ * copied here; the rest of /new9 is the home page's own parts
+ * (app/new9/Page.tsx).
  */
 
 import { useId, useState } from "react";

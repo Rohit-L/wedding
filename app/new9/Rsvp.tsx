@@ -1,9 +1,9 @@
 /*
  * Part of /new9. The home page's RSVP section has not changed since commit
- * a91de86; it is copied here only so that it sits in that commit's section
- * shell (./Section), with the intro at the size it had then.
+ * 9db92e8; it is copied here only so that it sits in that
+ * commit's section shell (./Section), with the intro at the size it had
+ * then.
  */
-
 import { BURGUNDY_PANEL } from "~/lib/panels";
 import { rsvpDeadline } from "~/data/wedding";
 import { RsvpForm } from "~/components/RsvpForm";

@@ -24,6 +24,14 @@ const ALL_LINKS = [
   { hash: "#faq", label: "FAQ" },
 ];
 
+/** The links for a page: the home page's, or those with Dress Code after
+ *  Events, as the home page had while that was a section of its own (the
+ *  copy of that page at /new9 still has the section). */
+const linksFor = (dressCode: boolean) =>
+  dressCode
+    ? [ALL_LINKS[0], { hash: "#dress-code", label: "Dress Code" }, ...ALL_LINKS.slice(1)]
+    : ALL_LINKS;
+
 /**
  * Sticky nav: links centered. On the home page it is transparent with light
  * text for as long as the hero photo is behind it, and a solid page-colored
@@ -60,15 +68,17 @@ const ALL_LINKS = [
 export function SiteNav({
   showRegistry = false,
   home = "/",
+  dressCode = false,
 }: {
   showRegistry?: boolean;
   /** The page whose sections the links go to: the home page, or a copy of it
    *  kept at another address (/new9). */
   home?: string;
+  /** Whether that page has a Dress Code section of its own (see `linksFor`). */
+  dressCode?: boolean;
 }) {
-  const links = showRegistry
-    ? ALL_LINKS
-    : ALL_LINKS.filter((link) => link.hash !== "#registry");
+  const all = linksFor(dressCode);
+  const links = showRegistry ? all : all.filter((link) => link.hash !== "#registry");
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   // The menu's own screen, which on an iPhone opens a moment after the bar has
@@ -190,7 +200,7 @@ export function SiteNav({
       setActive(null);
       return;
     }
-    const ids = ALL_LINKS.map((link) => link.hash.slice(1));
+    const ids = linksFor(dressCode).map((link) => link.hash.slice(1));
     const crossing = new Set<string>();
     const observer = new IntersectionObserver(
       (entries) => {
@@ -209,7 +219,7 @@ export function SiteNav({
     }
     return () => observer.disconnect();
     // The Registry section comes and goes with `showRegistry`.
-  }, [isHome, showRegistry]);
+  }, [isHome, showRegistry, dressCode]);
 
   const setMenu = (next: boolean) => {
     window.clearTimeout(layerTimer.current);
