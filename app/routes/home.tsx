@@ -7,7 +7,7 @@ import type { Route } from "./+types/home";
 import { Closing } from "~/components/Closing";
 import { Faq } from "~/components/Faq";
 import { Hero } from "~/components/Hero";
-import { OurStoryRow } from "~/components/OurStoryRow";
+import { OurStoryScroll } from "~/components/OurStoryScroll";
 import { PhotoBand } from "~/components/PhotoBand";
 import { Registry } from "~/components/Registry";
 import { Rsvp } from "~/components/Rsvp";
@@ -166,9 +166,9 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           position="58% center"
         />
         {showRegistry && <Registry />}
-        {/* One photo at a time. (The earlier arc carousel is still in
-            OurStory.tsx; swap `<OurStory refined />` back in to use it.) */}
-        <OurStoryRow />
+        {/* Told by scrolling, as /new8 tells it. (The earlier versions are
+            still in components: OurStoryRow, OurStorySingle, OurStory.) */}
+        <OurStoryScroll />
         <Faq />
         <Closing />
       </main>
