@@ -12,8 +12,10 @@
 }
 .told-screen {
   position: relative;
-  height: 100vh;
-  height: 100svh;
+  /* Pulled up under the heading's intro, and shorter by as much. */
+  margin-top: -3rem;
+  height: calc(100vh - 3rem);
+  height: calc(100svh - 3rem);
   overflow: hidden;
   overflow: clip;
   /* The page's own colour, said outright: iPhone Safari colours the strip
@@ -31,7 +33,7 @@
   grid-template-rows: auto minmax(0, 1fr);
   gap: 1.25rem;
   height: 100%;
-  padding: 5rem 0 1.5rem;
+  padding: 0 0 1.5rem;
 }
 
 /* The year, in figures that roll round to the next year's: each figure is a
@@ -103,7 +105,7 @@
 }
 @supports (width: 1cqw) {
   .told-photos {
-    width: min(100cqw, 100cqh * 0.8);
+    width: min(100cqw, 100cqh * 0.8, 32rem);
     height: auto;
     aspect-ratio: 4 / 5;
   }
@@ -215,7 +217,7 @@
     grid-template-rows: minmax(0, 1fr);
     column-gap: 3.5rem;
     row-gap: 1.75rem;
-    padding: 6rem 0 2.25rem;
+    padding: 0 0 2.25rem;
   }
   .told-words {
     align-self: center;
