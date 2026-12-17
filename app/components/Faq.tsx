@@ -9,8 +9,9 @@ export function Faq() {
   return (
     <Section id="faq" title="FAQ">
       {/* On the columns the other sections use: a line of words on the left,
-          the questions on the right (stacked on phones). */}
-      <div className="grid gap-x-14 gap-y-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-x-20">
+          the questions on the right (stacked on phones). The line sits on
+          the first question's own line, not level with the rule above it. */}
+      <div className="grid gap-x-14 gap-y-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:items-baseline lg:gap-x-20">
         <FadeIn eager className="reveal-kids">
           <p className="body-text max-w-[34ch] font-description font-light text-muted">
             Still have a question? Reach out to us any time — we're happy to help.

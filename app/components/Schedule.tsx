@@ -67,12 +67,14 @@ export function Schedule() {
                   <p className="eyebrow">Location</p>
                   <p className="item-title mt-2">{first.venue}</p>
                   {venue && (
-                    <p className="mt-3">
+                    // The line is the height of the link, so the place ends
+                    // where its last words do.
+                    <p className="eyebrow mt-3">
                       <a
                         href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venue.mapsQuery)}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="eyebrow inline-block underline decoration-hairline underline-offset-4 transition-colors hover:text-accent"
+                        className="inline-block underline decoration-hairline underline-offset-4 transition-colors hover:text-accent"
                       >
                         Get Directions
                       </a>
@@ -82,13 +84,13 @@ export function Schedule() {
               )}
 
               {/* Right: the running order, each event floating in as it is reached. */}
-              <div className="mt-2 md:col-start-2 md:row-span-2 md:row-start-2 md:mt-0">
+              <div className="md:col-start-2 md:row-span-2 md:row-start-2">
                 <FadeIn eager className="reveal-kids">
                   <p className="eyebrow">Schedule</p>
                 </FadeIn>
-                <div className="mt-4 divide-y divide-hairline">
+                <div className="mt-2 divide-y divide-hairline">
                   {group.items.map((event) => (
-                    <FadeIn key={event.id} className="py-5 first:pt-0 last:pb-0">
+                    <FadeIn key={event.id} className="py-6 first:pt-0 last:pb-0">
                       <h4 className="item-title">
                         {event.name}
                         {event.optional && (

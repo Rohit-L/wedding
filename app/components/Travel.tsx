@@ -43,7 +43,7 @@ function Part({ title, children }: { title: string; children?: string }) {
  */
 function Row({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <FadeIn className="border-t border-hairline/40 py-7 last:border-b">
+    <FadeIn className="border-t border-hairline/40 py-6 last:border-b">
       <div
         className={`grid items-baseline gap-x-8 gap-y-3 md:grid-cols-[minmax(0,1fr)_auto] ${className}`}
       >
@@ -79,7 +79,7 @@ export function Travel() {
               <Row key={hotel.name}>
                 <div>
                   <h4 className="item-title">{hotel.name}</h4>
-                  <p className="body-text mt-1 font-description font-light text-muted">{hotel.address}</p>
+                  <p className="body-text mt-2 font-description font-light text-muted">{hotel.address}</p>
                 </div>
                 <p className="eyebrow flex gap-7">
                   <a href={hotel.website} target="_blank" rel="noreferrer" className={LINK}>

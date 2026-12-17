@@ -541,7 +541,9 @@ function GuestFormStep({
         ))}
       </div>
 
-      <FadeIn className="mt-10">
+      {/* With the room under each guest (`py-2`), as far below the last
+          guest's fields as the fields are below each other. */}
+      <FadeIn className="mt-8">
       <div>
         {/* Song requests, unless the whole party has declined. Like the
             dietary field it is always in the form and eases open and shut
@@ -550,7 +552,7 @@ function GuestFormStep({
             keeps its place when it is gone. */}
         <div className={`faq-panel rsvp-dietary ${everyoneDeclined ? "" : "is-open"}`}>
           <div className="faq-panel-inner">
-            <div className="pb-8">
+            <div className="pb-10">
               <label htmlFor="rsvp-song" className={labelClass}>
                 Song requests <span className="normal-case">(optional)</span>
               </label>
