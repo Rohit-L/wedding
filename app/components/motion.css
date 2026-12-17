@@ -36,9 +36,11 @@ div.rsvp-choice {
   transition-duration: 0.15s, 0.15s, 0s;
   transition-delay: 0s, 0s, 0.055s;
 }
+/* (Stepped back, but still easy to read: a guest changing their answer has
+   to read this one. At 0.7 its words are about 5.7:1 against the burgundy.) */
 fieldset:has(input[type="radio"]:checked) input[type="radio"]:not(:checked) + .rsvp-choice {
-  color: rgb(var(--color-ink) / 0.55);
-  border-color: rgb(var(--color-ink) / 0.4);
+  color: rgb(var(--color-ink) / 0.7);
+  border-color: rgb(var(--color-ink) / 0.5);
 }
 /* Back to full ink under a mouse, or when reached with the keyboard. */
 @media (hover: hover) {

@@ -330,7 +330,9 @@ function SwitchEmail() {
       <input type="hidden" name="intent" value="switch" />
       <button
         type="submit"
-        className="font-description text-sm font-light text-muted underline decoration-hairline underline-offset-4 transition-colors hover:text-ink hover:decoration-ink"
+        // The padding (taken back by the margin) gives a finger more to hit
+        // than the line of words alone.
+        className="-my-3 py-3 font-description text-sm font-light text-muted underline decoration-hairline underline-offset-4 transition-colors hover:text-ink hover:decoration-ink"
       >
         Not your invitation? Use a different email
       </button>
@@ -508,7 +510,9 @@ function GuestFormStep({
                 motion.css). */}
             <div className={`faq-panel rsvp-dietary ${guest.attending === "yes" ? "is-open" : ""}`}>
               <div className="faq-panel-inner">
-              <div className="space-y-6 pt-6">
+              {/* As far below the answers as the other fields are below
+                  each other, so the label reads with its own field. */}
+              <div className="space-y-6 pt-10">
                 <div>
                   <label htmlFor={`guest-${i}-dietary`} className={labelClass}>
                     Dietary restrictions{" "}
