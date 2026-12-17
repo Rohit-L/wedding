@@ -1,20 +1,20 @@
-YOU ARE INVITED
+TOGETHER WITH THEIR FAMILIES
 
-Sophia & Rohit
-September 17-18, 2027
-Lake Como, Italy
+SOPHIA ZHENG
+AND
+ROHIT LALCHANDANI
 
-{{GREETING}}
+REQUEST THE PLEASURE OF YOUR COMPANY
+AT THE CELEBRATION OF THEIR MARRIAGE
 
-Together with our families, we joyfully invite you to celebrate our wedding.
+FRIDAY & SATURDAY
+THE SEVENTEENTH AND EIGHTEENTH
+OF SEPTEMBER
+TWO THOUSAND TWENTY-SEVEN
 
-Friday & Saturday, September 17 & 18, 2027
-Lake Como, Italy
+FRIDAY AT VILLA PIZZO
+SATURDAY AT CASTELLO DURINI
 
-Please visit our website for the full schedule, travel and hotel details, and dress code. You can RSVP for everyone in your party on the website by March 1, 2027.
+LAKE COMO, ITALY
 
-RSVP: {{LINK}}
-(This link is yours: it opens your invitation, where you can respond for each guest in your party.)
-
-With love,
-Sophia & Rohit
+Reply: {{LINK}}
