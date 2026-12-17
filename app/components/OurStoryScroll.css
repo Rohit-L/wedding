@@ -13,9 +13,9 @@
 .told-screen {
   position: relative;
   /* Pulled up under the heading's intro, and shorter by as much. */
-  margin-top: -3rem;
-  height: calc(100vh - 3rem);
-  height: calc(100svh - 3rem);
+  margin-top: -1rem;
+  height: calc(100vh - 1rem);
+  height: calc(100svh - 1rem);
   overflow: hidden;
   overflow: clip;
   /* The page's own colour, said outright: iPhone Safari colours the strip
