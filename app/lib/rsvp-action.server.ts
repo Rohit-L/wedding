@@ -141,7 +141,13 @@ async function handleSubmit(
   }
 
   const note = String(form.get("note") ?? "").trim().slice(0, 1000);
-  const song = String(form.get("song") ?? "").trim().slice(0, 200);
+  // Song requests are for a party with someone coming: when every guest has
+  // declined, the form hides the field and whatever it still holds is dropped.
+  const everyoneDeclined =
+    guests.length > 0 && guests.every((guest) => guest.attending === "no");
+  const song = everyoneDeclined
+    ? ""
+    : String(form.get("song") ?? "").trim().slice(0, 200);
 
   if (Object.keys(errors).length > 0) {
     return { step: "form", guests, note, song, errors };

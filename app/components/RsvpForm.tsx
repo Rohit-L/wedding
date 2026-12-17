@@ -432,6 +432,10 @@ function GuestFormStep({
   };
 
   const seats = `${numberWord(entries.length)} ${entries.length === 1 ? "seat" : "seats"}`;
+  // Song requests are for a party with someone coming: once every guest has
+  // declined, the field folds away (and the server leaves it out).
+  const everyoneDeclined =
+    entries.length > 0 && entries.every((guest) => guest.attending === "no");
 
   return (
     <div className="mx-auto max-w-xl">
@@ -538,19 +542,28 @@ function GuestFormStep({
       </div>
 
       <FadeIn className="mt-10">
-      <div className="space-y-8">
-        <div>
-          <label htmlFor="rsvp-song" className={labelClass}>
-            Song requests <span className="normal-case">(optional)</span>
-          </label>
-          <input
-            id="rsvp-song"
-            name="song"
-            type="text"
-            value={song}
-            onChange={(e) => setSong(e.target.value)}
-            className={inputClass}
-          />
+      <div>
+        {/* Song requests, unless the whole party has declined. Like the
+            dietary field it is always in the form and eases open and shut
+            (`.faq-panel`, `.rsvp-dietary`); while shut it cannot be seen or
+            reached. The space under it is inside it, so the note below
+            keeps its place when it is gone. */}
+        <div className={`faq-panel rsvp-dietary ${everyoneDeclined ? "" : "is-open"}`}>
+          <div className="faq-panel-inner">
+            <div className="pb-8">
+              <label htmlFor="rsvp-song" className={labelClass}>
+                Song requests <span className="normal-case">(optional)</span>
+              </label>
+              <input
+                id="rsvp-song"
+                name="song"
+                type="text"
+                value={song}
+                onChange={(e) => setSong(e.target.value)}
+                className={inputClass}
+              />
+            </div>
+          </div>
         </div>
 
         <div>
