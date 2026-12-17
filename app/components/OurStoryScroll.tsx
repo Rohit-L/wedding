@@ -6,12 +6,7 @@ import { Section } from "./Section";
 import "./OurStoryScroll.css";
 
 const DIGITS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
-/** How much of the window's height of scrolling takes the story on a year. */
-const YEAR_SCROLL = 46;
 
-const clamp = (n: number, low: number, high: number) => Math.min(high, Math.max(low, n));
-const still = () =>
-  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** A year whose digits roll round to the next year's, like a counter. */
 function RollYear({ year }: { year: string }) {
@@ -155,56 +150,22 @@ function Viewer({
 }
 
 /**
- * Our Story, told by scrolling, as /new8 tells it, in the home page's own
- * type and colours (OurStoryScroll.css). Under the section's heading, a
- * screen holds still while the page moves down a long track behind it, and
- * the years go by with the page: the figures of the year roll round, each
- * year's photograph slides up over the one before, its words change, and a
- * block of the burgundy travels along the row of years. Scrolling back up
- * runs it backwards. Choosing a year in the row takes the page to it, and
- * choosing the photograph opens it whole (Viewer).
+ * Our Story, one year at a time (the look is /new8's, in the home page's own
+ * type and colours, OurStoryScroll.css): the figures of the year roll round,
+ * each year's photograph slides up over the one before, and its words change.
+ * Only Previous / Next change the year, never scrolling the page. Choosing
+ * the photograph opens it whole (Viewer).
  */
 export function OurStoryScroll() {
-  const track = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   // How far the story has been followed, for which photographs to fetch.
   const [reached, setReached] = useState(0);
   const end = story.length - 1;
 
-  useEffect(() => {
-    const el = track.current;
-    if (!el) return;
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const room = el.offsetHeight - window.innerHeight;
-      const share = room > 0 ? clamp(-el.getBoundingClientRect().top / room, 0, 1) : 0;
-      const at = share * end;
-      el.style.setProperty("--at", at.toFixed(3));
-      setIndex(Math.round(at));
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      cancelAnimationFrame(frame);
-    };
-  }, [end]);
   useEffect(() => setReached((now) => Math.max(now, index)), [index]);
 
-  /** Takes the page to where a year is. */
-  const goTo = (i: number) => {
-    const el = track.current;
-    if (!el) return;
-    const room = el.offsetHeight - window.innerHeight;
-    const top = el.getBoundingClientRect().top + window.scrollY + (i / end) * room;
-    window.scrollTo({ top, behavior: still() ? "instant" : "smooth" });
-  };
+  /** Shows a year. Only the buttons change it; scrolling the page never does. */
+  const goTo = (i: number) => setIndex(Math.min(end, Math.max(0, i)));
 
   // The photograph open whole, if one is: its place among those shown, and
   // which side it was asked for from.
@@ -243,12 +204,9 @@ export function OurStoryScroll() {
   viewingNow.current = viewing;
   const closeViewer = useCallback(() => {
     const now = viewingNow.current;
-    const el = track.current;
-    if (now && el) {
+    if (now) {
       const i = story.findIndex((moment) => moment.year === SHOWN[now.index].year);
-      const room = el.offsetHeight - window.innerHeight;
-      const top = el.getBoundingClientRect().top + window.scrollY + (i / end) * room;
-      if (i >= 0 && Math.abs(top - window.scrollY) > 2) window.scrollTo({ top, behavior: "instant" });
+      if (i >= 0) setIndex(i);
     }
     setViewing(null);
     setDarkTop(false);
@@ -267,9 +225,7 @@ export function OurStoryScroll() {
   return (
     <Section id="our-story" title="Our Story" intro="Twelve years together.">
       <div
-        ref={track}
         className="told-track"
-        style={{ "--years": end, "--step": `${YEAR_SCROLL}vh` } as CSSProperties}
       >
         <div className="told-screen">
           <div className="told-screen-in">
@@ -278,6 +234,22 @@ export function OurStoryScroll() {
               <p key={showing.year} className="told-caption body-text font-description font-light">
                 {showing.caption}
               </p>
+              <p className="told-steps eyebrow">
+              <button
+                type="button"
+                disabled={index === 0}
+                onClick={() => goTo(index - 1)}
+              >
+                Previous
+              </button>
+              <button
+                type="button"
+                disabled={index === end}
+                onClick={() => goTo(index + 1)}
+              >
+                Next
+              </button>
+            </p>
             </div>
             {/* The room there is for the photograph; the frame in it is 4:5
                 whatever the screen (OurStoryScroll.css). */}
@@ -304,21 +276,6 @@ export function OurStoryScroll() {
                   ),
               )}
             </button>
-            </div>
-            <div className="told-ruler">
-              {story.map((moment, i) => (
-                <button
-                  key={moment.year}
-                  type="button"
-                  className={i === index ? "is-on" : ""}
-                  aria-label={`Go to ${moment.year}`}
-                  aria-current={i === index}
-                  onClick={() => goTo(i)}
-                >
-                  <span>{moment.year}</span>
-                </button>
-              ))}
-              <span aria-hidden className="told-ruler-mark" />
             </div>
           </div>
         </div>

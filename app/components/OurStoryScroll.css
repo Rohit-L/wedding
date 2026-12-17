@@ -8,12 +8,10 @@
    takes, --at the year reached, fractions and all.
    ────────────────────────────────────────────────────────────────────────── */
 .told-track {
-  height: calc(100vh + var(--years) * var(--step));
-  height: calc(100svh + var(--years) * var(--step));
+  /* Just one screen; the years change with Previous / Next, not scrolling. */
 }
 .told-screen {
-  position: sticky;
-  top: 0;
+  position: relative;
   height: 100vh;
   height: 100svh;
   overflow: hidden;
@@ -30,7 +28,7 @@
   display: grid;
   /* No wider than the window, whatever is in it. */
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr);
   gap: 1.25rem;
   height: 100%;
   padding: 5rem 0 1.5rem;
@@ -214,7 +212,7 @@
 @media (min-width: 768px) {
   .told-screen-in {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr);
     column-gap: 3.5rem;
     row-gap: 1.75rem;
     padding: 6rem 0 2.25rem;
@@ -381,4 +379,25 @@
   .told-photos img {
     transition: none;
   }
+}
+
+/* Previous / Next under the photograph. */
+.told-steps {
+  display: flex;
+  gap: 1.75rem;
+  margin-top: 1rem;
+  text-transform: uppercase;
+}
+.told-steps button {
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--color-ink) / 0.5);
+  text-underline-offset: 4px;
+  transition: opacity 0.3s, text-decoration-color 0.3s;
+}
+.told-steps button:hover:not(:disabled) {
+  text-decoration-color: rgb(var(--color-ink));
+}
+.told-steps button:disabled {
+  opacity: 0.3;
+  cursor: default;
 }
