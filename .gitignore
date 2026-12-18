@@ -17,3 +17,8 @@
 # web-sized copies in public/images; these are kept out of the repository and
 # out of what is served.
 /originals/
+
+# This folder's link to its Vercel project (made by `vercel link`). The build
+# result beside it is kept.
+/.vercel/project.json
+/.vercel/README.txt
