@@ -1,0 +1,28 @@
+/* Comparing versions of the Logistics section (app/components/logistics). */
+
+/* The bar for switching between the versions while comparing them. */
+.lg-switch {
+  position: fixed;
+  left: 50%;
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  z-index: 70;
+  transform: translateX(-50%);
+  display: flex;
+  max-width: calc(100vw - 1rem);
+  border: 1px solid rgb(72 17 30 / 0.35);
+  background: rgb(250 248 244 / 0.96);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.18);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.lg-switch a {
+  padding: 0.7rem 0.8rem;
+  color: rgb(0 0 0 / 0.7);
+}
+.lg-switch a[aria-current="true"] {
+  background: rgb(72 17 30);
+  color: rgb(250 248 244);
+}
