@@ -185,8 +185,23 @@ export function buildRsvpEmail(rsvp: RsvpEmail) {
   } catch {
     // No usable site address: the images fall back to their alt text.
   }
-  const img = (file: string, width: number, height: number, alt: string, margin: string) =>
-    `<img src="${esc(origin)}/email/${file}" width="${width}" height="${height}" alt="${esc(alt)}" style="display:block;border:0;margin:${margin};max-width:100%;height:auto;">`;
+  // Each takes a share of the space up to its own width, so a mail app that
+  // blocks pictures can't widen the card; `words` sets the alt text it shows
+  // in the picture's place (light on the burgundy bands, burgundy on the card).
+  const img = (
+    file: string,
+    width: number,
+    height: number,
+    alt: string,
+    margin: string,
+    words: string,
+  ) =>
+    `<img src="${esc(origin)}/email/${file}" width="${width}" height="${height}" alt="${esc(alt)}" style="display:block;border:0;margin:${margin};width:100%;max-width:${width}px;height:auto;text-align:center;${words}">`;
+  const onBand = "#f4ece4";
+  const smallCaps = (color: string) =>
+    `font-family:${serif};font-size:11px;line-height:15px;letter-spacing:2px;text-transform:uppercase;color:${color};`;
+  const scriptWords = (color: string, size: number) =>
+    `font-family:${serif};font-style:italic;font-size:${size}px;line-height:${Math.round(size * 1.4)}px;color:${color};`;
 
   const label = `font-family:${sans};font-weight:300;font-size:12px;letter-spacing:3px;text-transform:uppercase;color:${muted};`;
 
@@ -224,10 +239,10 @@ export function buildRsvpEmail(rsvp: RsvpEmail) {
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background-color:#faf8f4;">
 
 <tr><td align="center" bgcolor="${burgundy}" style="background-color:${burgundy};padding:56px 24px 52px 24px;">
-${img("rsvp-received.png", 143, 15, "RSVP received", "0 auto 26px auto")}
-${img("names.png", 360, 69, couple.combined, "0 auto")}
+${img("rsvp-received.png", 143, 15, "RSVP received", "0 auto 26px auto", smallCaps(onBand))}
+${img("names.png", 360, 69, couple.combined, "0 auto", scriptWords(onBand, 30))}
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px auto 0 auto;"><tr><td style="width:56px;height:1px;line-height:1px;font-size:1px;background-color:#b98f94;">&nbsp;</td></tr></table>
-${img("headdate.png", 224, 20, wedding.dateLong, "24px auto 0 auto")}
+${img("headdate.png", 224, 20, wedding.dateLong, "24px auto 0 auto", smallCaps(onBand))}
 </td></tr>
 
 <tr><td align="center" style="padding:52px 44px 12px 44px;">
@@ -249,7 +264,7 @@ ${extra("Your note to us", rsvp.note)}
 </td></tr></table>
 
 <p style="margin:0 0 10px 0;font-family:${sans};font-weight:300;font-size:15px;line-height:1.7;color:${ink};">With love,</p>
-${img("signoff.png", 240, 47, couple.combined, "0 auto 48px auto")}
+${img("signoff.png", 240, 47, couple.combined, "0 auto 48px auto", scriptWords(burgundy, 26))}
 </td></tr>
 
 <tr><td align="center" bgcolor="${burgundy}" style="background-color:${burgundy};padding:26px 32px;">
