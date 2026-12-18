@@ -1,0 +1,1418 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* The script typeface: the couple's names, the monogram and the small
+   titles. The WOFF2 file is the whole of Manstein.ttf in a smaller wrapper
+   (nothing removed); the .ttf stays as the fallback for a browser without
+   WOFF2. */
+@font-face {
+  font-family: "Manstein";
+  src:
+    url("/fonts/Manstein.woff2") format("woff2"),
+    url("/fonts/Manstein.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+/* The three text typefaces, served from this site so a guest's phone makes
+   no extra connections before the words appear. The files and the character
+   ranges are the ones Google Fonts hands out (all three are under the SIL
+   Open Font License): "latin" covers English and Italian, and "latin-ext"
+   is fetched only if a name needs an accent the first file lacks. */
+
+/* Cormorant Garamond: titles. One file holds weights 400 to 600. */
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("/fonts/cormorant-garamond-latin-ext.woff2") format("woff2");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Cormorant Garamond";
+  src: url("/fonts/cormorant-garamond-latin.woff2") format("woff2");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Libre Baskerville: body text. One file holds weights 400 to 700. */
+@font-face {
+  font-family: "Libre Baskerville";
+  src: url("/fonts/libre-baskerville-latin-ext.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Libre Baskerville";
+  src: url("/fonts/libre-baskerville-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Libre Baskerville";
+  src: url("/fonts/libre-baskerville-italic-latin-ext.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Libre Baskerville";
+  src: url("/fonts/libre-baskerville-italic-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Nunito Sans, light: descriptive paragraphs. */
+@font-face {
+  font-family: "Nunito Sans";
+  src: url("/fonts/nunito-sans-latin-ext.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-stretch: 100%;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Nunito Sans";
+  src: url("/fonts/nunito-sans-latin.woff2") format("woff2");
+  font-weight: 300;
+  font-style: normal;
+  font-stretch: 100%;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Editorial — design tokens
+   A bright, photo-led palette: warm white, warm charcoal ink, and a soft
+   understated bronze accent. The photography carries the formality — the
+   palette stays quiet. Edit these variables to re-theme the whole site.
+   ────────────────────────────────────────────────────────────────────────── */
+/* Space-separated RGB triplets (not hex) so Tailwind's `/opacity` modifiers,
+   e.g. `border-accent/30`, can compose them into `rgb(var(...) / alpha)`. */
+:root {
+  /* One palette only: browsers that darken light pages for a phone in dark
+     mode (Safari's Adaptive Dark Mode) leave these colours as they are. The
+     first line is for browsers that don't know `only`. Also a meta tag in
+     root.tsx. */
+  color-scheme: light;
+  color-scheme: light only;
+
+  --color-page: 250 248 244;
+  --color-surface: 250 248 244;
+  --color-ink: 0 0 0;
+  --color-muted: 0 0 0;
+  --color-ivory: 224 213 205; /* soft off-white for light text on photos and dark panels */
+  --color-accent: 72 17 30; /* burgundy, matches the Events / RSVP panels */
+  --color-accent-strong: 52 12 22; /* hover / pressed */
+  --color-accent-soft: 238 231 231; /* pale blush for hovers and text selection */
+  --color-border: 208 206 204; /* neutral light gray for hairlines and card borders */
+
+  --font-display: "Cormorant Garamond", ui-serif, Georgia, "Times New Roman", serif;
+  --font-body: "Libre Baskerville", Georgia, "Times New Roman", serif;
+}
+
+@layer base {
+  html,
+  body {
+    @apply bg-page text-ink;
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply leading-relaxed;
+  }
+
+  html {
+    /* Matches the fixed nav height (67px) so a section starts right under it. */
+    scroll-padding-top: calc(67px + env(safe-area-inset-top));
+  }
+  /* Smooth in-page anchor scrolling, but only once the page has loaded
+     (root.tsx adds the class). The position restored on a reload should land
+     at once, not glide there from the top. */
+  html.smooth-scroll {
+    scroll-behavior: smooth;
+  }
+
+  /* Line breaks. Headings and the short centred lines under them break into
+     lines of even length, and a paragraph doesn't leave one word alone on its
+     last line. A browser that knows neither breaks lines as it always has.
+     (Dates and times are kept whole separately: lib/typography.ts.) */
+  body {
+    text-wrap: pretty;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  .eyebrow,
+  .rise-lines {
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: rgb(var(--color-accent-soft));
+    color: rgb(var(--color-ink));
+  }
+
+  /* Touch feedback. Filled and outlined buttons (`.btn`) and the RSVP's
+     accept / decline cards answer a press themselves (below), so the flat
+     grey rectangle a phone's browser draws over a tapped control is turned
+     off for those. Links and plain buttons keep the browser's own. */
+  :where(.btn, label:has(> input[type="radio"])) {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Visible, on-brand focus ring for keyboard users. */
+  :focus-visible {
+    outline: 2px solid rgb(var(--color-accent));
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Cormorant Garamond is a light face; medium keeps headings from looking
+     thin. Explicit weight utilities (e.g. font-medium) still override this. */
+  .font-display {
+    font-weight: 500;
+  }
+
+  /* The page's reading sizes: the script name of a day or of a part of a
+     section (Friday, Travel), the name of a thing (a place, an event, a
+     hotel, a question) and running text. */
+  .script-title {
+    @apply font-heroInitial text-[2.5rem] leading-none md:text-[3.5rem];
+  }
+  .item-title {
+    @apply font-display text-[clamp(1.4rem,2.2vw,1.875rem)] font-normal leading-[1.15];
+  }
+  .body-text {
+    @apply text-base leading-[1.75];
+  }
+
+  /* Uppercase eyebrow label that sits above every section title. */
+  .eyebrow {
+    @apply text-xs font-medium uppercase tracking-[0.18em] text-muted;
+  }
+
+  /* Short centered accent rule used beneath section titles / hero name. */
+  .hairline {
+    @apply mx-auto h-px w-12 bg-accent;
+  }
+
+  /* Primary (solid) and ghost buttons. */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-sm px-7 py-3
+           text-[0.8125rem] font-medium uppercase tracking-[0.08em]
+           transition duration-200;
+  }
+  .btn-primary {
+    @apply bg-accent text-page hover:bg-accent-strong hover:-translate-y-px;
+  }
+  .btn-ghost {
+    @apply border border-ink text-ink;
+  }
+  /* Hover fill. A section can re-point the two --btn-hover-* variables (the
+     burgundy panels invert to ivory, see lib/panels.ts); the default is the
+     pale blush. Only where a real pointer can hover, so it doesn't stick after
+     a tap on a phone. */
+  @media (hover: hover) {
+    .btn-ghost:hover:not(:disabled) {
+      background-color: rgb(var(--btn-hover-bg, var(--color-accent-soft)));
+      color: rgb(var(--btn-hover-text, var(--color-ink)));
+    }
+  }
+  /* Pressed: the button takes, at once, the fill a mouse's hover would give
+     it, and eases back on release. */
+  .btn:active:not(:disabled) {
+    transition-duration: 0.05s;
+  }
+  .btn-primary:active:not(:disabled) {
+    @apply bg-accent-strong;
+  }
+  .btn-ghost:active:not(:disabled) {
+    background-color: rgb(var(--btn-hover-bg, var(--color-accent-soft)));
+    color: rgb(var(--btn-hover-text, var(--color-ink)));
+  }
+  /* The RSVP's accept / decline cards (a label around a hidden radio button
+     and the card itself): pressed, the card takes a light tint. A card
+     already chosen keeps its solid fill. */
+  label:has(> input[type="radio"]):active > div {
+    background-color: rgb(var(--color-ink) / 0.12);
+  }
+
+  /* A form field's underline: focusing the field draws an accent line in
+     along it, from the left (from the middle for a centred field). The line
+     is 2px tall and starts under the field's own 1px border, so 1px of it
+     shows, directly above that border. */
+  .field-line {
+    background-image: linear-gradient(rgb(var(--color-accent)), rgb(var(--color-accent)));
+    background-repeat: no-repeat;
+    background-origin: border-box;
+    background-position: left bottom;
+    background-size: 0% 2px;
+    transition: background-size 0.55s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .field-line-center {
+    background-position: center bottom;
+  }
+  .field-line:focus {
+    background-size: 100% 2px;
+  }
+
+  /* A link in the desktop menu: a thin line draws under it from the left on
+     hover and leaves to the right, and stays under the section being read
+     (aria-current, set by SiteNav.tsx). */
+  .nav-link {
+    position: relative;
+    padding-bottom: 0.45rem;
+  }
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0.14em; /* the tracking after the last letter */
+    bottom: 0;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.45s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  .nav-link[aria-current="true"]::after,
+  .nav-link:focus-visible::after {
+    transform: none;
+    transform-origin: left;
+  }
+  @media (hover: hover) {
+    .nav-link:hover::after {
+      transform: none;
+      transform-origin: left;
+    }
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Scroll-reveal — elements fade & rise into view.
+   Progressive enhancement: a `.reveal` element starts hidden, and the FadeIn
+   component adds `.is-visible` once it scrolls into view. We force visibility
+   for users without JS (see <noscript> in root.tsx, which lists the same
+   selectors as the reduced-motion block below) and for reduced-motion.
+   ────────────────────────────────────────────────────────────────────────── */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.9s cubic-bezier(0.22, 0.61, 0.36, 1),
+    transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+  /* Chrome puts a refreshed page back by lining up the element it had at the
+     top of the screen. A block that had already risen into place starts the
+     refreshed page 28px lower again, so lining it up left the page 28px
+     further down than it was. These blocks (and what is in them) are not used
+     for that; the section around them, which does not move, is. */
+  overflow-anchor: none;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* A section's header arrives in order instead of as one block: the title
+   rises, the short rule under it draws out from its centre, then the intro
+   follows. The wrapper itself stays put; its children do the moving. */
+.reveal.reveal-seq {
+  opacity: 1;
+  transform: none;
+}
+.reveal-seq > * {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.9s cubic-bezier(0.22, 0.61, 0.36, 1),
+    transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal-seq > .hairline {
+  opacity: 1;
+  transform: scaleX(0);
+  transition: transform 1.1s cubic-bezier(0.65, 0, 0.35, 1) 0.3s;
+}
+.reveal-seq > h2 { transition-delay: 0.08s; }
+.reveal-seq > p:not(.eyebrow) { transition-delay: 0.45s; }
+.reveal-seq.is-visible > * {
+  opacity: 1;
+  transform: none;
+}
+/* An intro that arrives a line at a time (RiseLines.tsx): the paragraph
+   stays put and its words rise, each line a moment after the one above
+   (--line is the line a word sits on). */
+.reveal-seq > .rise-lines {
+  opacity: 1;
+  transform: none;
+}
+.rise-word {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.8em);
+  transition:
+    opacity 0.8s ease-out,
+    transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(0.3s + var(--line, 0) * 0.14s);
+}
+.reveal.is-visible .rise-word {
+  opacity: 1;
+  transform: none;
+}
+
+/* Inside a revealed block, `.reveal-kids` brings its children in one after
+   another (a day's events, the FAQ's questions). */
+.reveal .reveal-kids > * {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.7s ease-out,
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal.is-visible .reveal-kids > * {
+  opacity: 1;
+  transform: none;
+}
+.reveal.is-visible .reveal-kids > :nth-child(1) { transition-delay: 0.2s; }
+.reveal.is-visible .reveal-kids > :nth-child(2) { transition-delay: 0.32s; }
+.reveal.is-visible .reveal-kids > :nth-child(3) { transition-delay: 0.44s; }
+.reveal.is-visible .reveal-kids > :nth-child(4) { transition-delay: 0.56s; }
+.reveal.is-visible .reveal-kids > :nth-child(5) { transition-delay: 0.68s; }
+.reveal.is-visible .reveal-kids > :nth-child(6) { transition-delay: 0.8s; }
+.reveal.is-visible .reveal-kids > :nth-child(n + 7) { transition-delay: 0.92s; }
+
+/* The class can also sit on the revealed block itself (a day's name and date,
+   its place, its attire in Schedule.tsx). The block then stays where it is
+   and its children arrive one after another, the first without a wait. */
+.reveal.reveal-kids {
+  opacity: 1;
+  transform: none;
+}
+.reveal.reveal-kids > * {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.7s ease-out,
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal.reveal-kids.is-visible > * {
+  opacity: 1;
+  transform: none;
+}
+.reveal.reveal-kids.is-visible > :nth-child(2) { transition-delay: 0.12s; }
+.reveal.reveal-kids.is-visible > :nth-child(3) { transition-delay: 0.24s; }
+.reveal.reveal-kids.is-visible > :nth-child(4) { transition-delay: 0.36s; }
+.reveal.reveal-kids.is-visible > :nth-child(5) { transition-delay: 0.48s; }
+.reveal.reveal-kids.is-visible > :nth-child(n + 6) { transition-delay: 0.6s; }
+/* A paragraph in such a block that arrives a line at a time (RiseLines.tsx)
+   stays put while its words rise, and whatever comes after it (.after-lines)
+   waits for its last line (--rise-lines is how many lines it has). */
+.reveal.reveal-kids > .rise-lines {
+  opacity: 1;
+  transform: none;
+}
+.reveal.reveal-kids.is-visible > .after-lines {
+  transition-delay: calc(0.3s + var(--rise-lines, 4) * 0.14s);
+}
+
+/* Lines that draw themselves from the top once their block is revealed:
+   `.draw-line` is the rule down the left of a day's events (in place of a
+   border), `.grow-line` the short connector between the Logistics steps. */
+.draw-line {
+  position: relative;
+}
+.draw-line::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgb(var(--color-border));
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 1.3s cubic-bezier(0.65, 0, 0.35, 1) 0.15s;
+}
+.reveal.reveal-line {
+  opacity: 1;
+  transform: none;
+}
+.grow-line {
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.reveal.is-visible .draw-line::before,
+.reveal.is-visible .grow-line {
+  transform: none;
+}
+/* Events (Schedule.tsx): where the page's scrolling drives a day's rule, it
+   is drawn as far as --draw says, and each event appears once the rule has
+   reached it. */
+.reveal .draw-line[data-scroll-draw]::before {
+  transform: scaleY(var(--draw, 0));
+  transition: transform 0.3s linear;
+}
+.reveal .reveal-kids.draw-line[data-scroll-draw] > * {
+  opacity: 0;
+  transform: translateY(16px);
+  transition-delay: 0.05s;
+}
+.reveal .reveal-kids.draw-line[data-scroll-draw] > .is-reached {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal,
+  .reveal-seq > *,
+  .reveal-kids > *,
+  .grow-line,
+  .draw-line::before,
+  .rise-word {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* Slow, gentle fade when the Our Story photo viewer opens. */
+@keyframes story-lightbox-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.story-lightbox {
+  animation: story-lightbox-in 600ms ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-lightbox { animation: none; }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   Our Story — arc carousel. .story-page is about one screen tall. Inside the
+   stage, .story-photos holds two layers of the same size: .story-area with the
+   cards, and over it .story-scroller, which is empty and scrolls sideways
+   (swipe, trackpad, drag) with one snap point per photo. OurStory.tsx places
+   each card on the arc from how far the scroller has scrolled, and hands a
+   tap on the scroller to the card underneath. Vertical scrolling is left to
+   the page.
+
+   The cards are deliberately not inside the scroller, held still with
+   position: sticky. iPhone Safari takes a sticky box that crosses the bottom
+   of the screen for a bar fixed there: it paints the strip under its toolbar
+   in that box's colour (a card's burgundy) and keeps it for the rest of the
+   visit, over every other section.
+   ────────────────────────────────────────────────────────────────────────── */
+.story-page {
+  --story-nav: 67px; /* fixed nav height; matches html scroll-padding-top */
+  --story-gap: 1.5rem; /* extra room under "Twelve years together." */
+  overflow: hidden; /* side cards run off the edges */
+  overflow: clip;
+}
+
+.story-page .story-header { padding-bottom: var(--story-gap); }
+
+.story-stage {
+  --size: 176px; /* base card width; measured in JS */
+  --ratio: 1.3333; /* card height / width (3:4 portrait); matches CARD_RATIO */
+  --card-h: calc(var(--size) * var(--ratio));
+  --bg: 72 17 30; /* the burgundy panel, for the edge fades */
+  position: relative;
+  min-height: 0;
+  --step: 240px; /* sideways scroll per card; measured in JS */
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 3.25rem; /* room for Prev / counter / Next */
+}
+/* The carousel fades in the first time it scrolls into view (OurStory.tsx
+   marks the page `stage-in`). It only fades: it is not moved, so nothing the
+   carousel measures shifts. */
+.story-page .story-stage {
+  transition: opacity 1.2s cubic-bezier(0.22, 0.61, 0.36, 1) 0.15s;
+}
+.story-page:not(.stage-in) .story-stage {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-page .story-stage { transition: none; }
+}
+.story-stage.is-dragging { cursor: grabbing; }
+.story-stage:focus-visible {
+  outline: 1px solid rgb(var(--color-ink) / 0.6);
+  outline-offset: -6px;
+}
+
+/* Edge fades: cards dissolve into the panel colour at the left and right.
+   Above the cards (z ≤ 100), below the text (z 200). */
+.story-stage::before,
+.story-stage::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: clamp(48px, 16vw, 300px);
+  z-index: 150;
+  pointer-events: none;
+}
+.story-stage::before { left: 0; background: linear-gradient(to right, rgb(var(--bg)), transparent); }
+.story-stage::after { right: 0; background: linear-gradient(to left, rgb(var(--bg)), transparent); }
+
+.story-photos {
+  order: 1; /* above the text */
+  position: relative;
+  flex: none;
+  /* Tall enough for the centre card (drawn 1.45x) and a little air, plus
+     room below for the side cards, which drop away down the arc, so a swipe
+     that starts on one still lands on the scroller. The extra is handed back
+     with a negative margin, so the layout is unchanged. */
+  height: calc(var(--card-h) * 1.95 + 1.5rem);
+  margin-bottom: calc(var(--card-h) * -0.5);
+}
+.story-area {
+  position: absolute;
+  inset: 0;
+}
+.story-scroller {
+  position: absolute;
+  inset: 0;
+  z-index: 120; /* over the cards (z ≤ 100), under the edge fades and the text */
+  container-type: inline-size; /* lets the rail measure it with cqw */
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain; /* no back/forward swipe at either end */
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.story-scroller::-webkit-scrollbar { display: none; }
+/* While the mouse drags (and glides to rest) snapping stays out of the way. */
+.story-scroller.is-free { scroll-snap-type: none; }
+
+/* As wide as the scroller plus one step per further photo. */
+.story-rail {
+  position: relative;
+  width: calc(100cqw + var(--step) * (var(--count) - 1));
+  height: 100%;
+}
+.story-snap {
+  position: absolute;
+  top: 0;
+  left: calc(var(--step) * var(--i));
+  width: 1px;
+  height: 1px;
+  scroll-snap-align: start;
+  /* A swipe or trackpad fling stops at the next photo instead of sailing past
+     several: one flick moves one photo. */
+  scroll-snap-stop: always;
+  pointer-events: none;
+}
+
+.story-card {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: var(--size);
+  height: var(--card-h);
+  margin: calc(var(--card-h) / -2) 0 0 calc(var(--size) / -2);
+  padding: 0;
+  /* No frame: the photo fills the card edge to edge. */
+  border: 0;
+  background: rgb(72 17 30);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.2),
+    0 14px 34px -8px rgb(0 0 0 / 0.5);
+  /* No will-change: transform here — it pins the raster size, so a card
+     scaled up to the centre stays a blurry enlargement of its small self. */
+  cursor: pointer;
+  overflow: hidden;
+}
+.story-stage.is-dragging .story-card { cursor: grabbing; }
+.story-card:focus-visible {
+  outline: 2px solid rgb(var(--color-ivory));
+  outline-offset: 3px;
+}
+.story-card .story-art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.story-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+  /* A photo is fetched only once the guest is near the section, and fades in
+     when it has arrived (OurStory.tsx adds `is-loaded`). */
+  opacity: 0;
+  transition: opacity 0.7s ease;
+}
+.story-art img.is-loaded {
+  opacity: 1;
+}
+
+/* Year and caption share one line under the photos: year | caption. */
+.story-text {
+  position: relative;
+  z-index: 200;
+  flex: none;
+  order: 2; /* under the photos */
+  height: 11.5rem; /* year, hairline and the longest caption */
+  padding: 1.25rem 1.5rem 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: stretch;
+  text-align: center;
+  pointer-events: none;
+  transition:
+    opacity 0.28s ease,
+    transform 0.28s ease;
+}
+.story-flank { flex: none; }
+/* Like a plaque: the year, a short hairline, then the caption, all centred. */
+.story-flank-left::after {
+  content: "";
+  display: block;
+  width: 2.5rem;
+  height: 1px;
+  margin: 0.7rem auto 0.8rem;
+  background: rgb(var(--color-ivory) / 0.5);
+}
+.story-flank-left .eyebrow { display: none; }
+.story-flank-right { max-width: 19rem; }
+.story-flank-right p {
+  pointer-events: auto;
+  cursor: text;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.story-stage.is-swapping .story-text {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.story-counter {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(6px, 3vh, 28px);
+  z-index: 200;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  font-variant-numeric: tabular-nums;
+  cursor: default;
+}
+.story-arrow {
+  display: grid;
+  place-items: center;
+  min-width: 2.5rem;
+  height: 2rem;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+.story-arrow svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.story-arrow:hover { opacity: 0.65; }
+.story-arrow:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+/* Centre card's (scaled) top edge sits just below the text box. */
+.story-card { top: calc(var(--card-h) * 0.725 + 0.75rem); }
+
+@media (max-width: 760px) {
+  .story-text { padding: 1.25rem 1.25rem 0; }
+}
+
+/* Narrow phones wrap the longest caption to ~6 lines. */
+@media (max-width: 520px) {
+  .story-text { height: 12.5rem; }
+}
+
+/* Short phones (most have ~660px of visible height): tighten the heading and
+   text so the portrait photos keep a usable amount of room. The carousel sets
+   data-short from the screen's height with the browser's bars showing; a
+   max-height query would flip as a phone's address bar shrinks and grows. */
+@media (max-width: 760px) {
+  .story-page[data-short] .story-header {
+    padding-top: 1rem;
+    padding-bottom: 0;
+  }
+  .story-page[data-short] .story-header .hairline,
+  .story-page[data-short] .story-header p {
+    margin-top: 0.5rem;
+  }
+}
+
+/* A hidden ruler one small-viewport-height tall, read by the carousel. */
+.story-ruler {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+.story-ruler > div { height: 100svh; }
+
+/* ──────────────────────────────────────────────────────────────────────────
+   RSVP — one step easing into the next (RsvpForm.tsx sets the phase): the
+   step on screen fades and lifts away ("out"); the next is put in its place
+   unseen, a little low ("pre"); then it rises in ("in", and at rest). The
+   thank-you card's own lines follow one after another. While a reply is on
+   its way the step is dimmed and can't be changed.
+   ────────────────────────────────────────────────────────────────────────── */
+.rsvp-swap-inner {
+  transition:
+    opacity 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) 0.15s,
+    transform 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+}
+.rsvp-swap.is-waiting .rsvp-swap-inner {
+  opacity: 0.55;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.rsvp-swap[data-phase="out"] .rsvp-swap-inner {
+  opacity: 0;
+  transform: translateY(-12px);
+  pointer-events: none;
+  transition:
+    opacity 0.38s ease,
+    transform 0.38s ease;
+}
+.rsvp-swap[data-phase="pre"] .rsvp-swap-inner {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: none;
+}
+@keyframes rsvp-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.rsvp-done > * {
+  animation: rsvp-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.rsvp-done > :nth-child(1) { animation-delay: 0.35s; }
+.rsvp-done > :nth-child(2) { animation-delay: 0.5s; }
+.rsvp-done > :nth-child(3) { animation-delay: 1.5s; }
+.rsvp-done > :nth-child(4) { animation-delay: 1.75s; }
+.rsvp-done > :nth-child(n + 5) { animation-delay: 2s; }
+@media (prefers-reduced-motion: reduce) {
+  .rsvp-swap-inner { transition: none; }
+  .rsvp-done > * { animation: none; }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   FAQ — answers ease open and closed. The grid row animates between 0fr and
+   1fr (so the height follows the answer's own length); the answer also fades
+   and settles into place, and stays out of reach of keyboards and screen
+   readers while closed. The RSVP form's dietary field opens the same way
+   when a guest accepts.
+   ────────────────────────────────────────────────────────────────────────── */
+.faq-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.3s ease,
+    visibility 0s linear 0.5s;
+}
+.faq-panel.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    grid-template-rows 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.5s ease 0.12s,
+    visibility 0s;
+}
+.faq-panel-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+/* The answer settles down into place as its row opens. */
+.faq-panel-inner > * {
+  transform: translateY(-0.4rem);
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.faq-panel.is-open .faq-panel-inner > * {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .faq-panel,
+  .faq-panel.is-open,
+  .faq-panel-inner > * {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-flank,
+  .story-card .story-art,
+  .story-art img { transition: none; }
+}
+
+/* The email gate is a full-screen dark photo. Mobile Safari paints the strips
+   behind its status bar and toolbar (and any overscroll) with the page's own
+   background, so while the gate is showing that has to be dark too — otherwise
+   the photo sits between two white bars. Keep in step with GATE_BACKDROP in
+   routes/enter.tsx. */
+html:has(.gate-page),
+body:has(.gate-page) {
+  background-color: #12110f;
+}
+
+/* The home page's hero photo. lvh is the tallest the screen gets once a
+   phone's browser bars slide away, so the photo always covers it (100vh can
+   fall short on phones); its min-h-screen class is the fallback for browsers
+   without the unit. */
+.hero-screen {
+  min-height: 100lvh;
+}
+/* The photo itself, on the hero and on the email gate. It is sized from the
+   screen, not from its page, and to the same height on both: the gate is
+   shorter than the hero, and a photo sized to each would jump in size as a
+   guest signs in. The gate simply shows less of the bottom of it. */
+.screen-photo {
+  height: 100%;
+  height: max(100%, 100lvh);
+}
+/* The email gate is exactly as tall as the visible screen (dvh), so it has
+   nowhere to scroll, and its form sits at the foot of that, above a phone's
+   browser toolbar. The body's own min-h-screen is 100vh, which on a phone is
+   the taller screen with the browser's bars away, so it gives way here. */
+.gate-page,
+.gate-form-area {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+body:has(.gate-page) {
+  min-height: 0;
+}
+
+/* iPhone Safari (nothing here applies to any other browser). It fills what it
+   does not draw the page into with the page's flat background: the strip
+   behind the clock while a page sits at its very top, the space under its
+   floating toolbar past the end of a page, the side strip that holds its
+   buttons on an iPhone Duo's outer screen, and whatever shows when a page is
+   pulled past either end. On the two pages that open with a dark photo that
+   background is the same dark, and the photo's edges fade into it (.ios-edge)
+   so that it reads as the photo's own shadow, not as a bar. On the home page
+   it stays that dark all the way down — the sections' own cream comes from
+   <main> — so it also shows as a dark strip under the toolbar at the very end
+   of the page, below the FAQ.
+
+   Where a fixed bar sits at the top of the screen (the nav), the strip behind
+   the clock takes that bar's colour instead — and keeps the last colour it
+   saw for as long as that element exists, even once the bar is transparent
+   again (so SiteNav.tsx swaps in a new header element when it changes). */
+.ios-edge {
+  display: none;
+}
+.ios-edge-top {
+  background: linear-gradient(#12110f, rgb(18 17 15 / 0));
+}
+.ios-edge-bottom {
+  background: linear-gradient(rgb(18 17 15 / 0), #12110f);
+}
+@supports (-webkit-touch-callout: none) {
+  .ios-edge {
+    display: block;
+  }
+  /* Safari draws a page about 60px further down than 100lvh, under its
+     floating toolbar, so the hero photo is that much taller (and a little
+     over): otherwise the next section shows as a band along the bottom of
+     the opening screen. */
+  .hero-screen {
+    min-height: calc(100lvh + 84px);
+  }
+  .screen-photo {
+    height: max(100%, calc(100lvh + 84px));
+  }
+  html:has(.hero-screen),
+  html:has(.hero-screen) body {
+    background-color: #12110f;
+  }
+  html:has(.hero-screen) main {
+    @apply bg-page;
+  }
+  /* The Our Story photo viewer. Safari carries a full-screen fixed layer into
+     both strips only if it is solid and cannot scroll (overflow: auto anywhere
+     inside it is enough to stop it, so OurStory.tsx shrinks the photo to fit
+     and lets the viewer scroll only as a last resort) — and the strip behind
+     the clock keeps the colour of the nav bar, which it stops re-reading once
+     the viewer covers it. So the viewer's backdrop is solid here (the photo
+     and caption fade in instead), and the nav turns the same dark just before
+     the viewer opens (openViewer in OurStory.tsx). */
+  .story-lightbox,
+  html.story-open .site-nav {
+    background-color: rgb(18 6 10);
+  }
+  html.story-open .site-nav {
+    border-color: transparent;
+    transition: none;
+  }
+  html.story-open .site-nav > * {
+    visibility: hidden;
+  }
+  /* The strip under the toolbar works the same way from a bar fixed to the
+     bottom of the screen, and without one Safari leaves the page's colour
+     there the first time the viewer opens. So a bar of the viewer's dark
+     (.story-foot, beside the viewer in OurStory.tsx) appears along with the
+     dark nav, and the viewer then opens over it. */
+  html.story-open .story-foot {
+    display: block;
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 950;
+    height: 48px;
+    background-color: rgb(18 6 10);
+    pointer-events: none;
+  }
+  .story-lightbox {
+    animation: none;
+  }
+  .story-lightbox > * {
+    animation: story-lightbox-in 600ms ease-out both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .story-lightbox > * {
+      animation: none;
+    }
+  }
+}
+
+/* Arriving from the email gate: the menu and the date ease in over the same
+   photo the gate was showing, so unlocking reads as the page opening. */
+@keyframes hero-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.hero-in { animation: hero-in 1.1s ease-out 0.15s both; }
+/* The date waits for the names to be written (below); Hero.tsx sets the
+   exact wait to match the pen. */
+.hero-in-late { animation-delay: 0.9s; }
+
+/* The scroll cue (Hero.tsx): a thin chevron at the foot of the opening
+   screen that dips and returns, gone once the page is scrolled. It is
+   placed from the top by the height of the visible screen (svh): the hero
+   itself is taller than that on a phone, and its foot is out of sight. On
+   phones it sits clear of the browser's toolbar. */
+.hero-cue {
+  position: absolute;
+  left: 50%;
+  top: calc(100svh - 0.625rem - env(safe-area-inset-bottom) - 2.25rem);
+  translate: -50% 0;
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+@media (min-width: 768px) {
+  .hero-cue {
+    top: calc(100svh - 0.625rem - 2.75rem);
+  }
+}
+.hero-cue.is-gone {
+  opacity: 0;
+}
+/* The chevron: wide, shallow and thin (the stroke keeps its width however
+   the mark is sized). It dips a little and comes back, growing brighter as
+   it goes down. */
+.hero-cue-mark {
+  display: block;
+  width: 1.75rem;
+  height: 0.625rem;
+  overflow: visible;
+  fill: none;
+  stroke: rgb(var(--color-ivory));
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: hero-cue 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+.hero-cue-mark path {
+  vector-effect: non-scaling-stroke;
+}
+@keyframes hero-cue {
+  0%, 100% { transform: translateY(0); opacity: 0.8; }
+  50% { transform: translateY(0.4rem); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-cue-mark { animation: none; opacity: 0.9; }
+}
+
+/* Script text written in by hand (Pen.tsx): the hero names, the RSVP
+   thank-you. The text is drawn in an SVG behind a mask made of pen strokes
+   that follow each letter, and each stroke is drawn in turn: its dash (as long
+   as the stroke, thanks to pathLength="1") slides from just off the stroke's
+   start to cover it. Each stroke's wait and duration are set inline. At rest
+   every stroke is fully drawn, so the text shows whole when nothing animates. */
+@keyframes pen {
+  from { stroke-dashoffset: 1.001; }
+}
+.pen path {
+  stroke-dasharray: 1 2;
+  animation: pen linear backwards;
+}
+/* The dots of the i's are too short to dash (Safari shows them from the
+   start), so they fade in quickly when their turn comes. */
+@keyframes pen-dab {
+  from { opacity: 0; }
+}
+.pen path.pen-dot {
+  stroke-dasharray: none;
+  animation-name: pen-dab;
+}
+/* A full cover over the mask that appears the moment the pen finishes. */
+.pen-done { animation: pen-dab 1ms linear backwards; }
+
+/* The hero photo drifts closer, very slowly, and then rests. It starts at its
+   true size, so arriving from the email gate (the same photo, still) is
+   seamless. */
+@keyframes hero-zoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.07); }
+}
+.hero-zoom {
+  transform-origin: 50% 42%;
+  animation: hero-zoom 28s cubic-bezier(0.3, 0.3, 0.5, 1) both;
+}
+/* Chrome puts a refreshed page back by lining up whatever it had at the top
+   of the screen, and at the very top that is the photo — whose top edge the
+   zoom has by then carried up to 26px above the screen. Lining it up again at
+   its true size left the page that far down, with a strip of the next section
+   along the bottom. Nothing in the hero may be used that way, so a page
+   refreshed at the top comes back at the top. */
+.hero-screen {
+  overflow-anchor: none;
+}
+
+/* As the opening screen scrolls away, the photo falls behind the page (it
+   moves at about three quarters of the page's speed) and the names and date
+   drift up ahead of it and fade, like a title dissolving. Both follow the
+   scroll position itself, over the first screen's worth of scrolling, so
+   there is no script and nothing to lag; browsers without scroll-driven
+   animations simply scroll the hero as before. The photo keeps its slow zoom
+   (on `transform`); this moves it with `translate`, so the two add up. */
+@keyframes hero-parallax {
+  to { translate: 0 25%; }
+}
+@keyframes hero-drift {
+  55% { opacity: 0; }
+  to { opacity: 0; translate: 0 -30vh; }
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-zoom {
+      animation-name: hero-zoom, hero-parallax;
+      animation-duration: 28s, auto;
+      animation-timing-function: cubic-bezier(0.3, 0.3, 0.5, 1), linear;
+      animation-fill-mode: both;
+      animation-timeline: auto, scroll(root block);
+      animation-range: normal, 0px 100lvh;
+    }
+    .hero-drift {
+      animation: hero-drift linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 100lvh;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-in,
+  .pen path,
+  .pen path.pen-dot,
+  .pen-done,
+  .hero-zoom { animation: none; }
+}
+
+/* A wide photo between two sections (PhotoBand.tsx). The photo is 130% of the
+   band's height and slides from its lower part to its upper part while the
+   band crosses the screen, so it moves more slowly than the page. Without
+   scroll-driven animations it sits centred and still. */
+@keyframes photo-band {
+  from { translate: 0 calc(var(--photo-band-slide) * -1); }
+  /* Ends short of the full slide on phones, so the photo sits a little higher
+     through the pass and more of its foot shows. */
+  to { translate: 0 calc(var(--photo-band-slide) * var(--photo-band-end, 0.35)); }
+}
+/* How far the photo slides each way, as a share of its own height. On wide
+   screens it uses all of its spare height (resting centred, 15% of the band
+   hidden above and below). On phones it rests lower, so more of the foot of
+   the photo shows, and slides less, so its very top never comes into view:
+   from its bottom edge at the band's bottom to 14% of the band still hidden
+   above. */
+.photo-band-img {
+  --photo-band-slide: 6.15%;
+}
+/* Wide screens: the photo rests high, so the trees above the couple (the top
+   fifth of the photo) and the strip of grass at its foot are cropped, leaving
+   the couple just below the middle and the carved railing along the bottom.
+   (top is set in PhotoBand.tsx; it slides only a little, since it can't leave
+   a gap at the foot.) */
+@media (min-width: 768px) {
+  .photo-band-img {
+    --photo-band-slide: 3%;
+    --photo-band-end: 1;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .photo-band {
+      view-timeline: --photo-band block;
+    }
+    .photo-band-img {
+      animation: photo-band linear both;
+      animation-timeline: --photo-band;
+      animation-range: cover;
+    }
+  }
+}
+
+/* The closing screen (Closing.tsx): as tall as the visible screen, with the
+   sign-off written by the pen when it scrolls into view. `.reveal-pen` holds
+   the pen still until FadeIn marks it visible; the rule under the words then
+   draws out and the date rises in, once the pen is nearly done
+   (--closing-after, set by Closing.tsx). */
+.closing {
+  min-height: 100vh;
+  min-height: 100svh;
+}
+/* Wide screens: a shorter crop of the photo, trimming the water at its foot. */
+@media (min-width: 768px) {
+  .closing {
+    min-height: 74vh;
+    min-height: 74svh;
+  }
+}
+.reveal.reveal-pen {
+  opacity: 1;
+  transform: none;
+}
+/* Anything written by the pen inside a revealed block waits, pen still, until
+   the block is in view. */
+.reveal:not(.is-visible) .pen path,
+.reveal:not(.is-visible) .pen-done {
+  animation-play-state: paused;
+}
+.reveal-pen .closing-rule {
+  transform: scaleX(0);
+  transition: transform 1.1s cubic-bezier(0.65, 0, 0.35, 1) var(--closing-after, 2s);
+}
+.reveal-pen .closing-after {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 1s ease-out var(--closing-after, 2s),
+    transform 1.2s cubic-bezier(0.22, 1, 0.36, 1) var(--closing-after, 2s);
+}
+.reveal-pen.is-visible .closing-rule,
+.reveal-pen.is-visible .closing-after {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal-pen .closing-rule,
+  .reveal-pen .closing-after {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   The menu bar slides up off the screen while the page is scrolled down and
+   back when it is scrolled up (SiteNav.tsx adds `nav-hidden`).
+   ────────────────────────────────────────────────────────────────────────── */
+.site-nav {
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.3s ease,
+    border-color 0.3s ease;
+}
+.site-nav.nav-hidden {
+  transform: translateY(-100%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-nav {
+    transition: none;
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   The phone menu (SiteNav.tsx). Opening it turns the bar near-black and puts
+   a near-black screen behind it: the section names sit in the middle in
+   large serif capitals and arrive one after another, each under a short rule
+   that draws out from its centre. It does not scroll, and the page behind it
+   cannot be dragged.
+   ────────────────────────────────────────────────────────────────────────── */
+.menu-foot {
+  display: none;
+}
+@media (max-width: 767.98px) {
+  .site-nav.menu-open {
+    border-color: transparent;
+    background-color: #12110f;
+    touch-action: none;
+  }
+  .menu-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 890; /* just behind the bar */
+    display: flex;
+    flex-direction: column;
+    background-color: #12110f;
+    touch-action: none;
+    animation: menu-in 0.35s ease-out both;
+  }
+  .menu-list {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    /* Sits a little above the middle, clear of a phone's browser toolbar. */
+    padding: 4rem 1.5rem calc(env(safe-area-inset-bottom) + 5rem);
+  }
+  .menu-list li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: menu-item 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(0.12s + var(--i) * 0.07s);
+  }
+  .menu-list li + li::before {
+    content: "";
+    width: 2.25rem;
+    height: 1px;
+    background: rgb(var(--color-ivory) / 0.28);
+    animation: menu-rule 0.8s cubic-bezier(0.65, 0, 0.35, 1) both;
+    animation-delay: calc(0.2s + var(--i) * 0.07s);
+  }
+  .menu-mark {
+    position: absolute;
+    inset-inline: 0;
+    /* Above a phone's browser toolbar. */
+    bottom: calc(env(safe-area-inset-bottom) + 6.5rem);
+    display: flex;
+    justify-content: center;
+  }
+  /* On a short screen the names reach down to where it would sit. */
+  @media (max-height: 700px) {
+    .menu-mark {
+      display: none;
+    }
+  }
+  .menu-link {
+    display: block;
+    padding: 1.05rem 1rem;
+    color: rgb(var(--color-ivory));
+    font-size: clamp(1.4rem, 6.4vw, 1.9rem);
+    line-height: 1.15;
+    letter-spacing: 0.18em;
+    /* The tracking leaves a gap after the last letter: hand it back so the
+       name sits centred. */
+    margin-right: -0.18em;
+    text-transform: uppercase;
+  }
+}
+@keyframes menu-in {
+  from { opacity: 0; }
+}
+/* Closing: the menu's screen fades away over the page (SiteNav.tsx keeps it
+   that long), instead of vanishing. */
+@keyframes menu-out {
+  to { opacity: 0; }
+}
+.menu-layer.is-closing {
+  animation: menu-out 0.32s ease-in forwards;
+  pointer-events: none;
+}
+@keyframes menu-item {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes menu-rule {
+  from { transform: scaleX(0); }
+}
+/* iPhone Safari colours the strip behind the clock from the bar, and the one
+   under its toolbar from a bar fixed to the bottom of the screen; a
+   full-screen layer only reaches into them if it is solid. So there the bar
+   turns dark at once, a dark foot appears with it, and the menu's screen is
+   solid from its first frame (only the names animate). */
+@supports (-webkit-touch-callout: none) {
+  @media (max-width: 767.98px) {
+    .site-nav.menu-open {
+      transition: none;
+    }
+    .menu-layer {
+      animation: none;
+    }
+    .menu-foot {
+      display: block;
+      position: fixed;
+      inset-inline: 0;
+      bottom: 0;
+      z-index: 880;
+      height: 48px;
+      background-color: #12110f;
+      pointer-events: none;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-layer,
+  .menu-list li,
+  .menu-list li + li::before {
+    animation: none;
+  }
+}
+
+/* The small touches on links and fields happen at once. */
+@media (prefers-reduced-motion: reduce) {
+  .field-line,
+  .nav-link::after {
+    transition: none;
+  }
+}
