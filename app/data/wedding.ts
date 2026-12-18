@@ -15,11 +15,10 @@ export const couple = {
 
 /**
  * The site's own address, with no slash at the end. It goes into the calendar
- * entry and the picture shown when a link to the site is shared. TO SET: this
- * is a stand-in until the Charlotte site has its domain. The two scripts in
- * scripts/ carry the same address and need the same change.
+ * entry and the picture shown when a link to the site is shared. The two
+ * scripts in scripts/ carry the same address.
  */
-export const siteUrl = "https://charlotte.example";
+export const siteUrl = "https://sophiarohit.com";
 
 export const wedding = {
   /**

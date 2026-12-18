@@ -17,9 +17,9 @@ words and photographs** until Charlotte's are put in.
 - **The details** in [`app/data/wedding.ts`](app/data/wedding.ts): date, city,
   events, venues, meals, FAQ. The page's own photographs and captions are in
   [`app/site/Page.tsx`](app/site/Page.tsx).
-- **The site's address**: `siteUrl` in `app/data/wedding.ts`, and `SITE` in
-  the two files in `scripts/`. They hold a stand-in until the domain is
-  chosen.
+- **The domain**, `sophiarohit.com`, added to the Vercel project. The code
+  already uses it (`siteUrl` in `app/data/wedding.ts`, and `SITE` in the two
+  files in `scripts/`).
 - **A guest sheet of its own**, shared with the service account, and the
   settings in `.env.example` set in the Vercel project (see below). Never
   point this site at the Lake Como sheet.

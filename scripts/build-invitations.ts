@@ -23,9 +23,8 @@ import { GoogleSpreadsheet } from "google-spreadsheet";
 import { invitationGreeting } from "../app/lib/invitation-greeting";
 import { inviteLinkSecret, invitePath } from "../app/lib/invite-link.server";
 
-// TO SET: the Charlotte site's own address (the same as siteUrl in
-// app/data/wedding.ts).
-const SITE = "https://charlotte.example";
+// The site's own address (the same as siteUrl in app/data/wedding.ts).
+const SITE = "https://sophiarohit.com";
 
 const email = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
 const key = process.env.GOOGLE_PRIVATE_KEY?.replace(/\\n/g, "\n");

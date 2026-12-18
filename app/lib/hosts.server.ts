@@ -6,7 +6,7 @@
  * invitation link (invite-link.server.ts): a code worked out from the sheet's
  * id, which only someone who can already see the guest list has.
  *
- *   https://charlotte.example/replies?k=Q3v0c1Zb9m2LrT4yHk8PwA
+ *   https://sophiarohit.com/replies?k=Q3v0c1Zb9m2LrT4yHk8PwA
  *
  * Opening the link once leaves a signed cookie on that browser, and the page
  * is then at plain /replies. Without the cookie the address answers "not

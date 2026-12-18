@@ -5,7 +5,7 @@
  *
  * The link carries a code, not the email:
  *
- *   https://charlotte.example/enter?k=Q3v0c1Zb9m2LrT4yHk8PwA#rsvp
+ *   https://sophiarohit.com/enter?k=Q3v0c1Zb9m2LrT4yHk8PwA#rsvp
  *
  * The code is worked out from the household's email and a secret, so nothing
  * has to be stored: scripts/build-invitations.ts makes the codes when it

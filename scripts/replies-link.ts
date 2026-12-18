@@ -11,9 +11,8 @@
  */
 import { createHmac } from "node:crypto";
 
-// TO SET: the Charlotte site's own address (the same as siteUrl in
-// app/data/wedding.ts).
-const SITE = "https://charlotte.example";
+// The site's own address (the same as siteUrl in app/data/wedding.ts).
+const SITE = "https://sophiarohit.com";
 
 const sheetId = process.env.GOOGLE_SHEET_ID?.trim();
 if (!sheetId) {
