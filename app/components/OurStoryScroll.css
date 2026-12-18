@@ -212,12 +212,32 @@
    the right, on the columns the other sections use, and every year named
    along the row. */
 @media (min-width: 768px) {
+  /* Side by side, the screen is only as tall as the photograph, so the
+     photograph starts as far under the heading's intro as any other
+     section's content does, and the section ends as far under it. */
+  .told-screen {
+    margin-top: 0;
+    height: auto;
+  }
   .told-screen-in {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    grid-template-rows: minmax(0, 1fr);
+    grid-template-rows: auto;
     column-gap: 3.5rem;
     row-gap: 1.75rem;
-    padding: 0 0 2.25rem;
+    height: auto;
+    padding: 0;
+  }
+  /* The room takes its height from the frame now, so the frame is sized
+     from the room's width and the window's height: never wider than its
+     column, never so tall that it doesn't fit in the window. */
+  .told-photo-room {
+    container-type: normal;
+  }
+  .told-photos {
+    width: min(100%, 32rem, (100vh - 6rem) * 0.8);
+    width: min(100%, 32rem, (100svh - 6rem) * 0.8);
+    height: auto;
+    aspect-ratio: 4 / 5;
   }
   .told-words {
     align-self: center;
