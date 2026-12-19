@@ -234,7 +234,7 @@ function Logistics() {
 
 function Rsvp() {
   return (
-    <section id="rsvp" className="n3-sec n3-pale">
+    <section id="rsvp" className="n3-sec n3-green">
       <div className="n3-wrap">
         <Rise className="text-center">
           <p className="n3-label">Kindly reply</p>

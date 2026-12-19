@@ -2,8 +2,9 @@
    THE SITE. Everything that makes it look the way it does is in this file
    and in app/site/Page.tsx. Every rule is scoped to `.n3`.
 
-   The idea: daylight. A warm white page with lettering in deep green, and
-   the couple's engagement photographs. It opens on one of them filling the
+   The idea: daylight. A warm white page with lettering in deep green, the
+   RSVP on a panel of that green with white lettering, and the couple's
+   engagement photographs. It opens on one of them filling the
    screen, with their names written over it. The sections after it are
    words on the plain page.
    ────────────────────────────────────────────────────────────────────────── */
@@ -33,11 +34,12 @@ html:has(.n3) {
 
 .n3 {
   --page: #fbfaf6;
-  /* The lettering: a deep green. (It keeps the name it had when it was
-     blue, which the shared row of photographs asks for it by.) */
-  --blue: #183a2c;
+  /* The lettering, and the RSVP's panel: the deep green of /new. (It keeps
+     the name it had when it was blue, which the shared row of photographs
+     asks for it by.) */
+  --blue: #14342a;
   --pale: #e8eee5;
-  --line: rgb(24 58 44 / 0.16);
+  --line: rgb(20 52 42 / 0.16);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --pad: clamp(1.25rem, 5vw, 5rem);
 
@@ -47,10 +49,10 @@ html:has(.n3) {
   font-weight: 300;
   /* The home page's theme, re-pointed, for its RSVP form used here. */
   --color-page: 251 250 246;
-  --color-ink: 24 58 44;
-  --color-muted: 24 58 44;
-  --color-accent: 24 58 44;
-  --color-accent-strong: 14 38 28;
+  --color-ink: 20 52 42;
+  --color-muted: 20 52 42;
+  --color-accent: 20 52 42;
+  --color-accent-strong: 14 31 24;
   --color-accent-soft: 227 235 224;
   --color-border: 189 203 190;
 }
@@ -426,11 +428,27 @@ html:has(.n3-gate) body {
   }
 }
 
-/* ── RSVP: a panel of pale green ───────────────────────────────────────── */
-.n3-pale {
-  background: var(--pale);
-  --color-page: 232 238 229;
-  --color-accent-soft: 215 226 211;
+/* ── RSVP: a panel of the deep green, its lettering white ──────────────────
+   The shared form takes the panel's colours from the theme's variables: its
+   words, lines and outlines are white, a chosen answer is a white card with
+   green words, and a button under the pointer fills white. */
+.n3-green {
+  --line: rgb(255 255 255 / 0.22);
+  background: var(--blue);
+  color: #fff;
+  --color-page: 20 52 42;
+  --color-ink: 255 255 255;
+  --color-muted: 255 255 255;
+  --color-accent: 255 255 255;
+  --color-accent-strong: 255 255 255;
+  --color-accent-soft: 42 82 68;
+  --color-border: 132 156 147;
+  --btn-hover-bg: 255 255 255;
+  --btn-hover-text: 20 52 42;
+}
+.n3-green ::selection {
+  background: #fff;
+  color: var(--blue);
 }
 
 /* ── Our story: prints in rows, year by year ───────────────────────────── */
