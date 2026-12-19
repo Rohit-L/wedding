@@ -1,0 +1,371 @@
+/* /new19 — the formal one.
+
+   The idea: the whole site is the invitation card, carried on down the
+   page. One cream card lies on a darker ground, as the emailed invitation
+   does, and everything on it is centred and set the way the invitation is
+   set: lines of spaced capitals, the names and the places in script, a
+   short rule between parts. It begins with the invitation's own words
+   ("Together with their families…"), and the dates are said as the
+   invitation says them ("the seventeenth of September"). Each day, the
+   travel, the reply, the years and the questions follow in the same
+   manner, one under another. Photographs are plates set into the card.
+
+   Colours and type are the invitation's: cream on a warm grey ground,
+   burgundy for the script and the strong lines, brown-grey for the
+   capitals; Cormorant Garamond throughout, and the Manstein script. */
+
+@font-face {
+  font-family: "Cormorant N19";
+  src: url("/fonts/cormorant-garamond-latin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cormorant N19";
+  src: url("/fonts/cormorant-garamond-italic-latin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+html:has(.n19),
+html:has(.n19) body {
+  background: #efe9e1;
+}
+
+.n19 {
+  --ground: #efe9e1;
+  --card: #faf8f4;
+  --red: #48111e;
+  --ink: #33241f;
+  --brown: #5a4a44;
+  --quiet: #7a6a63;
+  --rose: #b98f94;
+  --line: rgb(51 36 31 / 0.16);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --bar: 3.5rem;
+  --serif: "Cormorant N19", "Cormorant Garamond", Georgia, serif;
+  --script: "Manstein", cursive;
+
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-weight: 500;
+  font-variant-numeric: lining-nums;
+  overflow-x: clip;
+}
+.n19 ::selection {
+  background: var(--red);
+  color: var(--card);
+}
+.n19 :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* ── The invitation's type ─────────────────────────────────────────────── */
+/* Spaced capitals: most of what the card says. */
+.n19-caps {
+  font-size: 0.875rem;
+  line-height: 1.9;
+  letter-spacing: 0.28em;
+  /* The last letter's spacing would push a centred line off centre. */
+  margin-right: -0.28em;
+  text-transform: uppercase;
+  color: var(--brown);
+}
+.n19-quiet {
+  color: var(--quiet);
+}
+.n19-ink {
+  color: var(--ink);
+}
+/* The strong lines: the date, an event's name. */
+.n19-strong {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.8;
+  letter-spacing: 0.18em;
+  margin-right: -0.18em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+/* A line breaks between its halves, never inside one. */
+.n19-caps > span,
+.n19-strong > span {
+  display: inline-block;
+}
+.n19-script {
+  font-family: var(--script);
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--red);
+}
+/* Small enough that the longer of the two names fits a narrow phone. */
+.n19-name {
+  font-size: clamp(1.7rem, 9vw, 4.25rem);
+  white-space: nowrap;
+}
+.n19-place {
+  font-size: clamp(1.9rem, 6.5vw, 2.75rem);
+  margin-bottom: 0.5rem;
+}
+.n19-title {
+  font-size: clamp(1.6rem, 8.6vw, 3.6rem);
+  margin: 0.35rem 0 0.6rem;
+}
+.n19-body {
+  max-width: 34rem;
+  margin-left: auto;
+  margin-right: auto;
+  font-size: 1.25rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.n19-block {
+  display: block;
+}
+.n19-gap {
+  margin-top: 1.6rem;
+}
+/* The short rule the invitation has between its parts. */
+.n19-rule {
+  display: block;
+  width: 2.75rem;
+  height: 1px;
+  margin: 1.9rem auto;
+  background: var(--rose);
+}
+.n19-link {
+  display: inline-block;
+  color: var(--red);
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  /* The capitals' own spacing leaves room after the last letter. */
+  margin-right: 0;
+  padding: 0 0 0.1em 0.28em;
+  transition: background-size 0.5s var(--ease);
+}
+@media (hover: hover) {
+  .n19-link:hover {
+    background-size: 0 1px;
+    background-position: 100% 100%;
+  }
+}
+.n19-plain-link {
+  text-decoration: underline;
+  text-decoration-color: var(--rose);
+  text-underline-offset: 0.25em;
+}
+/* "Reply", as the invitation has it. */
+.n19-button {
+  display: inline-block;
+  padding: 0.85rem 2.4rem 0.85rem 2.75rem;
+  border: 1px solid var(--red);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--red);
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease;
+}
+@media (hover: hover) {
+  .n19-button:hover {
+    background: var(--red);
+    color: var(--card);
+  }
+}
+.n19-count {
+  margin-top: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.25rem 2rem;
+}
+.n19-pair {
+  display: flex;
+  justify-content: center;
+  gap: 1.75rem;
+}
+
+/* ── The bar ───────────────────────────────────────────────────────────── */
+.n19-bar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 40;
+  height: var(--bar);
+  padding: 0 clamp(1.25rem, 4vw, 3rem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #fff;
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease,
+    border-color 0.4s ease;
+}
+.n19-bar.is-solid {
+  background: #efe9e1;
+  color: #48111e;
+  border-bottom-color: rgb(72 17 30 / 0.14);
+}
+.n19-bar-mark {
+  font-size: 1.375rem;
+  letter-spacing: 0.08em;
+}
+.n19-bar-mark span {
+  font-style: italic;
+  font-size: 0.85em;
+}
+.n19-bar-links {
+  display: flex;
+  gap: clamp(1.25rem, 2.4vw, 2.5rem);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+.n19-bar-far {
+  display: none;
+}
+@media (min-width: 900px) {
+  .n19-bar-far {
+    display: block;
+  }
+}
+
+/* ── The opening ───────────────────────────────────────────────────────── */
+.n19-open {
+  position: relative;
+  height: 100svh;
+  min-height: 34rem;
+  overflow: hidden;
+  background: #33312b;
+}
+.n19-open-photo {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  /* Where the home page holds it. */
+  background-position: 49% center;
+}
+.n19-open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.22), rgb(0 0 0 / 0) 26%);
+}
+
+/* ── The card ──────────────────────────────────────────────────────────── */
+/* It lies over the foot of the photograph, and runs to the end of the
+   page with the ground showing at its sides. */
+.n19-card {
+  position: relative;
+  z-index: 1;
+  width: min(48rem, calc(100% - 1.5rem));
+  margin: -5.5rem auto 0;
+  padding: clamp(3rem, 8vw, 5rem) clamp(1.25rem, 6vw, 4.5rem) clamp(3.5rem, 8vw, 5.5rem);
+  background: var(--card);
+  text-align: center;
+}
+.n19-part {
+  /* Clear of the bar when a link in the page jumps here. */
+  scroll-margin-top: var(--bar);
+}
+.n19-part + .n19-part,
+.n19-run + .n19-part,
+.n19-part + .n19-run,
+.n19-part + .n19-form,
+.n19-part + .n19-years,
+.n19-part + .n19-asks {
+  margin-top: 2.25rem;
+}
+.n19-lines > * + .n19-body {
+  margin-top: 0.6rem;
+}
+/* A photograph set into the card. */
+.n19-plate {
+  margin: 1.9rem 0;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background: rgb(51 36 31 / 0.08);
+}
+.n19-plate img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* What happens in a day, and the hotels: one under another. */
+.n19-run {
+  display: grid;
+  gap: 1.75rem;
+}
+.n19-form {
+  /* The home page's reply form is itself centred. */
+  text-align: left;
+}
+
+/* The years. */
+.n19-years {
+  display: grid;
+  gap: 2.75rem;
+}
+.n19-years img {
+  display: block;
+  width: 9.5rem;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  margin: 0 auto 1rem;
+  background: rgb(51 36 31 / 0.08);
+}
+
+/* The questions: each opens under itself. */
+.n19-ask {
+  border-top: 1px solid var(--line);
+}
+.n19-asks > :last-child .n19-ask {
+  border-bottom: 1px solid var(--line);
+}
+.n19-ask summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 1.1rem 0;
+}
+.n19-ask summary::-webkit-details-marker {
+  display: none;
+}
+.n19-ask .n19-strong {
+  font-size: 0.9375rem;
+  line-height: 1.7;
+}
+.n19-ask .n19-body {
+  padding-bottom: 1.5rem;
+}
+
+.n19-credits {
+  padding: 1.75rem 1.5rem 2.5rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--quiet);
+  text-align: center;
+}
+
+/* ── Wider screens ─────────────────────────────────────────────────────── */
+@media (min-width: 700px) {
+  /* The hotels, and the years, two abreast. */
+  .n19-hotels,
+  .n19-years {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem 2.5rem;
+  }
+  .n19-years {
+    row-gap: 3rem;
+  }
+  .n19-card {
+    margin-top: -7rem;
+  }
+}
