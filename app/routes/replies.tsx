@@ -9,8 +9,9 @@ export function meta() {
 }
 
 /**
- * The couple's own page: who has accepted, who has declined, and who has yet
- * to answer (and whether they have opened the site). It only reads the sheet.
+ * The couple's own page: for each evening who has accepted and who has
+ * declined, and who has yet to answer (and whether they have opened the
+ * site). It only reads the sheet.
  *
  * Nobody else can open it: see lib/hosts.server.ts. To anyone without the
  * couple's link this address is "not found", like any that doesn't exist.
@@ -81,9 +82,11 @@ export default function RepliesPage({ loaderData }: Route.ComponentProps) {
     );
   }
 
-  const { accepted, declined, waiting } = loaderData.replies;
+  const { events, waiting } = loaderData.replies;
   const waitingPeople = waiting.reduce((sum, h) => sum + h.names.length, 0);
-  const invited = accepted.length + declined.length + waitingPeople;
+  // Everyone who has answered has answered for every evening.
+  const answered = events[0] ? events[0].accepted.length + events[0].declined.length : 0;
+  const invited = answered + waitingPeople;
 
   return (
     <main className="mx-auto max-w-3xl px-6 py-20 md:py-28">
@@ -92,9 +95,10 @@ export default function RepliesPage({ loaderData }: Route.ComponentProps) {
           Replies
         </h1>
         <div className="hairline mt-6" />
-        <div className="mt-10 grid grid-cols-3 gap-4">
-          <Count n={accepted.length} label="Accepted" />
-          <Count n={declined.length} label="Declined" />
+        <div className="mt-10 flex flex-wrap justify-center gap-x-12 gap-y-8">
+          {events.map((event) => (
+            <Count key={event.day} n={event.accepted.length} label={`${event.day} · Coming`} />
+          ))}
           <Count n={waitingPeople} label="Yet to answer" />
         </div>
         <p className="mt-8 font-description text-sm font-light text-muted">
@@ -125,8 +129,12 @@ export default function RepliesPage({ loaderData }: Route.ComponentProps) {
         </section>
       )}
 
-      <Names title="Accepted" names={accepted} />
-      <Names title="Declined" names={declined} />
+      {events.map((event) => (
+        <div key={event.day}>
+          <Names title={`${event.day} · Accepted`} names={event.accepted} />
+          <Names title={`${event.day} · Declined`} names={event.declined} />
+        </div>
+      ))}
 
       <p className="mt-20 text-center">
         <a

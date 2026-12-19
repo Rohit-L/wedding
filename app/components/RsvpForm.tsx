@@ -3,6 +3,8 @@ import { Form, useActionData, useFetcher } from "react-router";
 import type { FetcherWithComponents } from "react-router";
 
 import { thanksPen } from "~/data/thanksPen";
+import { events } from "~/data/wedding";
+import { comesToAny, type Answer, type GuestEntry } from "~/lib/rsvp-answers";
 import { AddToCalendar } from "./AddToCalendar";
 import { FadeIn } from "./FadeIn";
 import { PenText, penTimeline } from "./Pen";
@@ -23,14 +25,7 @@ const HELD_EASE_MS = 500;
 /** How long the space takes to close up (or open) around the new step. */
 const SWAP_SIZE_MS = 900;
 
-/** One guest's response, as shown in the form and written to the sheet. */
-export type GuestEntry = {
-  name: string;
-  attending: "" | "yes" | "no";
-  /** A `mealOptions` id, or "" when none chosen / not attending. */
-  mealId: string;
-  dietary: string;
-};
+export type { Answer, GuestEntry };
 
 export type RsvpActionData =
   /** The invitation couldn't be opened or saved (outage, stale form).
@@ -40,17 +35,15 @@ export type RsvpActionData =
   | {
       step: "form";
       guests: GuestEntry[];
-      note: string;
-      song: string;
-      /** Field errors keyed `g<index>-attending` / `g<index>-meal`. */
+      /** Field errors keyed `g<index>-<event id>`. */
       errors?: Record<string, string>;
       /** Non-field error, e.g. the Google Sheet write failed. */
       formError?: string;
       /** The request never reached the server (routes/home.tsx). */
       offline?: true;
     }
-  /** Saved. */
-  | { step: "done"; accepted: string[]; declined: string[] };
+  /** Saved: the answers as they now stand. */
+  | { step: "done"; guests: GuestEntry[] };
 
 /**
  * Where the form posts: the home route's `action` (`?index` addresses an index
@@ -121,8 +114,8 @@ function FormErrorBanner({ children }: { children?: string }) {
  * their invitation and shows the form straight away.
  *
  *   1. The form lists everyone invited under their email (names come from the
- *      Invites tab) — accept/decline per guest, prefilled with any previous
- *      answers.
+ *      Invites tab) — accept/decline per guest for each event, prefilled with
+ *      any previous answers.
  *   2. Submitting adds or updates their rows on the Guests tab of the sheet.
  *
  * Uses a fetcher so moving between steps never navigates; `useActionData` is
@@ -402,10 +395,8 @@ function GuestFormStep({
   // previous answers) and is authoritative from then on; the component
   // remounts (via key) whenever a different guest list arrives.
   const [entries, setEntries] = useState<GuestEntry[]>(() =>
-    data.guests.map((g) => ({ ...g })),
+    data.guests.map((g) => ({ ...g, attending: { ...g.attending } })),
   );
-  const [note, setNote] = useState(data.note);
-  const [song, setSong] = useState(data.song);
 
   // Server errors, minus the ones the guest has since fixed. The cleared list
   // resets whenever a new response arrives (adjust-state-during-render).
@@ -420,22 +411,18 @@ function GuestFormStep({
   );
   const hasErrors = Object.keys(errors).length > 0;
 
-  const updateEntry = (
-    index: number,
-    patch: Partial<GuestEntry>,
-    clearError?: string,
-  ) => {
+  const answer = (index: number, eventId: string, value: Answer) => {
     setEntries((prev) =>
-      prev.map((entry, i) => (i === index ? { ...entry, ...patch } : entry)),
+      prev.map((entry, i) =>
+        i === index
+          ? { ...entry, attending: { ...entry.attending, [eventId]: value } }
+          : entry,
+      ),
     );
-    if (clearError) setCleared((prev) => [...prev, clearError]);
+    setCleared((prev) => [...prev, `g${index}-${eventId}`]);
   };
 
   const seats = `${numberWord(entries.length)} ${entries.length === 1 ? "seat" : "seats"}`;
-  // Song requests are for a party with someone coming: once every guest has
-  // declined, the field folds away (and the server leaves it out).
-  const everyoneDeclined =
-    entries.length > 0 && entries.every((guest) => guest.attending === "no");
 
   return (
     <div className="mx-auto max-w-xl">
@@ -446,8 +433,8 @@ function GuestFormStep({
       <FadeIn eager>
         <div className="text-center">
           <p className="font-description font-light text-muted">
-            We've reserved {seats} for your party. Please respond for each guest
-            below.
+            We've reserved {seats} for your party. Please reply for each guest
+            and each evening below.
           </p>
         </div>
       </FadeIn>
@@ -463,127 +450,63 @@ function GuestFormStep({
             </legend>
             <input type="hidden" name={`guest-${i}-name`} value={guest.name} />
 
-            {/* Attending? */}
-            <div className="grid gap-3 sm:grid-cols-2">
-              {[
-                { value: "yes", label: "Joyfully accepts" },
-                { value: "no", label: "Regretfully declines" },
-              ].map((option) => (
-                <label key={option.value} className="flex cursor-pointer">
-                  <input
-                    type="radio"
-                    name={`guest-${i}-attending`}
-                    value={option.value}
-                    checked={guest.attending === option.value}
-                    onChange={() =>
-                      updateEntry(
-                        i,
-                        { attending: option.value as "yes" | "no" },
-                        `g${i}-attending`,
-                      )
-                    }
-                    className="peer sr-only"
-                    aria-invalid={errors[`g${i}-attending`] ? true : undefined}
-                    aria-describedby={
-                      errors[`g${i}-attending`]
-                        ? `g${i}-attending-error`
-                        : undefined
-                    }
-                  />
-                  {/* The chosen answer is ticked, the tick drawn in as it is
-                      chosen, and the other answer steps back (`.rsvp-choice`
-                      in motion.css). */}
-                  <div className={`rsvp-choice relative ${cardClass}`}>
-                    {option.label}
-                    <svg aria-hidden viewBox="0 0 16 16" className="rsvp-tick">
-                      <path d="M3 8.6l3.3 3.3L13 4.6" pathLength={1} />
-                    </svg>
+            {/* An answer for each evening. */}
+            <div className="space-y-8">
+              {events.map((event) => {
+                const key = `g${i}-${event.id}`;
+                return (
+                  <div
+                    key={event.id}
+                    role="radiogroup"
+                    aria-label={`${guest.name}: ${event.day}, ${event.name}`}
+                  >
+                    <p className={labelClass}>
+                      {event.day}, {event.date.replace(/,\s*\d{4}$/, "")}
+                    </p>
+                    <p className="mt-1 font-description font-light text-ink">
+                      {event.name}
+                    </p>
+                    <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                      {[
+                        { value: "yes", label: "Joyfully accepts" },
+                        { value: "no", label: "Regretfully declines" },
+                      ].map((option) => (
+                        <label key={option.value} className="flex cursor-pointer">
+                          <input
+                            type="radio"
+                            name={`guest-${i}-${event.id}`}
+                            value={option.value}
+                            checked={guest.attending[event.id] === option.value}
+                            onChange={() =>
+                              answer(i, event.id, option.value as "yes" | "no")
+                            }
+                            className="peer sr-only"
+                            aria-invalid={errors[key] ? true : undefined}
+                            aria-describedby={
+                              errors[key] ? `${key}-error` : undefined
+                            }
+                          />
+                          {/* The chosen answer is ticked, the tick drawn in as
+                              it is chosen, and the other answer steps back
+                              (`.rsvp-choice` in motion.css). */}
+                          <div className={`rsvp-choice relative ${cardClass}`}>
+                            {option.label}
+                            <svg aria-hidden viewBox="0 0 16 16" className="rsvp-tick">
+                              <path d="M3 8.6l3.3 3.3L13 4.6" pathLength={1} />
+                            </svg>
+                          </div>
+                        </label>
+                      ))}
+                    </div>
+                    <ErrorText id={`${key}-error`}>{errors[key]}</ErrorText>
                   </div>
-                </label>
-              ))}
-            </div>
-            <ErrorText id={`g${i}-attending-error`}>
-              {errors[`g${i}-attending`]}
-            </ErrorText>
-
-            {/* Dietary restrictions, only when accepting. The field is always
-                in the form and eases open (`.faq-panel` in app.css, as the
-                FAQ's answers do); while shut it cannot be seen or reached,
-                and the server ignores it for anyone not attending. It
-                shuts more gently than an answer does (`.rsvp-dietary` in
-                motion.css). */}
-            <div className={`faq-panel rsvp-dietary ${guest.attending === "yes" ? "is-open" : ""}`}>
-              <div className="faq-panel-inner">
-              {/* As far below the answers as the other fields are below
-                  each other, so the label reads with its own field. */}
-              <div className="space-y-6 pt-10">
-                <div>
-                  <label htmlFor={`guest-${i}-dietary`} className={labelClass}>
-                    Dietary restrictions{" "}
-                    <span className="normal-case">(optional)</span>
-                  </label>
-                  <input
-                    id={`guest-${i}-dietary`}
-                    name={`guest-${i}-dietary`}
-                    type="text"
-                    value={guest.dietary}
-                    onChange={(e) =>
-                      updateEntry(i, { dietary: e.target.value })
-                    }
-                    className={inputClass}
-                  />
-                </div>
-              </div>
-              </div>
+                );
+              })}
             </div>
           </fieldset>
           </FadeIn>
         ))}
       </div>
-
-      {/* With the room under each guest (`py-2`), as far below the last
-          guest's fields as the fields are below each other. */}
-      <FadeIn className="mt-8">
-      <div>
-        {/* Song requests, unless the whole party has declined. Like the
-            dietary field it is always in the form and eases open and shut
-            (`.faq-panel`, `.rsvp-dietary`); while shut it cannot be seen or
-            reached. The space under it is inside it, so the note below
-            keeps its place when it is gone. */}
-        <div className={`faq-panel rsvp-dietary ${everyoneDeclined ? "" : "is-open"}`}>
-          <div className="faq-panel-inner">
-            <div className="pb-10">
-              <label htmlFor="rsvp-song" className={labelClass}>
-                Song requests <span className="normal-case">(optional)</span>
-              </label>
-              <input
-                id="rsvp-song"
-                name="song"
-                type="text"
-                value={song}
-                onChange={(e) => setSong(e.target.value)}
-                className={inputClass}
-              />
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <label htmlFor="rsvp-note" className={labelClass}>
-            A note for the couple{" "}
-            <span className="normal-case">(optional)</span>
-          </label>
-          <textarea
-            id="rsvp-note"
-            name="note"
-            rows={3}
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            className={`${inputClass} resize-none`}
-          />
-        </div>
-      </div>
-      </FadeIn>
 
       <FadeIn className="mt-8">
       <div className="space-y-6">
@@ -631,8 +554,18 @@ function DonePanel({
   fetcher: FetcherWithComponents<RsvpActionData>;
   busy: boolean;
 }) {
-  const allDeclined = data.accepted.length === 0;
   const listFormat = new Intl.ListFormat("en", { type: "conjunction" });
+  // Who is coming to each evening, and who to neither.
+  const coming = events
+    .map((event) => ({
+      event,
+      names: data.guests
+        .filter((guest) => guest.attending[event.id] === "yes")
+        .map((guest) => guest.name),
+    }))
+    .filter((evening) => evening.names.length > 0);
+  const missed = data.guests.filter((guest) => !comesToAny(guest)).map((guest) => guest.name);
+  const allDeclined = coming.length === 0;
 
   return (
     <div
@@ -648,14 +581,13 @@ function DonePanel({
         </PenText>
       </h3>
       <div className="mt-4 space-y-2 font-description font-light text-muted">
-        {data.accepted.length > 0 && (
-          <p>
-            Celebrating with us:{" "}
-            <strong>{listFormat.format(data.accepted)}</strong>. We can't wait
-            to see you there!
+        {coming.map(({ event, names }) => (
+          <p key={event.id}>
+            {event.day}, {event.name}: <strong>{listFormat.format(names)}</strong>
           </p>
-        )}
-        {data.declined.length > 0 && (
+        ))}
+        {!allDeclined && <p>We can't wait to see you there!</p>}
+        {missed.length > 0 && (
           <p>
             {allDeclined ? (
               <>
@@ -663,15 +595,15 @@ function DonePanel({
               </>
             ) : (
               <>
-                We'll miss <strong>{listFormat.format(data.declined)}</strong> —
-                thank you for letting us know.
+                We'll miss <strong>{listFormat.format(missed)}</strong> — thank
+                you for letting us know.
               </>
             )}
           </p>
         )}
       </div>
 
-      {/* For anyone coming: saves the wedding days to their calendar. */}
+      {/* For anyone coming: saves the two evenings to their calendar. */}
       {!allDeclined && (
         <p className="mt-6 font-description font-light">
           <AddToCalendar className="underline decoration-ink/50 underline-offset-4 transition-colors hover:decoration-ink" />

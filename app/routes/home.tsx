@@ -5,6 +5,7 @@ import type { ShouldRevalidateFunctionArgs } from "react-router";
 import type { Route } from "./+types/home";
 
 import type { GuestEntry, RsvpActionData } from "~/components/RsvpForm";
+import { events } from "~/data/wedding";
 import { requireGuestForPage } from "~/lib/auth.server";
 import { handleRsvpAction } from "~/lib/rsvp-action.server";
 import { Page } from "~/site/Page";
@@ -77,20 +78,18 @@ export async function clientAction({
   // Their answers go back into the form as they were, with a note that
   // nothing has been saved yet.
   const count = Number(form.get("guestCount")) || 0;
-  const guests: GuestEntry[] = Array.from({ length: count }, (_, i) => {
-    const attending = String(form.get(`guest-${i}-attending`) ?? "");
-    return {
-      name: String(form.get(`guest-${i}-name`) ?? ""),
-      attending: attending === "yes" || attending === "no" ? attending : "",
-      mealId: String(form.get(`guest-${i}-meal`) ?? ""),
-      dietary: String(form.get(`guest-${i}-dietary`) ?? ""),
-    };
-  });
+  const guests: GuestEntry[] = Array.from({ length: count }, (_, i) => ({
+    name: String(form.get(`guest-${i}-name`) ?? ""),
+    attending: Object.fromEntries(
+      events.map((event) => {
+        const answer = String(form.get(`guest-${i}-${event.id}`) ?? "");
+        return [event.id, answer === "yes" || answer === "no" ? answer : ""];
+      }),
+    ),
+  }));
   return {
     step: "form",
     guests,
-    note: String(form.get("note") ?? ""),
-    song: String(form.get("song") ?? ""),
     formError:
       "We couldn't reach the site just now, so your RSVP isn't saved yet. Please check your connection and try again.",
     offline: true,

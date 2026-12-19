@@ -1,15 +1,12 @@
 /* ──────────────────────────────────────────────────────────────────────────
-   THE SITE. It began as the Lake Como site's /new3 page, and still has that
-   page's words and photographs until Charlotte's own are put in. Everything
-   that makes it look the way it does is in this file and in app/site/Page.tsx.
-   Every rule is scoped to `.n3`.
+   THE SITE. Everything that makes it look the way it does is in this file
+   and in app/site/Page.tsx. Every rule is scoped to `.n3`.
 
-   The idea: daylight. A warm white page with lettering in the deep blue of
-   the lake at midday, and photographs taken in full sun: the lake from the
-   air, Villa Pizzo, Castello Durini. It opens on a wall of them, in columns
-   that drift past one another as the page moves, with the names on a plain
-   card in the middle. Each day is then a spread: its photograph held on one
-   side while its details pass on the other.
+   The idea: daylight. A warm white page with lettering in deep blue, and
+   the couple's engagement photographs. It opens on a wall of them, in
+   columns that drift past one another as the page moves, with the
+   invitation on a plain card in the middle. Each evening is then a spread:
+   its photograph held on one side while its details pass on the other.
    ────────────────────────────────────────────────────────────────────────── */
 
 @font-face {
@@ -68,6 +65,15 @@ html:has(.n3) {
   font-size: clamp(2.5rem, 5.6vw, 4.75rem);
   line-height: 1.02;
   letter-spacing: -0.015em;
+}
+/* An evening's name: several words, so smaller than a section's heading. */
+.n3-event {
+  font-family: "Cormorant New", "Cormorant Garamond", Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(2.1rem, 3.9vw, 3.4rem);
+  line-height: 1.06;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 .n3-title {
   font-family: "Cormorant New", "Cormorant Garamond", Georgia, serif;
@@ -233,8 +239,11 @@ html:has(.n3) {
   font-size: clamp(2.3rem, 10.5vw, 5.75rem);
   line-height: 1.2;
 }
+.n3-card-words {
+  margin-bottom: 0.75rem;
+}
 .n3-card-date {
-  margin-top: 1.25rem;
+  margin-top: 1rem;
   animation: n3-fade 1.8s ease 2.8s both;
 }
 @keyframes n3-fade {
@@ -263,9 +272,9 @@ html:has(.n3) {
 }
 
 /* ── A day: a spread ───────────────────────────────────────────────────────
-   Wide screens: the day's photograph stays put on one side (the side
-   alternates) while its details pass on the other, with smaller photographs
-   of the place under them. Phones: photograph, then details. */
+   Wide screens: the evening's photograph stays put on one side (the side
+   alternates) while its details pass on the other. Phones: photograph, then
+   details. */
 .n3-day {
   display: grid;
   gap: 2.5rem clamp(2.5rem, 6vw, 6rem);
@@ -274,7 +283,7 @@ html:has(.n3) {
   padding: clamp(3rem, 7vw, 6rem) var(--pad);
 }
 .n3-day-photo {
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 4 / 5;
 }
 @media (min-width: 900px) {
   .n3-day {
@@ -298,17 +307,7 @@ html:has(.n3) {
 .n3-events > li:last-child {
   border-bottom: 1px solid var(--line);
 }
-.n3-more {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.5rem;
-  margin-top: 2.5rem;
-}
-.n3-more > .n3-photo {
-  aspect-ratio: 4 / 5;
-}
-
-/* ── Rows (hotels, venues) ─────────────────────────────────────────────── */
+/* ── Rows (the venues) ─────────────────────────────────────────────────── */
 .n3-rows > li {
   display: grid;
   gap: 0.5rem 2rem;
@@ -391,7 +390,7 @@ html:has(.n3) {
   color: #fff;
   text-align: center;
 }
-.n3-close > img {
+.n3-close > picture > img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -402,18 +401,6 @@ html:has(.n3) {
 .n3-close .n3-label {
   opacity: 1;
 }
-.n3-credits {
-  padding: 1.5rem var(--pad) calc(env(safe-area-inset-bottom) + 1.75rem);
-  font-size: 0.6875rem;
-  line-height: 1.7;
-  text-align: center;
-  opacity: 0.6;
-}
-.n3-credits a {
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .n3-rise {
     opacity: 1;

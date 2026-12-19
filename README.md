@@ -2,45 +2,41 @@
 
 The site for the Charlotte wedding, built with
 [React Router v7](https://reactrouter.com/) (framework mode, SSR) and
-[Tailwind CSS](https://tailwindcss.com/). It was copied from the Lake Como
-site (the `wedding` repository) and runs on its own: its own guest sheet, its
-own Vercel project, its own domain. The email gate, the RSVP form, the Google
-Sheet storage, the confirmation emails, the invitation links and the replies
-page all work as they do there.
+[Tailwind CSS](https://tailwindcss.com/). It began as a copy of the couple's
+other wedding site (the `wedding` repository) and runs on its own: its own
+guest sheet, its own Vercel project, its own domain (`sophiarohit.com`). The
+email gate, the RSVP form, the Google Sheet storage, the confirmation emails,
+the invitation links and the replies page all work as they do there. Never
+point this site at the other site's sheet.
 
-The page itself is in [`app/site`](app/site) (`Page.tsx`, `site.css`). It
-began as the Lake Como site's `/new3` page and **still shows Lake Como's
-words and photographs** until Charlotte's are put in.
+The page itself is in [`app/site`](app/site) (`Page.tsx`, `site.css`). Its
+photographs are the engagement photos in `public/images/engagement`.
 
-## Still to set for Charlotte
+## Still to set
 
-- **The details** in [`app/data/wedding.ts`](app/data/wedding.ts): date, city,
-  events, venues, meals, FAQ. The page's own photographs and captions are in
-  [`app/site/Page.tsx`](app/site/Page.tsx).
-- **The domain**, `sophiarohit.com`, added to the Vercel project. The code
-  already uses it (`siteUrl` in `app/data/wedding.ts`, and `SITE` in the two
-  files in `scripts/`).
-- **A guest sheet of its own**, shared with the service account, and the
-  settings in `.env.example` set in the Vercel project (see below). Never
-  point this site at the Lake Como sheet.
-- **The invitation email** in `emails/`, which is still Lake Como's and loads
-  its pictures from the Lake Como site.
+- **The RSVP deadline**: `rsvpDeadline` in
+  [`app/data/wedding.ts`](app/data/wedding.ts). While it is empty the site
+  names no date, and the "When is the RSVP deadline?" question is left out.
+- **Who to contact on the day**: once known, add the question and its answer
+  to `faqs` in the same file.
+- **The guests**, on the sheet's Invites tab.
 
 ## Editing your details
 
 All content lives in one place — edit [`app/data/wedding.ts`](app/data/wedding.ts):
 
-- **Couple & date** — names, hashtag, wedding date (drives the countdown), city, venue.
-- **Hero photo** — `heroImage`. Leave it empty for an elegant placeholder
-  gradient, or point it at a real photo, e.g. `/images/hero.jpg` (drop the
-  file in `public/images/`).
+- **Couple & date** — names, hashtag, the dates (they drive the countdown), city.
+- **The invitation's words** — `invitation`, shown around the names on the
+  opening card.
 - **Email gate photo** — `lockScreenImage`, shown behind the `/enter`
   screen. Defaults to `/images/enter.jpg` — drop a photo at that path in
   `public/images/` and it's picked up automatically; falls back to a
   placeholder gradient until then.
-- **Schedule** — the list of `events` (day, venue, dress code).
-- **Meal options** — the choices shown on the RSVP form.
-- **Travel** — the `venues` (Villa Pizzo, Castello Durini) with map links.
+- **The two evenings** — the list of `events`: day, date, time, name,
+  description, venue and address (with its map link), dress code, running
+  order and parking. Each event is answered separately in the RSVP and has
+  its own column on the sheet, named for its day.
+- **Notes for both evenings** — `eventNotes` (adults only, no boxed gifts).
 - **Registry** — the `venmoHandle`.
 - **FAQ** entries.
 
@@ -108,7 +104,7 @@ forwards access, just as telling someone the email would.
 A guest has already entered **the email address their invitation was sent
 to** at the email gate, so the RSVP opens for them automatically. The site looks
 that email up on the sheet's **Invites** tab and shows a form listing everyone
-invited under it — accept/decline (and dietary restrictions) per guest,
+invited under it — accept/decline per guest for each evening,
 prefilled with any previous answers so a household can come back and change
 their response. Submitting **adds or updates one row per guest on the Guests
 tab**.
@@ -117,7 +113,7 @@ The sheet needs **two tabs**. You only maintain the second one:
 
 | Tab | Purpose | Columns |
 | --- | --- | --- |
-| **1st — Guests** | Responses — written by the site, one row per person who has responded | `Timestamp`, `Name`, `Email`, `Attending`, `Meal`, `Dietary`, `Song`, `Message` |
+| **1st — Guests** | Responses — written by the site, one row per person who has responded | `Timestamp`, `Name`, `Email`, `Friday`, `Saturday` |
 | **2nd — Invites** | Your guest list — one row per invited person | `Full Name`, `Email`, `Show Registry` |
 
 On the Invites tab, add **one row per person**. The `Email` is what ties a
@@ -136,9 +132,11 @@ up to a minute to reach guests who are already on the site.
 Leave the Guests tab's rows alone — the site fills it in. The first time a
 household responds, a row is added for each person (with `Name` and `Email`
 copied from the Invites tab); when they change their answers later, those same
-rows are updated in place. `Attending`/`Meal`/`Dietary` are per-guest;
-`Song`/`Message` are per-household (written to each of the household's
-rows); `Timestamp` records when the household last responded. Someone with no
+rows are updated in place. `Friday` and `Saturday` hold that person's `Yes`
+or `No` for each evening (the columns are named for the days of the `events`
+in `app/data/wedding.ts`); `Timestamp` records when the household last
+responded. The site writes this header row itself when the tab's first row
+is empty; if the tab already has a header row, it must include these columns. Someone with no
 row on the Guests tab simply hasn't responded yet.
 
 The site also keeps a **Visits** tab, which it adds itself the first time a
@@ -205,8 +203,8 @@ suffix keeps them out of the client bundle.
 ## RSVP confirmation emails
 
 After a household RSVPs (or changes their response), the site emails the
-invitation's address a summary: who accepted and declined, any dietary
-restrictions, song request and note, and a link back to make changes.
+invitation's address a summary: each guest's answer for each evening, and a
+link back to make changes.
 
 The email is sent from your own Gmail account over Gmail's SMTP server, so
 each one appears in that account's Sent folder and replies come back to its
@@ -247,7 +245,7 @@ npm run dev
 ```
 
 The app runs at `http://localhost:5173` (`npm run dev -- --port 5174` to run
-it beside the Lake Como site).
+it beside the couple's other site).
 
 ## Building for production
 

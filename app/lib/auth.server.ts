@@ -28,8 +28,8 @@ const sessionStorage = createCookieSessionStorage<{
   showRegistry?: boolean;
 }>({
   cookie: {
-    // Its own name, so that on one computer it never mixes with the Lake Como
-    // site's cookie (both are at localhost in development).
+    // Its own name, so that on one computer it never mixes with the cookie of
+    // the couple's other wedding site (both are at localhost in development).
     name: "__charlotte_session",
     httpOnly: true,
     path: "/",

@@ -10,123 +10,88 @@ import { Link } from "react-router";
 
 import { AddToCalendar } from "~/components/AddToCalendar";
 import { FadeIn } from "~/components/FadeIn";
-import { PenSvg, PenText, penTimeline } from "~/components/Pen";
+import { PenSvg, penTimeline } from "~/components/Pen";
 import { RsvpForm } from "~/components/RsvpForm";
-import { closingPen } from "~/data/closingPen";
 import { heroPen } from "~/data/heroPen";
 import { venmoQr } from "~/data/venmoQr";
 import {
   couple,
-  dressCodeNotes,
-  dressCodeShopping,
+  eventNotes,
   events,
   faqs,
-  hotels,
+  invitation,
   rsvpDeadline,
   story,
   venmoHandle,
-  venues,
   wedding,
-  type WeddingEvent,
 } from "~/data/wedding";
 import { weddingEntry } from "~/lib/calendar";
 import { closingLine, type ClosingLine } from "~/lib/countdown";
 
 /* The site, whole (site.css has the idea of it).
-   Its photographs are of three things only: Lake Como from the air, Villa
-   Pizzo, and Castello Durini (public/images/como; CREDITS.md there says
-   where each came from). */
+   Its photographs are the couple's own, from their engagement
+   (public/images/engagement). */
 
-const COMO = "/images/como";
+const PHOTOS = "/images/engagement";
 const outward = { target: "_blank", rel: "noreferrer" } as const;
 const mapOf = (query: string) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+/** "April 30, 2027" as "April 30". */
+const withoutYear = (date: string) => date.replace(/,\s*\d{4}$/, "");
 
-type Photo = { src: string; alt: string; at?: string };
+type Photo = { src: string; at?: string };
 
 /** The wall the page opens on: four columns (two on a phone), each with
- * where it starts and how fast it moves against the page (down is positive). */
+ * where it starts and how fast it moves against the page (down is positive).
+ * The photographs are there to be looked past, so they carry no descriptions. */
 const WALL: { start: string; pace: number; photos: (Photo & { ratio: string })[] }[] = [
   {
     start: "-9vh",
     pace: -0.14,
     photos: [
-      { src: `${COMO}/aerial-day-1.webp`, alt: "Lake Como from the air on a clear day", ratio: "3 / 4" },
-      { src: `${COMO}/pizzo-balcony.webp`, alt: "Statues along a balcony at Villa Pizzo", ratio: "4 / 5" },
-      { src: "/images/castello%20durini.webp", alt: "Castello Durini from the air", ratio: "1 / 1" },
+      { src: `${PHOTOS}/014.webp`, ratio: "3 / 4" },
+      { src: `${PHOTOS}/061.webp`, ratio: "4 / 5" },
+      { src: `${PHOTOS}/103.webp`, ratio: "3 / 4" },
+      { src: `${PHOTOS}/069.webp`, ratio: "3 / 4" },
     ],
   },
   {
     start: "-30vh",
     pace: 0.12,
     photos: [
-      { src: "/images/villa_pizzo.jpeg", alt: "Villa Pizzo from above the lake", ratio: "4 / 5" },
-      { src: `${COMO}/aerial-mist.webp`, alt: "The lake from the air in morning haze", ratio: "1 / 1" },
-      { src: `${COMO}/pizzo-roses.webp`, alt: "Roses in the gardens of Villa Pizzo, the lake beyond", ratio: "3 / 4" },
+      { src: `${PHOTOS}/030.webp`, ratio: "4 / 5" },
+      { src: `${PHOTOS}/066.webp`, ratio: "3 / 4" },
+      { src: `${PHOTOS}/110.webp`, ratio: "4 / 5" },
+      { src: `${PHOTOS}/117.webp`, ratio: "3 / 4" },
     ],
   },
   {
     start: "-4vh",
     pace: -0.22,
     photos: [
-      { src: `${COMO}/pizzo-walk.webp`, alt: "A walk between the buildings of Villa Pizzo", ratio: "3 / 4" },
-      { src: `${COMO}/aerial-day-2.webp`, alt: "Lake Como and its mountains from the air", ratio: "1 / 1" },
-      { src: `${COMO}/pizzo-steps.jpg`, alt: "Garden steps beside the water at Villa Pizzo", ratio: "4 / 5" },
+      { src: `${PHOTOS}/020.webp`, ratio: "3 / 4" },
+      { src: `${PHOTOS}/082.webp`, ratio: "4 / 5" },
+      { src: `${PHOTOS}/121.webp`, ratio: "3 / 4" },
+      { src: `${PHOTOS}/062.webp`, ratio: "3 / 4" },
     ],
   },
   {
     start: "-22vh",
     pace: 0.07,
     photos: [
-      { src: `${COMO}/aerial-day-4.webp`, alt: "The lake and a town on its shore, from the air", ratio: "1 / 1" },
-      { src: `${COMO}/pizzo-houses.jpg`, alt: "The houses of Villa Pizzo among the trees", ratio: "3 / 4" },
-      { src: `${COMO}/aerial-evening.webp`, alt: "The lake from the air in the evening", ratio: "4 / 5" },
+      { src: `${PHOTOS}/073.webp`, ratio: "4 / 5" },
+      { src: `${PHOTOS}/055.webp`, ratio: "3 / 4" },
+      { src: `${PHOTOS}/126.webp`, ratio: "4 / 5" },
+      { src: `${PHOTOS}/105.webp`, ratio: "3 / 4" },
     ],
   },
 ];
 
-/** Each day's photograph, and any smaller ones of its place. The welcome
- * evening, whose place is still to come, has the lake itself. */
-const DAY_PHOTOS: Record<string, { main: Photo; more?: Photo[] }> = {
-  Thursday: { main: { src: `${COMO}/aerial-day-2.webp`, alt: "Lake Como and its mountains from the air" } },
-  Friday: {
-    main: { src: `${COMO}/pizzo-shore.webp`, alt: "Villa Pizzo at the edge of the lake" },
-    more: [
-      { src: `${COMO}/pizzo-balcony.webp`, alt: "Statues along a balcony at Villa Pizzo" },
-      { src: `${COMO}/pizzo-roses.webp`, alt: "Roses in the gardens, the lake beyond" },
-      { src: `${COMO}/pizzo-walk.webp`, alt: "A walk between the villa's buildings" },
-      { src: `${COMO}/pizzo-steps.jpg`, alt: "Garden steps beside the water" },
-      { src: `${COMO}/pizzo-tree.jpg`, alt: "A tree in flower on the lawn" },
-      { src: `${COMO}/pizzo-houses.jpg`, alt: "The villa's houses among the trees" },
-    ],
-  },
-  Saturday: {
-    main: { src: "/images/castello%20durini.webp", alt: "Castello Durini and its grounds, from the air" },
-    more: [{ src: `${COMO}/durini-garden.jpg`, alt: "A fountain in the Italian garden of Castello Durini" }],
-  },
+/** The photograph beside each evening, by the event's id. */
+const EVENT_PHOTOS: Record<string, Photo> = {
+  friday: { src: `${PHOTOS}/077.webp`, at: "50% 30%" },
+  saturday: { src: `${PHOTOS}/136.webp`, at: "50% 35%" },
 };
-
-type Day = {
-  name: string;
-  date: string;
-  venue?: string;
-  dressCode: string;
-  events: WeddingEvent[];
-};
-const DAYS = events.reduce<Day[]>((days, event) => {
-  const last = days[days.length - 1];
-  if (last && last.name === event.day) last.events.push(event);
-  else {
-    days.push({
-      name: event.day,
-      date: event.date,
-      venue: event.venue,
-      dressCode: event.dressCode,
-      events: [event],
-    });
-  }
-  return days;
-}, []);
 
 /** Marks its element `n3-in` the first time it comes into view. */
 function Rise({
@@ -171,7 +136,7 @@ function Rise({
 function Nav({ showRegistry }: { showRegistry: boolean }) {
   const links = [
     { to: "#events", label: "The Weekend" },
-    { to: "#logistics", label: "Travel" },
+    { to: "#logistics", label: "Getting There" },
     ...(showRegistry ? [{ to: "#registry", label: "Registry" }] : []),
     { to: "#our-story", label: "Our Story" },
     { to: "#faq", label: "Questions" },
@@ -252,6 +217,7 @@ function Opening() {
         ))}
       </div>
       <div className="n3-card">
+        <p className="n3-card-words n3-label">{invitation.before}</p>
         <h1 aria-label={NAMES} className="n3-names">
           <span className="relative flex items-center justify-center gap-[0.25em] font-heroInitial font-normal">
             <span aria-hidden className={PEN_FITS ? "invisible" : undefined}>
@@ -266,10 +232,18 @@ function Opening() {
             {PEN_FITS && <PenSvg id="n3-names-pen" pen={heroPen} timeline={NAMES_PEN} />}
           </span>
         </h1>
-        <p className="n3-card-date n3-label flex flex-col items-center gap-1">
-          <span>{wedding.dateLong}</span>
-          <span>{wedding.city}</span>
-        </p>
+        <div className="n3-card-date">
+          <p className="n3-label flex flex-col items-center gap-1">
+            {invitation.after.map((line) => (
+              <span key={line}>{line}</span>
+            ))}
+          </p>
+          <p className="n3-label mt-5 flex flex-col items-center gap-1">
+            <span>{wedding.dateLong}</span>
+            <span>{wedding.city}</span>
+          </p>
+          <p className="n3-label mt-5">{invitation.hosts}</p>
+        </div>
       </div>
     </section>
   );
@@ -287,102 +261,66 @@ function Weekend() {
             <h2 className="n3-display mt-4">The weekend</h2>
           </Rise>
           <Rise as="p" className="n3-body max-w-[50ch]" delay={0.12}>
-            Join us for welcome cocktails on Thursday, followed by two days of multi-cultural wedding
-            celebrations. Exact timing of events and details to come. Each day has its own dress
-            code. We kindly ask you to refrain from wearing white (or colors like white) and red to
-            wedding events. When in doubt, dress to impress!
+            Two evenings of celebration in Charlotte. {eventNotes.join(" ")}
           </Rise>
         </div>
       </div>
 
-      {DAYS.map((day, i) => {
-        const photos = DAY_PHOTOS[day.name];
-        const venue = venues.find((v) => v.name === day.venue);
-        const shopping = dressCodeShopping[day.dressCode];
+      {events.map((event, i) => {
+        const photo = EVENT_PHOTOS[event.id];
         return (
-          <article key={day.name} id={day.name.toLowerCase()} className={`n3-day ${i % 2 ? "is-flipped" : ""}`}>
-            {photos && (
+          <article key={event.id} id={event.id} className={`n3-day ${i % 2 ? "is-flipped" : ""}`}>
+            {photo && (
               <div className="n3-photo n3-day-photo">
                 <img
-                  src={photos.main.src}
-                  alt={photos.main.alt}
+                  src={photo.src}
+                  alt=""
                   loading="lazy"
                   decoding="async"
-                  style={{ objectPosition: photos.main.at }}
+                  style={{ objectPosition: photo.at }}
                 />
               </div>
             )}
 
             <div>
               <Rise>
-                <p className="n3-label">{day.date}</p>
-                <h3 className="n3-display mt-3">{day.name}</h3>
+                <p className="n3-label">
+                  {event.day}, {event.date}
+                </p>
+                <h3 className="n3-event mt-3">{event.name}</h3>
+                <p className="n3-body mt-6 max-w-[54ch]">{event.description}</p>
               </Rise>
 
               <Rise className="mt-9 grid gap-8 sm:grid-cols-2" delay={0.1}>
-                <div>
+                <div className="sm:col-span-2">
                   <p className="n3-label">Where</p>
-                  <p className="n3-title mt-2">{day.venue}</p>
-                  {venue && (
-                    <a href={mapOf(venue.mapsQuery)} {...outward} className="n3-label n3-link mt-4 inline-block">
-                      Get Directions
-                    </a>
-                  )}
+                  <p className="n3-title mt-2">{event.venue}</p>
+                  <p className="mt-1 text-[0.9375rem] opacity-70">{event.address}</p>
+                  <a href={mapOf(event.mapsQuery)} {...outward} className="n3-label n3-link mt-4 inline-block">
+                    Get Directions
+                  </a>
+                </div>
+                <div>
+                  <p className="n3-label">When</p>
+                  <p className="n3-title mt-2">{event.time}</p>
                 </div>
                 <div>
                   <p className="n3-label">Attire</p>
-                  <p className="n3-title mt-2">{day.dressCode}</p>
+                  <p className="n3-title mt-2">{event.dressCode}</p>
+                  {event.dressNote && (
+                    <p className="mt-1 text-[0.9375rem] opacity-70">{event.dressNote}</p>
+                  )}
                 </div>
               </Rise>
 
-              <Rise className="mt-7" delay={0.15}>
-                {dressCodeNotes[day.dressCode] && (
-                  <p className="n3-body max-w-[54ch]">{dressCodeNotes[day.dressCode]}</p>
-                )}
-                {shopping && (
-                  <div className="mt-5">
-                    <p className="n3-body max-w-[54ch]">{shopping.intro}</p>
-                    <div className="mt-5 flex flex-wrap gap-x-14 gap-y-6">
-                      {shopping.groups.map((group) => (
-                        <div key={group.heading}>
-                          <p className="n3-label">{group.heading}</p>
-                          <ul className="mt-3 space-y-2">
-                            {group.links.map((link) => (
-                              <li key={link.url}>
-                                <a href={link.url} {...outward} className="n3-title n3-link text-xl">
-                                  {link.name}
-                                </a>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </Rise>
-
               <ol className="n3-events mt-10">
-                {day.events.map((event, j) => (
-                  <Rise as="li" key={event.id} delay={0.05 + j * 0.06}>
-                    <h4 className="n3-title">
-                      {event.name}
-                      {event.optional && <span className="n3-label ml-4 align-middle">Optional</span>}
-                    </h4>
-                    {event.description && <p className="n3-body mt-2 max-w-[54ch]">{event.description}</p>}
+                {event.schedule.map((item, j) => (
+                  <Rise as="li" key={item.time} delay={0.05 + j * 0.06}>
+                    <p className="n3-label">{item.time}</p>
+                    <h4 className="n3-title mt-1">{item.what}</h4>
                   </Rise>
                 ))}
               </ol>
-
-              {photos?.more && (
-                <Rise className="n3-more">
-                  {photos.more.map((photo) => (
-                    <div key={photo.src} className="n3-photo">
-                      <img src={photo.src} alt={photo.alt} loading="lazy" decoding="async" />
-                    </div>
-                  ))}
-                </Rise>
-              )}
             </div>
           </article>
         );
@@ -391,7 +329,7 @@ function Weekend() {
   );
 }
 
-/* ── Travel and stay ────────────────────────────────────────────────────── */
+/* ── Getting there ──────────────────────────────────────────────────────── */
 
 function Logistics() {
   return (
@@ -402,56 +340,24 @@ function Logistics() {
           <h2 className="n3-display mt-4">Getting there</h2>
         </Rise>
 
-        <div className="mt-14 grid gap-x-16 gap-y-12 md:grid-cols-2">
-          <Rise>
-            <h3 className="n3-title">Travel</h3>
-            <p className="n3-body mt-4 max-w-[46ch]">
-              Lake Como is about a 30 minute car ride from Milan. We recommend flying into Milan and
-              taking a taxi from Milan to Lake Como.
-            </p>
-          </Rise>
-          <Rise delay={0.1}>
-            <h3 className="n3-title">Stay</h3>
-            <p className="n3-body mt-4 max-w-[46ch]">
-              The wedding party and family will be staying at Hotel Como and The Padel Resort. We
-              suggest booking accommodations in the vicinity of these hotels, as shuttle service
-              will be provided back to them at the end of each wedding day. We've included some
-              nearby hotels for your convenience.
-            </p>
-          </Rise>
-        </div>
-
         <ul className="n3-rows mt-14">
-          {hotels.map((hotel, i) => (
-            <Rise as="li" key={hotel.name} delay={i * 0.06}>
+          {events.map((event, i) => (
+            <Rise as="li" key={event.id} delay={i * 0.06}>
               <div>
-                <h4 className="n3-title">{hotel.name}</h4>
-                <p className="mt-1 text-[0.9375rem] opacity-70">{hotel.address}</p>
-              </div>
-              <p className="n3-label flex gap-7">
-                <a href={hotel.website} {...outward} className="n3-link">
-                  Website
-                </a>
-                <a href={hotel.mapsUrl ?? mapOf(hotel.mapsQuery)} {...outward} className="n3-link">
-                  Map
-                </a>
-              </p>
-            </Rise>
-          ))}
-        </ul>
-
-        <Rise as="h3" className="n3-title mt-20">
-          Celebrate
-        </Rise>
-        <ul className="n3-rows mt-6">
-          {venues.map((venue, i) => (
-            <Rise as="li" key={venue.name} delay={i * 0.06}>
-              <div>
-                <p className="n3-label">{venue.day}</p>
-                <h4 className="n3-title mt-1">{venue.name}</h4>
+                <p className="n3-label">
+                  {event.day}, {withoutYear(event.date)} · {event.time}
+                </p>
+                <h3 className="n3-title mt-1">{event.venue}</h3>
+                <p className="mt-1 text-[0.9375rem] opacity-70">{event.address}</p>
+                {event.parking && (
+                  <p className="mt-3 max-w-[52ch] text-[0.9375rem] leading-[1.65]">
+                    <span className="n3-label mr-3">Parking</span>
+                    {event.parking}
+                  </p>
+                )}
               </div>
               <p className="n3-label">
-                <a href={mapOf(venue.mapsQuery)} {...outward} className="n3-link">
+                <a href={mapOf(event.mapsQuery)} {...outward} className="n3-link">
                   Get Directions
                 </a>
               </p>
@@ -474,7 +380,7 @@ function Rsvp() {
           <h2 className="n3-display mt-4">RSVP</h2>
           <p className="n3-body mx-auto mt-6 max-w-[44ch]">
             We'd be honored to have you celebrate with us. Please respond for each guest in your
-            party by {rsvpDeadline}.
+            party{rsvpDeadline ? ` by ${rsvpDeadline}` : ""}.
           </p>
         </Rise>
         {/* The shared RSVP form (components/RsvpForm.tsx): it takes this panel's
@@ -625,8 +531,7 @@ function Questions() {
 
 /* ── The close ──────────────────────────────────────────────────────────── */
 
-const SIGN_OFF = "See you in Como";
-const PEN = penTimeline(closingPen, { start: 300, msPerUnit: 0.75, pauseScale: 0.35 });
+const SIGN_OFF = "See you in Charlotte";
 
 function Close() {
   // Depends on the guest's own date, so it is worked out in the browser.
@@ -636,13 +541,15 @@ function Close() {
   }, []);
   return (
     <section id="closing" className="n3-close" aria-label={SIGN_OFF}>
-      <img src={`${COMO}/aerial-day-1.webp`} alt="" loading="lazy" decoding="async" />
-      {/* Written in by the pen, as on the home page. */}
-      <FadeIn className="reveal-pen relative">
-        <p className="text-[clamp(2.5rem,10.5vw,5.5rem)]" aria-hidden>
-          <PenText id="n3-closing-pen" pen={closingPen} timeline={PEN}>
-            {SIGN_OFF}
-          </PenText>
+      {/* A tall photograph on a phone, a wide one elsewhere, so the two of
+          them are in the picture either way. */}
+      <picture>
+        <source media="(max-width: 767px)" srcSet={`${PHOTOS}/073.webp`} />
+        <img src={`${PHOTOS}/114.webp`} alt="" loading="lazy" decoding="async" />
+      </picture>
+      <FadeIn className="relative">
+        <p className="font-heroInitial text-[clamp(2.5rem,10.5vw,5.5rem)] leading-[1.2]" aria-hidden>
+          {SIGN_OFF}
         </p>
       </FadeIn>
       <div className="relative mt-8 flex flex-col items-center gap-4">
@@ -654,21 +561,6 @@ function Close() {
         )}
       </div>
     </section>
-  );
-}
-
-/** The Wikimedia Commons photographs are under a licence that asks for their
- * makers to be named. */
-function Credits() {
-  return (
-    <footer className="n3-credits">
-      Villa Pizzo garden photographs by Chiyako92 and the Castello Durini fountain by Carlopescini,
-      from{" "}
-      <a href="https://commons.wikimedia.org/wiki/File:Villa_Pizzo_13.jpg" {...outward}>
-        Wikimedia Commons
-      </a>{" "}
-      (CC BY-SA 4.0), resized. Other photographs of the lake and Villa Pizzo from Unsplash.
-    </footer>
   );
 }
 
@@ -688,7 +580,6 @@ export function Page({ showRegistry }: { showRegistry: boolean }) {
         <Questions />
         <Close />
       </main>
-      <Credits />
     </div>
   );
 }

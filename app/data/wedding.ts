@@ -1,8 +1,6 @@
 /**
- * Single source of truth for all wedding content.
- *
- * This is template/placeholder data — replace the values below with your real
- * details. Everything on the site reads from this file, so you only edit here.
+ * Single source of truth for the celebration's details. Everything on the
+ * site reads from this file, so you only edit here.
  */
 
 export const couple = {
@@ -22,21 +20,21 @@ export const siteUrl = "https://sophiarohit.com";
 
 export const wedding = {
   /**
-   * ISO 8601 with timezone — drives the countdown timer. Counts down to the
-   * start of the first day's festivities, in Lake Como time (CEST).
+   * ISO 8601 with timezone: the start of the first evening, in Charlotte time
+   * (Eastern Daylight Time).
    */
-  dateISO: "2027-09-17T16:30:00+02:00",
-  dateLong: "September 17–18, 2027",
-  dateShort: "09 . 17 . 27",
-  city: "Lake Como, Italy",
+  dateISO: "2027-04-30T17:30:00-04:00",
+  dateLong: "April 30 – May 1, 2027",
+  dateShort: "04 . 30 . 27",
+  city: "Charlotte, North Carolina",
 } as const;
 
-/**
- * Full-bleed hero background photo, e.g. `/images/hero.jpg` (drop the file
- * in `public/images/`). Leave empty for an elegant placeholder gradient
- * until you have a real photo to use.
- */
-export const heroImage: string = "/images/landing.webp";
+/** The opening card's words, around the names: the invitation itself. */
+export const invitation = {
+  before: "Together with their families,",
+  after: ["request the pleasure of your company", "at their wedding celebrations."],
+  hosts: "The Lalchandani and Zheng Families",
+} as const;
 
 /**
  * Full-bleed background photo for the email gate (`/enter`), e.g.
@@ -46,305 +44,106 @@ export const heroImage: string = "/images/landing.webp";
 export const lockScreenImage: string = "/images/landing.webp";
 
 export type WeddingEvent = {
+  /** Also the name of this event's fields in the RSVP form. */
   id: string;
+  /** The day of the week. It is also this event's column on the Guests tab
+   * of the sheet, so changing it starts a new column. */
   day: string;
   date: string;
-  name: string;
-  /** Omit until the venue is announced; the schedule then hides the line. */
-  venue?: string;
-  dressCode: string;
-  description?: string;
-  /** Guests are welcome but not expected; the schedule tags it "Optional". */
-  optional?: boolean;
-};
-
-/**
- * Times and descriptions are intentionally omitted until they're finalized —
- * the schedule shows each day's venue, attire, and running order only.
- */
-export const events: WeddingEvent[] = [
-  {
-    id: "welcome-cocktails",
-    day: "Thursday",
-    date: "September 16, 2027",
-    name: "Welcome Cocktails",
-    venue: "To be announced",
-    dressCode: "Cocktail",
-    optional: true,
-    description:
-      "Join us for an evening of cocktails to welcome all our guests. We are so grateful to all of you for traveling to celebrate with us.",
-  },
-  {
-    id: "welcome-aperitivo",
-    day: "Friday",
-    date: "September 17, 2027",
-    name: "Welcome Aperitivo",
-    venue: "Villa Pizzo",
-    dressCode: "Black Tie Optional",
-    description:
-      "Enjoy a drink on arrival at Villa Pizzo before the ceremony begins.",
-  },
-  {
-    id: "ceremony",
-    day: "Friday",
-    date: "September 17, 2027",
-    name: "Ceremony",
-    venue: "Villa Pizzo",
-    dressCode: "Black Tie Optional",
-    description:
-      "We exchange vows on the Villa Pizzo terrace overlooking Lake Como. This is a phone-free ceremony, so please keep your phones and cameras put away.",
-  },
-  {
-    id: "friday-cocktails",
-    day: "Friday",
-    date: "September 17, 2027",
-    name: "Cocktail Hour",
-    venue: "Villa Pizzo",
-    dressCode: "Black Tie Optional",
-    description:
-      "Drinks and hors d'oeuvres in the gardens of Villa Pizzo.",
-  },
-  {
-    id: "friday-reception",
-    day: "Friday",
-    date: "September 17, 2027",
-    name: "Dinner & Reception",
-    venue: "Villa Pizzo",
-    dressCode: "Black Tie Optional",
-    description:
-      "A seated dinner in the Villa Pizzo glass house followed by toasts and dancing.",
-  },
-  {
-    id: "baraat",
-    day: "Saturday",
-    date: "September 18, 2027",
-    name: "Baraat",
-    venue: "Castello Durini",
-    dressCode: "Indian Formal",
-    description:
-      "The groom's entrance, with music and dancing. Family and friends of the groom escort him to the wedding venue. This is a lively and celebratory event. Light bites and beverages will be served.",
-  },
-  {
-    id: "jai-mala",
-    day: "Saturday",
-    date: "September 18, 2027",
-    name: "Jai Mala",
-    venue: "Castello Durini",
-    dressCode: "Indian Formal",
-    description:
-      "The bride and groom exchange flower garlands to symbolize their unity. This is a phone-free event, so please keep your phones and cameras put away.",
-  },
-  {
-    id: "saturday-cocktails",
-    day: "Saturday",
-    date: "September 18, 2027",
-    name: "Cocktail Hour",
-    venue: "Castello Durini",
-    dressCode: "Indian Formal",
-    description:
-      "Drinks and hors d'oeuvres on the grounds of Castello Durini.",
-  },
-  {
-    id: "saturday-reception",
-    day: "Saturday",
-    date: "September 18, 2027",
-    name: "Dinner & Reception",
-    venue: "Castello Durini",
-    dressCode: "Indian Formal",
-    description:
-      "A family-style dinner consisting of Indian and Chinese cuisine in the gardens of Castello Durini.",
-  },
-];
-
-/** Short notes shown under a dress code's heading on the Dress Code section. */
-export const dressCodeNotes: Record<string, string> = {
-  Cocktail:
-    "Smart clothing, like a suit or dress shirt and tie, and knee-length dresses.",
-  "Black Tie Optional":
-    "Our first day of celebration is black tie optional. Gentlemen are encouraged to wear tuxedos or dark suits, and ladies are invited to wear long, elegant dresses.",
-  "Indian Formal":
-    "Our Saturday celebration honors Indian tradition and festivity, and we encourage bright and vibrant colors. Gentlemen are invited to wear an Indo-Western suit, a Jodhpuri (bandhgala) suit, or a dressy kurta set paired with a Nehru jacket, and ladies are welcome to wear lehengas or sarees. Formal attire from your own culture, like a qipao, is also welcome. If you need any help with the dress code, just reach out to us.",
-};
-
-/** Where to rent or buy attire, shown under a dress code's note. */
-export const dressCodeShopping: Record<
-  string,
-  {
-    intro: string;
-    groups: { heading: string; links: { name: string; url: string }[] }[];
-  }
-> = {
-  "Indian Formal": {
-    intro:
-      "To help you find attire for this day, here are some places to rent or buy Indian formal wear.",
-    groups: [
-      {
-        heading: "Rent",
-        links: [
-          { name: "Pickle", url: "https://www.shoponpickle.com" },
-          { name: "Aayka Fashion", url: "https://aaykafashion.com" },
-        ],
-      },
-      {
-        heading: "Buy",
-        links: [
-          { name: "Lashkaraa", url: "https://www.lashkaraa.com" },
-          { name: "Pernia's", url: "https://www.perniaspopupshop.com" },
-          { name: "Kalki", url: "https://www.kalkifashion.com" },
-        ],
-      },
-    ],
-  },
-};
-
-export type MealOption = {
-  id: string;
+  /** As guests read it, e.g. "5:30 p.m.". */
+  time: string;
   name: string;
   description: string;
-};
-
-export const mealOptions: MealOption[] = [
-  {
-    id: "chicken",
-    name: "Herb-Roasted Chicken",
-    description: "Free-range chicken, lemon-thyme jus, seasonal vegetables.",
-  },
-  {
-    id: "salmon",
-    name: "Pan-Seared Salmon",
-    description: "Wild salmon, citrus beurre blanc, charred asparagus.",
-  },
-  {
-    id: "vegetarian",
-    name: "Wild Mushroom Risotto",
-    description: "Arborio rice, forest mushrooms, parmesan (vegetarian).",
-  },
-  {
-    id: "kids",
-    name: "Kids' Plate",
-    description: "Buttered pasta and fresh fruit for our littlest guests.",
-  },
-];
-
-export type Venue = {
-  /** Which day of the celebration happens here. */
-  day: string;
-  name: string;
+  venue: string;
+  /** Street address, shown under the venue. */
+  address: string;
   /** Search text for the Google Maps "Get Directions" link. */
   mapsQuery: string;
+  dressCode: string;
+  /** A short line under the dress code. */
+  dressNote?: string;
+  /** The evening's running order. */
+  schedule: { time: string; what: string }[];
+  /** Shown with the venue under Getting there. */
+  parking?: string;
 };
 
-export const venues: Venue[] = [
+/** The two evenings, in order. Each is answered separately in the RSVP. */
+export const events: WeddingEvent[] = [
   {
+    id: "friday",
     day: "Friday",
-    name: "Villa Pizzo",
-    mapsQuery: "Villa Pizzo, Italy",
+    date: "April 30, 2027",
+    time: "5:30 p.m.",
+    name: "Mata Ki Chowki & Chunri Rasm",
+    description:
+      "An evening of devotional music and prayer as the families gather to seek Mata Rani’s blessings for the couple.",
+    venue: "Utsav",
+    address: "5533 Westpark Drive, Charlotte, NC 28217",
+    mapsQuery: "Utsav, 5533 Westpark Drive, Charlotte, NC 28217",
+    dressCode: "Traditional Indian attire",
+    dressNote: "Please refrain from wearing red.",
+    schedule: [
+      { time: "5:30 – 6:00 p.m.", what: "Refreshments" },
+      { time: "6:00 p.m. onwards", what: "Mata Ki Chowki, followed by dinner" },
+    ],
   },
   {
+    id: "saturday",
     day: "Saturday",
-    name: "Castello Durini",
-    mapsQuery: "Castello Durini, Italy",
+    date: "May 1, 2027",
+    time: "5:30 – 11:00 p.m.",
+    name: "Sip, Sway & Celebrate Cocktail Reception",
+    description:
+      "An evening of cocktails, music, and dancing in honor of Rohit and Sophia.",
+    venue: "Grand Bohemian Charlotte",
+    address: "201 West Trade Street, Charlotte, NC 28202",
+    mapsQuery: "Grand Bohemian Charlotte, Autograph Collection, 201 West Trade Street, Charlotte, NC 28202",
+    dressCode: "Black Tie or Indo-Fusion",
+    schedule: [
+      { time: "5:30 – 7:00 p.m.", what: "Cocktails" },
+      { time: "7:00 p.m.", what: "Bride and groom entrance, followed by the program" },
+      { time: "7:30 p.m.", what: "Dinner and dancing" },
+    ],
+    parking:
+      "Paid valet parking is available at the Grand Bohemian, and there are other parking garages close by.",
   },
 ];
 
-export type Hotel = {
-  name: string;
-  /** Street address, shown on the card so guests can match their booking. */
-  address: string;
-  website: string;
-  /** Full name + address, so Google Maps opens this exact hotel. */
-  mapsQuery: string;
-  /** Exact Google Maps place link; used instead of `mapsQuery` when set. */
-  mapsUrl?: string;
-};
-
-export const hotels: Hotel[] = [
-  {
-    name: "Hotel Como",
-    address: "Via Mentana, 28, 22100 Como CO",
-    website: "https://www.hcomo.it/en",
-    mapsQuery: "Hotel Como, Via Mentana, 28, 22100 Como CO, Italy",
-  },
-  {
-    name: "The Padel Resort",
-    address: "Via Pasquale Paoli, 55, 22100 Como CO",
-    website: "https://thepadelresort.it/hotel/",
-    mapsQuery: "The Padel Resort, Via Pasquale Paoli, 55, 22100 Como CO, Italy",
-  },
-  {
-    name: "B&B Hotel Como",
-    address: "Via Pasquale Paoli, 21, 22100 Como CO",
-    website: "https://www.hotel-bb.com/en/hotel/como-camerlata",
-    mapsQuery: "B&B Hotel Como, Via Pasquale Paoli, 21, 22100 Como CO, Italy",
-    mapsUrl: "https://maps.app.goo.gl/FFRm3EDq8x8N45nLA",
-  },
-  {
-    name: "Albergo Le Due Corti",
-    address: "Piazza Vittoria, 12, 22100 Como CO",
-    website: "https://hotelduecorti.com/en/",
-    mapsQuery: "Albergo Le Due Corti, Piazza Vittoria, 12, 22100 Como CO, Italy",
-    mapsUrl:
-      "https://www.google.com/maps/place/Albergo+le+Due+Corti/@45.8061693,9.0858776,17z/data=!4m9!3m8!1s0x47869c35b1340ae3:0x7e6e9944d8396032!5m2!4m1!1i2!8m2!3d45.8061693!4d9.0858776!16s%2Fg%2F1td7s1lm",
-  },
-];
+/** What holds for both evenings, shown with the events. */
+export const eventNotes = [
+  "Both gatherings are reserved for adults.",
+  "No boxed gifts, please.",
+] as const;
 
 export type Faq = {
   question: string;
   answer: string;
 };
 
-/** Deadline shown on the RSVP form. */
-export const rsvpDeadline = "March 1, 2027";
+/**
+ * The date replies are due, e.g. "March 1, 2027", shown on the RSVP form, in
+ * the questions and in the confirmation email. Leave empty until it is set:
+ * the site then names no date.
+ */
+export const rsvpDeadline: string = "";
 
 export const faqs: Faq[] = [
   {
-    question: "Can I bring a plus-one?",
-    answer:
-      "Your invitation will specify the guests in your party. If you have questions, please reach out to us directly.",
+    question: "Are children invited?",
+    answer: "Both gatherings are reserved for adults.",
   },
+  ...(rsvpDeadline
+    ? [
+        {
+          question: "When is the RSVP deadline?",
+          answer: `Please let us know by ${rsvpDeadline}. You can reply in the RSVP section of this site, and you're welcome to come back and change your reply any time before then.`,
+        },
+      ]
+    : []),
   {
-    question: "Are kids welcome?",
-    answer:
-      "As much as we love your little ones, we've decided to keep our celebration an adults-only affair, except for those specifically included on your invitation. We hope this gives you a chance to relax and celebrate with us!",
-  },
-  {
-    question: "Are pets allowed?",
-    answer:
-      "Our wedding venues have strict restrictions on pets. Only pets of the bride and groom are allowed.",
-  },
-  {
-    question: "When is the RSVP deadline?",
-    answer: `Please let us know by ${rsvpDeadline}. You can RSVP in the RSVP section of this site using the email address your invitation was sent to, and you're welcome to come back and update your response any time before then.`,
-  },
-  {
-    question: "Do I need to book my own hotel?",
-    answer:
-      "Yes, guests are responsible for booking their own accommodations. The wedding party and family will be staying at Hotel Como and The Padel Resort, and we suggest booking nearby, since shuttle service will be provided back to those hotels at the end of each wedding day. You'll find these and a few other nearby hotels under Logistics.",
-  },
-  {
-    question: "Will transportation be provided?",
-    answer:
-      "Yes, shuttle service will be provided back to Hotel Como and The Padel Resort at the end of each wedding day. Exact timing and pick-up details will follow closer to the date.",
-  },
-  {
-    question: "How do I get from Milan to Lake Como?",
-    answer:
-      "Lake Como is about a 30 minute car ride from Milan. We recommend flying into Milan and taking a taxi from Milan to Lake Como.",
-  },
-  {
-    question: "When should I arrive and leave?",
-    answer:
-      "Welcome cocktails on Thursday are an optional event, but we'd love to host you if you're able to join us. Our wedding celebrations take place on Friday and Saturday, so please plan to depart on Sunday. Exact timing of events and details to come.",
-  },
-  {
-    question: "Can I share my dietary restrictions?",
-    answer:
-      "Absolutely. Our dinners will feature Italian, Indian, and Chinese cuisine, and we're already planning on offering vegetarian options. Please note any other dietary restrictions for each guest on your RSVP, and we'll make sure they're taken care of.",
-  },
-  {
-    question: "Can I take photos during the ceremonies?",
-    answer:
-      "Our ceremonies are strictly phone-free. Please keep all phones and cameras turned off and put away for the entire ceremony. You're welcome to take photos at the celebrations that follow. Thank you for honoring this request.",
+    question: "Is there an end time for the events?",
+    answer: "The cocktail reception on Saturday ends at 11:00 p.m.",
   },
 ];
 

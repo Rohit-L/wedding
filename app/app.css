@@ -19,7 +19,7 @@
 /* The three text typefaces, served from this site so a guest's phone makes
    no extra connections before the words appear. The files and the character
    ranges are the ones Google Fonts hands out (all three are under the SIL
-   Open Font License): "latin" covers English and Italian, and "latin-ext"
+   Open Font License): "latin" covers English, and "latin-ext"
    is fetched only if a name needs an accent the first file lacks. */
 
 /* Cormorant Garamond: titles. One file holds weights 400 to 600. */

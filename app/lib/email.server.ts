@@ -16,8 +16,8 @@
 import nodemailer from "nodemailer";
 import type { Transporter } from "nodemailer";
 
-import type { GuestEntry } from "~/components/RsvpForm";
-import { couple, mealOptions, rsvpDeadline, wedding } from "~/data/wedding";
+import { comesToAny, type GuestEntry } from "~/lib/rsvp-answers";
+import { couple, events, rsvpDeadline, wedding } from "~/data/wedding";
 
 /** How long to wait on Gmail before giving up, so a slow send can't hold up the guest. */
 const SEND_TIMEOUT_MS = 8000;
@@ -26,8 +26,6 @@ export type RsvpEmail = {
   /** The invitation's email — the address the guest signed in with. */
   to: string;
   guests: GuestEntry[];
-  note: string;
-  song: string;
   /** Where the guest can change their response, e.g. https://example.com/#rsvp */
   rsvpUrl: string;
 };
@@ -133,34 +131,32 @@ const esc = (value: string) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-/** Guest text can span lines (the note); keep them in the HTML version. */
-const escLines = (value: string) => esc(value).replace(/\r?\n/g, "<br>");
-
 /** Exported for tests and previews: the subject and both bodies, nothing sent. */
 export function buildRsvpEmail(rsvp: RsvpEmail) {
-  const accepted = rsvp.guests.filter((g) => g.attending === "yes");
-  const allDeclined = accepted.length === 0;
+  const allDeclined = !rsvp.guests.some(comesToAny);
 
-  const subject = `Your RSVP for ${couple.combined}'s wedding`;
+  const subject = `Your RSVP for ${couple.combined}'s wedding celebrations`;
   const opening = allDeclined
     ? "Thank you for letting us know. We'll miss you."
     : `Thank you for your RSVP! We can't wait to celebrate with you in ${wedding.city} on ${wedding.dateLong}.`;
-  const change = `Need to make a change? You can update your RSVP any time before ${rsvpDeadline}:`;
+  const change = rsvpDeadline
+    ? `Need to make a change? You can update your RSVP any time before ${rsvpDeadline}:`
+    : "Need to make a change? You can update your RSVP any time:";
   const signOff = `With love,\n${couple.combined}`;
 
-  const answer = (g: GuestEntry) =>
-    g.attending === "yes" ? "Joyfully accepts" : "Regretfully declines";
+  /** Each evening with this guest's answer to it. */
+  const answers = (g: GuestEntry) =>
+    events.map((event) => ({
+      evening: `${event.day}, ${event.name}`,
+      answer: g.attending[event.id] === "yes" ? "Joyfully accepts" : "Regretfully declines",
+    }));
 
   // ── plain text ──
-  const lines: string[] = [opening, "", "Here's what we have for your party:", ""];
+  const lines: string[] = [opening, "", "Here's what we have for your party:"];
   for (const g of rsvp.guests) {
-    lines.push(`  ${g.name}: ${answer(g)}`);
-    if (g.attending === "yes" && g.dietary) {
-      lines.push(`    Dietary restrictions: ${g.dietary}`);
-    }
+    lines.push("", `  ${g.name}`);
+    for (const { evening, answer } of answers(g)) lines.push(`    ${evening}: ${answer}`);
   }
-  if (rsvp.song) lines.push("", `Song requests: ${rsvp.song}`);
-  if (rsvp.note) lines.push("", "Your note to us:", rsvp.note);
   lines.push("", change, rsvp.rsvpUrl, "", signOff);
   const text = lines.join("\n");
 
@@ -192,22 +188,20 @@ export function buildRsvpEmail(rsvp: RsvpEmail) {
 
   const guestRows = rsvp.guests
     .map((g, i) => {
-      const dietary =
-        g.attending === "yes" && g.dietary
-          ? `<div style="font-family:${sans};font-weight:300;font-size:14px;line-height:1.6;color:${muted};padding-top:6px;">Dietary restrictions: ${escLines(g.dietary)}</div>`
-          : "";
+      const evenings = answers(g)
+        .map(
+          ({ evening, answer }) =>
+            `<div style="font-family:${sans};font-weight:300;font-size:14px;line-height:1.6;color:${ink};padding-top:10px;">${esc(evening)}</div>
+<div style="${label}padding-top:2px;">${answer}</div>`,
+        )
+        .join("\n");
       const border = i > 0 ? `border-top:1px solid #e6dcd5;` : "";
       return `<tr><td align="center" style="${border}padding:18px 0;">
 <div style="font-family:${serif};font-weight:500;font-size:22px;line-height:1.3;color:${burgundy};">${esc(g.name)}</div>
-<div style="${label}padding-top:8px;">${answer(g)}</div>${dietary}
+${evenings}
 </td></tr>`;
     })
     .join("");
-
-  const extra = (title: string, value: string) =>
-    value
-      ? `<p style="${label}margin:30px 0 10px 0;">${title}</p><p style="margin:0;font-family:${sans};font-weight:300;font-size:15px;line-height:1.8;color:${ink};">${escLines(value)}</p>`
-      : "";
 
   const html = `<!doctype html>
 <html lang="en">
@@ -227,7 +221,7 @@ export function buildRsvpEmail(rsvp: RsvpEmail) {
 ${img("rsvp-received.png", 143, 15, "RSVP received", "0 auto 26px auto")}
 ${img("names.png", 360, 69, couple.combined, "0 auto")}
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:28px auto 0 auto;"><tr><td style="width:56px;height:1px;line-height:1px;font-size:1px;background-color:#b98f94;">&nbsp;</td></tr></table>
-${img("headdate.png", 224, 20, wedding.dateLong, "24px auto 0 auto")}
+${img("headdate.png", 260, 20, wedding.dateLong, "24px auto 0 auto")}
 </td></tr>
 
 <tr><td align="center" style="padding:52px 44px 12px 44px;">
@@ -239,8 +233,6 @@ ${img("headdate.png", 224, 20, wedding.dateLong, "24px auto 0 auto")}
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${guestRows}</table>
 </td></tr>
 </table>
-${extra("Song requests", rsvp.song)}
-${extra("Your note to us", rsvp.note)}
 
 <p style="margin:40px 0 24px 0;font-family:${sans};font-weight:300;font-size:15px;line-height:1.9;color:${ink};">${esc(change.replace(/:$/, "."))}</p>
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto 48px auto;"><tr>
@@ -291,30 +283,16 @@ function nameList(names: string[]): string {
 
 /** Exported for tests and previews: the subject and both bodies, nothing sent. */
 export function buildRsvpNotice(rsvp: RsvpEmail) {
-  const accepted = rsvp.guests.filter((g) => g.attending === "yes").map((g) => g.name);
-  const declined = rsvp.guests.filter((g) => g.attending === "no").map((g) => g.name);
-  const verb = (names: string[], one: string, many: string) =>
-    `${nameList(names)} ${names.length === 1 ? one : many}`;
+  // Which evenings each person is coming to: "Friday and Saturday", or
+  // "declines" for neither.
+  const coming = (g: GuestEntry) => {
+    const days = events.filter((event) => g.attending[event.id] === "yes").map((e) => e.day);
+    return days.length ? nameList(days) : "declines";
+  };
+  const subject = `RSVP: ${rsvp.guests.map((g) => `${g.name} (${coming(g)})`).join("; ")}`;
 
-  const parts: string[] = [];
-  if (accepted.length) parts.push(verb(accepted, "accepts", "accept"));
-  if (declined.length) parts.push(verb(declined, "declines", "decline"));
-  const subject = `RSVP: ${parts.join("; ")}`;
-
-  // One line per person, then what the household wrote.
-  const lines: string[] = [];
-  for (const g of rsvp.guests) {
-    const meal = mealOptions.find((m) => m.id === g.mealId)?.name;
-    const details = [
-      g.attending === "yes" ? "Accepts" : "Declines",
-      ...(meal ? [meal] : []),
-      ...(g.attending === "yes" && g.dietary ? [`Dietary: ${g.dietary}`] : []),
-    ];
-    lines.push(`${g.name}: ${details.join(". ")}`);
-  }
-  const extras: Array<[string, string]> = [];
-  if (rsvp.song) extras.push(["Song requests", rsvp.song]);
-  if (rsvp.note) extras.push(["Note", rsvp.note]);
+  // One line per person.
+  const lines = rsvp.guests.map((g) => `${g.name}: ${coming(g)}`);
 
   // The replies page, on the site the household answered on.
   let repliesUrl = "";
@@ -326,7 +304,6 @@ export function buildRsvpNotice(rsvp: RsvpEmail) {
 
   const text = [
     ...lines,
-    ...extras.flatMap(([title, value]) => ["", `${title}:`, value]),
     "",
     `Invitation email: ${rsvp.to}`,
     ...(repliesUrl ? [`All replies: ${repliesUrl}`] : []),
@@ -338,12 +315,6 @@ export function buildRsvpNotice(rsvp: RsvpEmail) {
 <html lang="en">
 <body style="margin:0;padding:20px;background-color:#ffffff;">
 ${lines.map((line) => `<p style="${p}">${esc(line)}</p>`).join("\n")}
-${extras
-  .map(
-    ([title, value]) =>
-      `<p style="${p}margin-top:16px;"><strong>${esc(title)}</strong><br>${escLines(value)}</p>`,
-  )
-  .join("\n")}
 <p style="${small}">Invitation email: ${esc(rsvp.to)}${
     repliesUrl ? `<br><a href="${esc(repliesUrl)}" style="color:#48111e;">All replies</a>` : ""
   }</p>
@@ -355,7 +326,7 @@ ${extras
 
 /**
  * Tell the couple that a household has just replied (or changed their
- * reply): who accepts and who declines, with what they wrote. Sent from the
+ * reply): which evenings each person is coming to. Sent from the
  * same Gmail account as the confirmation; replying to it writes to the
  * household. Like the confirmation it never throws and never holds up the
  * guest for long, and it is skipped where email isn't set up.

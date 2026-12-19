@@ -5,8 +5,9 @@
  */
 import { data } from "react-router";
 
-import type { GuestEntry, RsvpActionData } from "~/components/RsvpForm";
-import { mealOptions } from "~/data/wedding";
+import type { RsvpActionData } from "~/components/RsvpForm";
+import type { Answer, GuestEntry } from "~/lib/rsvp-answers";
+import { events } from "~/data/wedding";
 import { requireCheckedGuest } from "~/lib/auth.server";
 import { sendRsvpConfirmation, sendRsvpNotice } from "~/lib/email.server";
 import { inviteLinkSecret, invitePath } from "~/lib/invite-link.server";
@@ -75,12 +76,7 @@ async function handleLookup(email: string): Promise<RsvpActionData> {
     };
   }
 
-  return {
-    step: "form",
-    guests: result.guests,
-    note: result.note,
-    song: result.song,
-  };
+  return { step: "form", guests: result.guests };
 }
 
 /**
@@ -110,11 +106,6 @@ async function handleSubmit(
   const errors: Record<string, string> = {};
   for (let i = 0; i < guestCount; i++) {
     const name = String(form.get(`guest-${i}-name`) ?? "").trim().slice(0, 120);
-    const attendingRaw = String(form.get(`guest-${i}-attending`) ?? "");
-    const mealId = String(form.get(`guest-${i}-meal`) ?? "");
-    const dietary = String(form.get(`guest-${i}-dietary`) ?? "")
-      .trim()
-      .slice(0, 300);
 
     if (!name) {
       // Names come from our own hidden fields — a blank one means tampering
@@ -125,35 +116,26 @@ async function handleSubmit(
       };
     }
 
-    const attending =
-      attendingRaw === "yes" || attendingRaw === "no" ? attendingRaw : "";
-    if (attending === "") {
-      errors[`g${i}-attending`] = `Please choose an option for ${name}.`;
+    // One answer for each evening.
+    const attending: Record<string, Answer> = {};
+    for (const event of events) {
+      const raw = String(form.get(`guest-${i}-${event.id}`) ?? "");
+      const answer: Answer = raw === "yes" || raw === "no" ? raw : "";
+      attending[event.id] = answer;
+      if (answer === "") {
+        errors[`g${i}-${event.id}`] =
+          `Please choose an option for ${name} for ${event.day}.`;
+      }
     }
-    const validMeal = mealOptions.some((m) => m.id === mealId);
 
-    guests.push({
-      name,
-      attending,
-      mealId: attending === "yes" && validMeal ? mealId : "",
-      dietary: attending === "yes" ? dietary : "",
-    });
+    guests.push({ name, attending });
   }
-
-  const note = String(form.get("note") ?? "").trim().slice(0, 1000);
-  // Song requests are for a party with someone coming: when every guest has
-  // declined, the form hides the field and whatever it still holds is dropped.
-  const everyoneDeclined =
-    guests.length > 0 && guests.every((guest) => guest.attending === "no");
-  const song = everyoneDeclined
-    ? ""
-    : String(form.get("song") ?? "").trim().slice(0, 200);
 
   if (Object.keys(errors).length > 0) {
-    return { step: "form", guests, note, song, errors };
+    return { step: "form", guests, errors };
   }
 
-  const result = await saveInviteRsvp(email, guests, { note, song });
+  const result = await saveInviteRsvp(email, guests);
   if (result.status === "not-found" || result.status === "mismatch") {
     return {
       step: "error",
@@ -165,8 +147,6 @@ async function handleSubmit(
     return {
       step: "form",
       guests,
-      note,
-      song,
       formError:
         "Sorry — we couldn't save your RSVP just now. Please try again in a moment.",
     };
@@ -177,12 +157,8 @@ async function handleSubmit(
   // function is frozen, and sent together so the guest waits no longer for
   // two than for one. Neither ever fails the RSVP: both log and swallow
   // their own errors.
-  const rsvp = { to: email, guests, note, song, rsvpUrl };
+  const rsvp = { to: email, guests, rsvpUrl };
   await Promise.all([sendRsvpConfirmation(rsvp), sendRsvpNotice(rsvp)]);
 
-  return {
-    step: "done",
-    accepted: guests.filter((g) => g.attending === "yes").map((g) => g.name),
-    declined: guests.filter((g) => g.attending === "no").map((g) => g.name),
-  };
+  return { step: "done", guests };
 }

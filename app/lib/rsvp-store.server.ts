@@ -2,7 +2,8 @@
  * Server-only guest list and RSVP persistence, backed by a Google Sheet with
  * two tabs, found by position:
  *
- *   Tab 1 — Guests:  Timestamp | Name | Email | Attending | Meal | Dietary | Song | Message
+ *   Tab 1 — Guests:  Timestamp | Name | Email | Friday | Saturday
+ *                    (one column per event, named for its day: data/wedding.ts)
  *   Tab 2 — Invites: Full Name | Email | Show Registry
  *
  * and a third the site adds for itself, by name, the first time a guest opens
@@ -21,9 +22,8 @@
  * app: the first time a household submits, one row per person is ADDED; when
  * they come back and change their answers, those same rows are UPDATED in
  * place, so the tab holds at most one row per invited person.
- * Attending/Meal/Dietary are per-guest; Song/Message are per-household
- * (written to each of its rows); Timestamp records when the household last
- * responded.
+ * Each event's column holds that person's Yes or No for it; Timestamp records
+ * when the household last responded.
  *
  * The `.server.ts` suffix guarantees this module (and the service-account
  * secret it reads) is never bundled into the client.
@@ -45,22 +45,19 @@ import type {
 } from "google-spreadsheet";
 import { JWT } from "google-auth-library";
 
-import type { GuestEntry } from "~/components/RsvpForm";
-import { mealOptions } from "~/data/wedding";
+import type { Answer, GuestEntry } from "~/lib/rsvp-answers";
+import { events } from "~/data/wedding";
 import { inviteKey, inviteLinkSecret, sameKey } from "~/lib/invite-link.server";
 
 /** Tab 1 columns — all written by the app on submit. "Name" and "Email" are
  * copied from the person's Invites row. */
-const GUEST_HEADERS = [
+const GUEST_HEADERS: readonly string[] = [
   "Timestamp",
   "Name",
   "Email",
-  "Attending",
-  "Meal",
-  "Dietary",
-  "Song",
-  "Message",
-] as const;
+  // One column per event, named for its day.
+  ...events.map((event) => event.day),
+];
 
 /** Tab 2 columns, filled by the couple — one row per invited person. Only the
  * REQUIRED subset is validated: without a "Show Registry" column the site
@@ -95,8 +92,6 @@ export type LookupResult =
   | {
       status: "found";
       guests: GuestEntry[];
-      note: string;
-      song: string;
     }
   | { status: "not-found" }
   | { status: "error"; message: string };
@@ -121,9 +116,11 @@ function readConfig() {
 const isProduction = () => process.env.NODE_ENV === "production";
 
 /** Sample invite served in dev when Google Sheets isn't configured. */
+const noAnswers = (): GuestEntry["attending"] =>
+  Object.fromEntries(events.map((event) => [event.id, "" as Answer]));
 const SAMPLE_GUESTS: GuestEntry[] = [
-  { name: "Avery Sample", attending: "", mealId: "", dietary: "" },
-  { name: "Jordan Sample", attending: "", mealId: "", dietary: "" },
+  { name: "Avery Sample", attending: noAnswers() },
+  { name: "Jordan Sample", attending: noAnswers() },
 ];
 
 const normalize = (value: unknown) => String(value ?? "").trim().toLowerCase();
@@ -138,21 +135,11 @@ function parseYes(value: unknown): boolean {
 }
 
 /** "Yes"/"No" (any casing) → form value; anything else means "not answered". */
-function parseAttending(value: unknown): GuestEntry["attending"] {
+function parseAttending(value: unknown): Answer {
   const v = normalize(value);
   if (v.startsWith("y")) return "yes";
   if (v.startsWith("n")) return "no";
   return "";
-}
-
-/** Sheet stores the meal's display name; map it back to the option id. */
-function mealIdFromName(value: unknown): string {
-  const v = normalize(value);
-  return mealOptions.find((m) => m.name.toLowerCase() === v)?.id ?? "";
-}
-
-function mealNameFromId(id: string): string {
-  return mealOptions.find((m) => m.id === id)?.name ?? id;
 }
 
 /**
@@ -602,9 +589,7 @@ export async function lookupInvite(email: string): Promise<LookupResult> {
     );
     return {
       status: "found",
-      guests: SAMPLE_GUESTS.map((g) => ({ ...g })),
-      note: "",
-      song: "",
+      guests: SAMPLE_GUESTS.map((g) => ({ ...g, attending: { ...g.attending } })),
     };
   }
 
@@ -637,21 +622,13 @@ export async function lookupInvite(email: string): Promise<LookupResult> {
       const row = paired[i];
       return {
         name: person.name,
-        attending: parseAttending(row?.get("Attending")),
-        mealId: mealIdFromName(row?.get("Meal")),
-        dietary: String(row?.get("Dietary") ?? "").trim(),
+        attending: Object.fromEntries(
+          events.map((event) => [event.id, parseAttending(row?.get(event.day))]),
+        ),
       };
     });
 
-    // Song/Message are per-household — read them off any answered row.
-    const answered = paired.find((row) => row !== undefined);
-
-    return {
-      status: "found",
-      guests,
-      note: String(answered?.get("Message") ?? "").trim(),
-      song: String(answered?.get("Song") ?? "").trim(),
-    };
+    return { status: "found", guests };
   } catch (error) {
     console.error("[RSVP] Failed to look up invite:", error);
     return {
@@ -672,14 +649,13 @@ export async function lookupInvite(email: string): Promise<LookupResult> {
 export async function saveInviteRsvp(
   email: string,
   guests: GuestEntry[],
-  extras: { note: string; song: string },
 ): Promise<SaveResult> {
   const config = readConfig();
   if (!config) {
     if (isProduction()) {
       console.error(
         "[RSVP] Google Sheets is not configured in production — submission NOT saved:",
-        { email, guests, extras },
+        { email, guests },
       );
       return {
         status: "error",
@@ -688,7 +664,7 @@ export async function saveInviteRsvp(
     }
     console.warn(
       "[RSVP] Google Sheets not configured (dev) — submission logged instead:",
-      { email, guests, extras },
+      JSON.stringify({ email, guests }),
     );
     return { status: "saved" };
   }
@@ -718,15 +694,10 @@ export async function saveInviteRsvp(
     const newRows: Array<Record<string, string>> = [];
     for (const [i, person] of invitees.entries()) {
       const guest = responses[i];
-      const attending = guest.attending === "yes";
-      const answers = {
-        Timestamp: respondedAt,
-        Attending: attending ? "Yes" : "No",
-        Meal: attending ? mealNameFromId(guest.mealId) : "",
-        Dietary: attending ? guest.dietary : "",
-        Song: extras.song,
-        Message: extras.note,
-      };
+      const answers: Record<string, string> = { Timestamp: respondedAt };
+      for (const event of events) {
+        answers[event.day] = guest.attending[event.id] === "yes" ? "Yes" : "No";
+      }
 
       const row = paired[i];
       if (row) {
@@ -749,11 +720,11 @@ export async function saveInviteRsvp(
     return { status: "saved" };
   } catch (error) {
     // Log the full submission so a failed write is still recoverable.
-    console.error("[RSVP] Failed to write to Google Sheet:", error, {
-      email,
-      guests,
-      extras,
-    });
+    console.error(
+      "[RSVP] Failed to write to Google Sheet:",
+      error,
+      JSON.stringify({ email, guests }),
+    );
     return {
       status: "error",
       message: error instanceof Error ? error.message : "Unknown error",
@@ -872,12 +843,11 @@ export function recordVisit(email: string, device: string): Promise<void> {
    ────────────────────────────────────────────────────────────────────────── */
 
 /** Everyone invited, sorted by where their answer stands. Names only: no
- * emails, meals or messages leave the server for this. */
+ * emails leave the server for this. */
 export type Replies = {
-  /** Each person who has accepted, in sheet order. */
-  accepted: string[];
-  /** Each person who has declined. */
-  declined: string[];
+  /** For each event, in order: who has accepted and who has declined it, in
+   * sheet order. */
+  events: Array<{ day: string; name: string; accepted: string[]; declined: string[] }>;
   /** Households with someone still to answer: those people, and whether
    * anyone in the household has opened the site (per the Visits tab). */
   waiting: Array<{ names: string[]; opened: boolean }>;
@@ -905,8 +875,12 @@ export async function readReplies(): Promise<RepliesResult> {
     return {
       status: "found",
       replies: {
-        accepted: [],
-        declined: [],
+        events: events.map((event) => ({
+          day: event.day,
+          name: event.name,
+          accepted: [],
+          declined: [],
+        })),
         waiting: [{ names: SAMPLE_GUESTS.map((g) => g.name), opened: false }],
       },
     };
@@ -939,7 +913,15 @@ export async function readReplies(): Promise<RepliesResult> {
       console.error("[Replies] Could not read the Visits tab:", error);
     }
 
-    const replies: Replies = { accepted: [], declined: [], waiting: [] };
+    const replies: Replies = {
+      events: events.map((event) => ({
+        day: event.day,
+        name: event.name,
+        accepted: [],
+        declined: [],
+      })),
+      waiting: [],
+    };
     for (const record of invites.values()) {
       const invitees = record.names.map((name) => ({ name, email: record.email }));
       const paired = pairWithResponses(
@@ -948,10 +930,15 @@ export async function readReplies(): Promise<RepliesResult> {
       );
       const unanswered: string[] = [];
       invitees.forEach((person, i) => {
-        const attending = parseAttending(paired[i]?.get("Attending"));
-        if (attending === "yes") replies.accepted.push(person.name);
-        else if (attending === "no") replies.declined.push(person.name);
-        else unanswered.push(person.name);
+        // Someone with any event still blank has yet to answer.
+        let blank = false;
+        events.forEach((event, e) => {
+          const attending = parseAttending(paired[i]?.get(event.day));
+          if (attending === "yes") replies.events[e].accepted.push(person.name);
+          else if (attending === "no") replies.events[e].declined.push(person.name);
+          else blank = true;
+        });
+        if (blank) unanswered.push(person.name);
       });
       if (unanswered.length > 0) {
         replies.waiting.push({

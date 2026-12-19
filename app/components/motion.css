@@ -181,9 +181,9 @@ input:checked + .rsvp-choice .rsvp-tick path {
 }
 
 /* The closing screen's photo (Closing.tsx) pushes in very slowly towards the
-   villa once the screen is in view, as the opening photo does at the top of
+   building in it once the screen is in view, as the opening photo does at the top of
    the page. It starts from the crop it has always had, and grows from about
-   the villa's roofline, so the part of the photo under the words stays where
+   its roofline, so the part of the photo under the words stays where
    it is. The screen is in view when the sign-off's block has been revealed. */
 .closing-photo {
   transform-origin: 52% 40%;

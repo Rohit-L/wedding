@@ -1,6 +1,6 @@
 /*
  * Keeps a copy of the site on a guest's phone, so that it still opens with
- * poor signal or none (by the lake, say). It is registered from root.tsx, in
+ * poor signal or none. It is registered from root.tsx, in
  * production only.
  *
  * The rule throughout: the network first for anything that can change, the
