@@ -94,6 +94,8 @@ export const events: WeddingEvent[] = [
     address: "201 West Trade Street, Charlotte, NC 28202",
     mapsQuery: "Grand Bohemian Charlotte, Autograph Collection, 201 West Trade Street, Charlotte, NC 28202",
     dressCode: "Black Tie or Indo-Fusion",
+    dressNote:
+      "Our Saturday evening is a formal affair. Men are encouraged to wear black tie suits or tuxedos, and women are encouraged to wear full-length gowns, Indian or Western, or sarees.",
     schedule: [
       { time: "5:30 – 7:00 p.m.", what: "Cocktails" },
       { time: "7:00 p.m.", what: "Bride and groom entrance, followed by the program" },
