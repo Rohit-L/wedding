@@ -1,0 +1,766 @@
+/* /new10 — a page you travel through.
+
+   The idea: scrolling is the journey. The page opens on the home page's own
+   photograph. Then the lake: a film of it, in stills, moved by the page, so
+   scrolling down carries you forward over the water while the invitation
+   arrives a line at a time. Then the weekend goes by sideways (the three
+   days as a row of panels the page carries across), the practical matters
+   are an ordinary page, and the years go by sideways the other way, from
+   now back to the beginning.
+
+   Colours: the lake in mist. A pale grey-blue paper, a deep lake blue for
+   ink and for the one dark panel, and nothing else. Type is the home
+   page's: Cormorant Garamond, the Manstein script, Nunito Sans. */
+
+@font-face {
+  font-family: "Cormorant N10";
+  src: url("/fonts/cormorant-garamond-latin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cormorant N10";
+  src: url("/fonts/cormorant-garamond-italic-latin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+html:has(.n10),
+html:has(.n10) body {
+  background: #edf0ef;
+}
+
+.n10 {
+  --paper: #edf0ef;
+  --ink: #14212b;
+  --soft: rgb(20 33 43 / 0.82);
+  --grey: rgb(20 33 43 / 0.6);
+  --line: rgb(20 33 43 / 0.2);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --pad: clamp(1.5rem, 5vw, 5.5rem);
+  --bar: 4rem;
+  --serif: "Cormorant N10", "Cormorant Garamond", Georgia, serif;
+  --script: "Manstein", cursive;
+
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 300;
+  /* The home page's theme, re-pointed, for its RSVP form used here. */
+  --color-page: 237 240 239;
+  --color-ink: 20 33 43;
+  --color-muted: 84 98 108;
+  --color-accent: 20 33 43;
+  --color-accent-strong: 12 22 30;
+  --color-accent-soft: 219 226 228;
+  --color-border: 190 200 204;
+}
+/* The one dark panel: the same blue, with the form's colours turned to
+   light on dark, as the home page turns them on its burgundy. */
+.n10-deep {
+  --paper: #14212b;
+  --ink: #edf0ef;
+  --soft: rgb(237 240 239 / 0.86);
+  --grey: rgb(237 240 239 / 0.64);
+  --line: rgb(237 240 239 / 0.24);
+  --color-page: 237 240 239;
+  --color-ink: 226 232 233;
+  --color-muted: 226 232 233;
+  --color-accent: 226 232 233;
+  --color-accent-soft: 38 56 70;
+  --color-border: 104 124 136;
+  --btn-hover-bg: 226 232 233;
+  --btn-hover-text: 20 33 43;
+  background: var(--paper);
+  color: var(--ink);
+}
+.n10 ::selection {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* ── Type ──────────────────────────────────────────────────────────────── */
+.n10-display {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: clamp(2.6rem, 5.6vw, 5.25rem);
+  line-height: 1.02;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+.n10-display em {
+  font-style: italic;
+  font-weight: 300;
+}
+.n10-title {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(1.4rem, 2vw, 1.75rem);
+  line-height: 1.15;
+}
+.n10-script {
+  font-family: var(--script);
+  font-size: clamp(2.5rem, 4vw, 3.5rem);
+  line-height: 1;
+}
+.n10-body {
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--soft);
+}
+.n10-small {
+  font-size: 0.9375rem;
+  line-height: 1.62;
+  color: var(--soft);
+}
+.n10-label {
+  font-family: "Libre Baskerville", Georgia, serif;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--grey);
+}
+.n10-link {
+  display: inline-block;
+  color: var(--ink);
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  padding-bottom: 0.3em;
+  transition: background-size 0.5s var(--ease);
+}
+@media (hover: hover) {
+  .n10-link:hover {
+    background-size: 0 1px;
+    background-position: 100% 100%;
+  }
+}
+.n10 :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* Lines that rise into place when the page opens. */
+.n10-rise {
+  opacity: 0;
+  transform: translateY(1.1rem);
+  animation: n10-rise 1.2s var(--ease) forwards;
+  animation-delay: calc(0.35s + var(--i, 0) * 0.22s);
+}
+@keyframes n10-rise {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── The bar ───────────────────────────────────────────────────────────── */
+/* One line across the top: white over the opening photograph and the lake,
+   and a strip of the paper once the page is past them. */
+.n10-bar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 40;
+  height: var(--bar);
+  padding: 0 var(--pad);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #fff;
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease,
+    border-color 0.4s ease;
+}
+.n10-bar.is-solid {
+  background: #edf0ef;
+  color: #14212b;
+  border-bottom-color: rgb(20 33 43 / 0.14);
+}
+.n10-bar-mark {
+  font-family: var(--serif);
+  font-size: 1.375rem;
+  letter-spacing: 0.08em;
+}
+.n10-bar-mark span {
+  font-style: italic;
+  font-size: 0.85em;
+}
+.n10-bar-links {
+  display: flex;
+  gap: clamp(1.25rem, 2.4vw, 2.5rem);
+  font-family: "Libre Baskerville", Georgia, serif;
+  font-size: 0.6875rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.n10-bar-far {
+  display: none;
+}
+@media (min-width: 900px) {
+  .n10-bar-far {
+    display: block;
+  }
+}
+
+/* ── The opening ───────────────────────────────────────────────────────── */
+.n10-open {
+  position: relative;
+  height: 100svh;
+  min-height: 34rem;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  text-align: center;
+  color: #fff;
+  background: #2b2a27;
+}
+.n10-open-photo {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  /* Where the home page holds it. */
+  background-position: 49% center;
+}
+/* Darker towards the foot, where the words are. */
+.n10-open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.28), rgb(0 0 0 / 0.08) 30%, rgb(0 0 0 / 0.62));
+}
+.n10-open-words {
+  position: relative;
+  z-index: 1;
+  padding: 0 1.5rem clamp(5.5rem, 15svh, 9rem);
+}
+.n10-open .n10-label,
+.n10-close .n10-label {
+  color: rgb(255 255 255 / 0.92);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem 2rem;
+}
+.n10-names {
+  text-wrap: balance;
+  font-family: var(--script);
+  /* One line, on a phone too. */
+  font-size: clamp(2.25rem, 11vw, 8rem);
+  line-height: 1;
+  margin: 1.25rem 0 1.5rem;
+}
+.n10-open .n10-names {
+  white-space: nowrap;
+}
+.n10-names span {
+  font-size: 0.7em;
+}
+/* A short line at the foot that keeps drawing downward: there is more. */
+.n10-open-cue {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: 0;
+  width: 1px;
+  height: clamp(2.75rem, 8svh, 4.5rem);
+  background: rgb(255 255 255 / 0.85);
+  transform-origin: top;
+  animation: n10-cue 2.6s var(--ease) 2s infinite both;
+}
+@keyframes n10-cue {
+  0% {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+  50% {
+    transform: scaleY(1);
+    transform-origin: top;
+  }
+  50.01% {
+    transform: scaleY(1);
+    transform-origin: bottom;
+  }
+  100% {
+    transform: scaleY(0);
+    transform-origin: bottom;
+  }
+}
+
+/* ── Forward: over the lake ────────────────────────────────────────────── */
+/* Three and a half screens of page, one screen of lake held in place while
+   it passes; --p (0 to 1) is how far through it the page is. */
+.n10-cross {
+  --p: 0;
+  position: relative;
+  height: 350svh;
+  background: #2a3740;
+  color: #fff;
+}
+.n10-cross-held {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.n10-cross-held picture,
+.n10-close picture {
+  position: absolute;
+  inset: 0;
+}
+.n10-cross-held img,
+.n10-cross-held canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.n10-cross-held canvas {
+  opacity: 0;
+}
+.n10-cross-held canvas.is-on {
+  opacity: 1;
+}
+/* A wash so the words read over water and sky alike. */
+.n10-cross-held::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(14 24 32 / 0.34);
+}
+.n10-cross-words {
+  position: relative;
+  z-index: 1;
+  padding: 0 1.5rem;
+  max-width: 62rem;
+  text-align: center;
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: clamp(2.1rem, 5.4vw, 5rem);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+/* Each line comes up out of the mist as the page reaches it (--at). */
+.n10-cross-words span {
+  --on: clamp(0, calc((var(--p) - var(--at)) * 7), 1);
+  display: block;
+  opacity: calc(0.14 + var(--on) * 0.86);
+  transform: translateY(calc((1 - var(--on)) * 0.9rem));
+}
+.n10-cross-words span:last-child {
+  font-style: italic;
+}
+
+/* ── Sideways ──────────────────────────────────────────────────────────── */
+/* Not live (a small screen, a panel that would not fit, motion turned
+   down): the panels are one under another. */
+.n10-side {
+  --p: 0;
+  position: relative;
+}
+.n10-panel {
+  padding: clamp(3.5rem, 9vw, 6rem) var(--pad);
+  border-top: 1px solid var(--line);
+}
+.n10-rail {
+  display: none;
+}
+.n10-onward {
+  display: none;
+}
+
+/* Live: one screen held, the row moved across it by the page. */
+.n10-side.is-live .n10-side-held {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+.n10-side.is-live .n10-track {
+  display: flex;
+  height: 100%;
+  width: max-content;
+  will-change: transform;
+}
+.n10-side.is-live .n10-panel {
+  flex: none;
+  box-sizing: border-box;
+  width: 100vw;
+  height: 100%;
+  overflow: hidden;
+  border-top: 0;
+  padding: calc(var(--bar) + 0.5rem) var(--pad) 3.75rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.n10-side.is-live .n10-onward {
+  display: block;
+}
+/* The rail under the row: how far along it the page is. */
+.n10-side.is-live .n10-rail {
+  position: absolute;
+  inset: auto var(--pad) 1.1rem var(--pad);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.n10-rail-line {
+  position: relative;
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.n10-rail-line i {
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  transform: scaleX(var(--p));
+  transform-origin: left;
+}
+.n10-side-back .n10-rail-line i {
+  transform-origin: right;
+}
+/* The row that runs the other way is laid out from its far end. */
+.n10-side-back.is-live .n10-panel {
+  order: calc(-1 * var(--i));
+}
+
+/* The first panel of a row. */
+.n10-side.is-live .n10-intro {
+  width: min(100vw, 46rem);
+}
+
+/* A day's first panel: its date and place, and a photograph of the place. */
+.n10-lead {
+  display: grid;
+  gap: 2rem;
+}
+.n10-date {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  margin: 0.5rem 0 0.75rem;
+}
+.n10-number {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: clamp(5.5rem, 16vw, 15rem);
+  line-height: 0.82;
+  letter-spacing: -0.03em;
+  font-variant-numeric: lining-nums;
+}
+.n10-lead-photo {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: rgb(20 33 43 / 0.08);
+}
+.n10-lead-photo img,
+.n10-year-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.n10-side.is-live .n10-lead {
+  padding-left: 0;
+  padding-right: 0;
+  padding-top: 0;
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 0;
+}
+.n10-side.is-live .n10-lead-photo {
+  aspect-ratio: auto;
+  flex: none;
+  height: 46svh;
+}
+.n10-side.is-live .n10-lead-words {
+  padding: 1.75rem var(--pad) 0;
+}
+
+/* A day's programme, and what to wear. */
+.n10-events {
+  margin-top: 1.5rem;
+  display: grid;
+  gap: 1.1rem;
+}
+/* On a phone a day's programme has to fit one held screen. */
+@media (max-width: 767px) {
+  .n10 {
+    --bar: 3.5rem;
+  }
+  .n10-programme .n10-title,
+  .n10-wear .n10-title,
+  .n10-programme-short .n10-title {
+    font-size: 1.3rem;
+  }
+  .n10-programme .n10-small,
+  .n10-wear .n10-small,
+  .n10-year .n10-small {
+    font-size: 0.875rem;
+    line-height: 1.55;
+  }
+  .n10-events li .n10-small {
+    margin-top: 0.3rem;
+  }
+}
+.n10-events .n10-label {
+  vertical-align: 0.35em;
+}
+.n10-programme-short .n10-attire {
+  margin-top: 2.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
+}
+
+/* A year. */
+.n10-year .n10-number {
+  font-size: clamp(3.25rem, 6vw, 5rem);
+  line-height: 1;
+  margin-bottom: 1rem;
+}
+.n10-year-photo {
+  aspect-ratio: 4 / 5;
+  max-width: 24rem;
+  overflow: hidden;
+  background: rgb(20 33 43 / 0.08);
+}
+.n10-side.is-live .n10-year {
+  width: min(84vw, 25rem);
+  padding-left: clamp(0.75rem, 2vw, 1.75rem);
+  padding-right: clamp(0.75rem, 2vw, 1.75rem);
+}
+.n10-side.is-live .n10-year-photo {
+  aspect-ratio: auto;
+  flex: none;
+  height: min(42svh, 27.5rem);
+  max-width: none;
+}
+
+@media (min-width: 768px) {
+  /* Words on the left, the photograph filling the right of the screen. */
+  .n10-lead {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: end;
+  }
+  .n10-side.is-live .n10-lead {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: stretch;
+    padding: 0;
+  }
+  /* The photograph stands between the bar and the rail, clear of both. */
+  .n10-side.is-live .n10-lead-photo {
+    align-self: start;
+    margin-top: var(--bar);
+    height: calc(100% - var(--bar) - 3.75rem);
+    order: 2;
+  }
+  .n10-side.is-live .n10-lead-words {
+    order: 1;
+    align-self: center;
+    padding: var(--bar) var(--pad) 3rem;
+  }
+  .n10-side.is-live .n10-programme {
+    width: min(92vw, 60rem);
+  }
+  .n10-side.is-live .n10-programme-short,
+  .n10-side.is-live .n10-wear {
+    width: min(80vw, 36rem);
+  }
+  .n10-events {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.25rem 3.5rem;
+    margin-top: 2.5rem;
+  }
+  .n10-programme-short .n10-events {
+    grid-template-columns: 1fr;
+  }
+  /* On a wide screen the programme can be read from across the room. */
+  .n10-programme .n10-title,
+  .n10-wear .n10-title {
+    font-size: clamp(1.6rem, 2.3vw, 2.1rem);
+  }
+  .n10-programme .n10-small,
+  .n10-wear .n10-small {
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+  /* Years hung at two heights, as on a wall. */
+  .n10-side.is-live .n10-year:nth-child(even) {
+    padding-top: calc(var(--bar) + 0.5rem + 5svh);
+  }
+}
+
+/* ── An ordinary stretch of page ───────────────────────────────────────── */
+.n10-sec {
+  padding: clamp(5.5rem, 12vw, 10rem) var(--pad);
+}
+.n10-wrap {
+  max-width: 68rem;
+  margin: 0 auto;
+}
+.n10-stay {
+  margin-top: clamp(3.5rem, 7vw, 6rem);
+  display: grid;
+  gap: 3.5rem;
+}
+.n10-stay > div + div {
+  border-top: 1px solid var(--line);
+  padding-top: 3.5rem;
+}
+.n10-reply {
+  max-width: 44rem;
+  text-align: center;
+}
+.n10-reply .n10-body {
+  margin-left: auto;
+  margin-right: auto;
+}
+.n10-gift {
+  display: grid;
+  gap: 2.5rem;
+}
+.n10-asks {
+  display: grid;
+  gap: 3rem;
+}
+.n10-ask {
+  border-top: 1px solid var(--line);
+}
+.n10-asks > div > :last-child .n10-ask {
+  border-bottom: 1px solid var(--line);
+}
+.n10-ask summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.4rem 0;
+}
+.n10-ask summary::-webkit-details-marker {
+  display: none;
+}
+/* A plus that turns to a minus. */
+.n10-ask-mark {
+  position: relative;
+  flex: none;
+  width: 0.9rem;
+  height: 0.9rem;
+}
+.n10-ask-mark::before,
+.n10-ask-mark::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: currentColor;
+  transition: transform 0.45s var(--ease);
+}
+.n10-ask-mark::after {
+  transform: rotate(90deg);
+}
+.n10-ask[open] .n10-ask-mark::after {
+  transform: none;
+}
+@media (min-width: 768px) {
+  .n10-stay {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+  }
+  .n10-stay > div:first-child {
+    padding-right: clamp(2.5rem, 5vw, 5rem);
+  }
+  .n10-stay > div + div {
+    border-top: 0;
+    border-left: 1px solid var(--line);
+    padding-top: 0;
+    padding-left: clamp(2.5rem, 5vw, 5rem);
+  }
+  .n10-gift,
+  .n10-asks {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(3rem, 6vw, 6rem);
+    align-items: start;
+  }
+  .n10-gift > :last-child {
+    padding-top: 1.5rem;
+  }
+}
+
+/* ── The close ─────────────────────────────────────────────────────────── */
+.n10-close {
+  position: relative;
+  min-height: 100svh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: #fff;
+  background: #2a3740;
+}
+.n10-close img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.n10-close::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgb(14 24 32 / 0.4);
+}
+.n10-close-words {
+  position: relative;
+  z-index: 1;
+  padding: 6rem 1.5rem;
+}
+.n10-close .n10-names {
+  font-size: clamp(3rem, 9vw, 7rem);
+  margin: 0;
+}
+.n10-close .n10-link {
+  color: #fff;
+}
+.n10-credits {
+  padding: 1.5rem var(--pad) 2.5rem;
+  font-size: 0.75rem;
+  line-height: 1.7;
+  color: var(--grey);
+  text-align: center;
+}
+.n10-credits a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .n10-rise,
+  .n10-open-cue {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  .n10-open-cue {
+    display: none;
+  }
+  /* The lake is one screen, still, with all its words. */
+  .n10-cross {
+    height: auto;
+    --p: 1;
+  }
+}
