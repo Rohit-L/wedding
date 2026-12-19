@@ -3,24 +3,6 @@
    site's motion is in app.css.)
    ────────────────────────────────────────────────────────────────────────── */
 
-/* Our Story: the photo lifts out of the carousel into the viewer and settles
-   back when it closes (playLift and closeViewer in OurStory.tsx move it). The
-   viewer then no longer fades in as a whole — its parts arrive around the
-   photo — and the card the photo came from keeps its place, empty, until the
-   photo is back. */
-.story-lightbox.is-lifting,
-.story-lightbox.is-lifting > * {
-  animation: none;
-}
-.story-card.is-lifted .story-art {
-  opacity: 0;
-}
-/* Pulling the viewer's photo down to close it (OurStory.tsx): the year,
-   caption and buttons fade with how far it has been pulled. */
-.story-lightbox [data-viewer-text] {
-  opacity: calc(1 - var(--pull, 0) * 1.6);
-}
-
 /* The RSVP's accept / decline cards (RsvpForm.tsx): a tick at the right of
    the chosen card, drawn in as it is chosen (its stroke is one unit long,
    thanks to pathLength="1"), and the answer not chosen steps back to a

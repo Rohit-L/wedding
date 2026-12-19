@@ -122,6 +122,9 @@
 
   --font-display: "Cormorant Garamond", ui-serif, Georgia, "Times New Roman", serif;
   --font-body: "Libre Baskerville", Georgia, "Times New Roman", serif;
+
+  /* The margin at each side of the page's sections. */
+  --page-side: clamp(1.5rem, 5vw, 4rem);
 }
 
 @layer base {
@@ -198,10 +201,18 @@
     @apply font-heroInitial text-[2.5rem] leading-none md:text-[3.5rem];
   }
   .item-title {
-    @apply font-display text-[clamp(1.4rem,2.2vw,1.875rem)] font-normal leading-[1.15];
+    @apply font-display text-[clamp(1.4rem,2.4vw,2rem)] font-normal leading-[1.15];
   }
+  /* Running text: 17px on a phone, 18px from a tablet up. */
   .body-text {
-    @apply text-base leading-[1.75];
+    font-size: 1.0625rem;
+    line-height: 1.75;
+  }
+  @media (min-width: 768px) {
+    .body-text {
+      font-size: 1.125rem;
+      line-height: 1.7;
+    }
   }
 
   /* Uppercase eyebrow label that sits above every section title. */
@@ -303,6 +314,133 @@
       transform: none;
       transform-origin: left;
     }
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   The page's layout. Every section keeps to one width (.page-wrap) and, where
+   it has two columns, to the same two (.two-cols): a name in script on the
+   left, what there is to say on the right, one under the other on a phone.
+   ────────────────────────────────────────────────────────────────────────── */
+.page-wrap {
+  width: 100%;
+  max-width: calc(72rem + 2 * var(--page-side));
+  margin-inline: auto;
+  padding-inline: var(--page-side);
+}
+
+/* The head of a section (Section.tsx): its name in capitals, and the intro
+   under it, a size up from running text. */
+.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.875rem, 3.6vw, 3rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.section-intro {
+  margin-inline: auto;
+  max-width: 56ch;
+  font-size: 1.125rem;
+  line-height: 1.7;
+}
+@media (min-width: 768px) {
+  .section-intro {
+    font-size: 1.25rem;
+  }
+}
+
+.two-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 2rem;
+}
+@media (min-width: 768px) {
+  .two-cols {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: clamp(3.5rem, 7vw, 6.5rem);
+  }
+}
+
+/* Events (Schedule.tsx): one day under another, a fine rule between. */
+.schedule-day + .schedule-day {
+  margin-top: clamp(4.5rem, 8vw, 7rem);
+  padding-top: clamp(4.5rem, 8vw, 7rem);
+  border-top: 1px solid rgb(var(--color-border));
+}
+/* From a tablet up the day's name has the first row to itself; the place
+   (left) and the list (right) start level on the second; what to wear
+   follows the place on the left. The last row takes up the slack, so the
+   place and the attire stay together when the list is the longer. */
+@media (min-width: 768px) {
+  .schedule-day {
+    grid-template-rows: auto auto 1fr;
+  }
+  .schedule-name {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .schedule-place {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .schedule-list {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+  }
+  .schedule-attire {
+    grid-column: 1;
+    grid-row: 3;
+    align-self: start;
+  }
+}
+/* A list under rules, one over each row (a day's events). */
+.ruled-rows > * {
+  padding-block: 1.5rem;
+  border-top: 1px solid rgb(var(--color-border));
+}
+.ruled-rows > :last-child {
+  padding-bottom: 0;
+}
+
+/* Logistics (Travel.tsx): getting there and where we celebrate on the left,
+   where to stay on the right, one fine rule between (one under another on a
+   phone, a rule between). */
+.logi {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.logi > * + * {
+  margin-top: 3.5rem;
+  padding-top: 3.5rem;
+  border-top: 1px solid rgb(var(--color-border) / 0.4);
+}
+@media (min-width: 768px) {
+  .logi {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 5rem;
+  }
+  .logi > * + * {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+  .logi-travel {
+    grid-column: 1;
+    grid-row: 1;
+    padding-right: clamp(2.5rem, 5vw, 5rem);
+  }
+  .logi-stay {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    padding-left: clamp(2.5rem, 5vw, 5rem);
+    border-left: 1px solid rgb(var(--color-border) / 0.4);
+  }
+  .logi-celebrate {
+    grid-column: 1;
+    grid-row: 2;
+    padding-right: clamp(2.5rem, 5vw, 5rem);
   }
 }
 
@@ -510,288 +648,6 @@
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
-   Our Story — arc carousel. .story-page is about one screen tall. Inside the
-   stage, .story-photos holds two layers of the same size: .story-area with the
-   cards, and over it .story-scroller, which is empty and scrolls sideways
-   (swipe, trackpad, drag) with one snap point per photo. OurStory.tsx places
-   each card on the arc from how far the scroller has scrolled, and hands a
-   tap on the scroller to the card underneath. Vertical scrolling is left to
-   the page.
-
-   The cards are deliberately not inside the scroller, held still with
-   position: sticky. iPhone Safari takes a sticky box that crosses the bottom
-   of the screen for a bar fixed there: it paints the strip under its toolbar
-   in that box's colour (a card's burgundy) and keeps it for the rest of the
-   visit, over every other section.
-   ────────────────────────────────────────────────────────────────────────── */
-.story-page {
-  --story-nav: 67px; /* fixed nav height; matches html scroll-padding-top */
-  --story-gap: 1.5rem; /* extra room under "Twelve years together." */
-  overflow: hidden; /* side cards run off the edges */
-  overflow: clip;
-}
-
-.story-page .story-header { padding-bottom: var(--story-gap); }
-
-.story-stage {
-  --size: 176px; /* base card width; measured in JS */
-  --ratio: 1.3333; /* card height / width (3:4 portrait); matches CARD_RATIO */
-  --card-h: calc(var(--size) * var(--ratio));
-  --bg: 72 17 30; /* the burgundy panel, for the edge fades */
-  position: relative;
-  min-height: 0;
-  --step: 240px; /* sideways scroll per card; measured in JS */
-  cursor: grab;
-  user-select: none;
-  -webkit-user-select: none;
-  display: flex;
-  flex-direction: column;
-  padding-bottom: 3.25rem; /* room for Prev / counter / Next */
-}
-/* The carousel fades in the first time it scrolls into view (OurStory.tsx
-   marks the page `stage-in`). It only fades: it is not moved, so nothing the
-   carousel measures shifts. */
-.story-page .story-stage {
-  transition: opacity 1.2s cubic-bezier(0.22, 0.61, 0.36, 1) 0.15s;
-}
-.story-page:not(.stage-in) .story-stage {
-  opacity: 0;
-}
-@media (prefers-reduced-motion: reduce) {
-  .story-page .story-stage { transition: none; }
-}
-.story-stage.is-dragging { cursor: grabbing; }
-.story-stage:focus-visible {
-  outline: 1px solid rgb(var(--color-ink) / 0.6);
-  outline-offset: -6px;
-}
-
-/* Edge fades: cards dissolve into the panel colour at the left and right.
-   Above the cards (z ≤ 100), below the text (z 200). */
-.story-stage::before,
-.story-stage::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: clamp(48px, 16vw, 300px);
-  z-index: 150;
-  pointer-events: none;
-}
-.story-stage::before { left: 0; background: linear-gradient(to right, rgb(var(--bg)), transparent); }
-.story-stage::after { right: 0; background: linear-gradient(to left, rgb(var(--bg)), transparent); }
-
-.story-photos {
-  order: 1; /* above the text */
-  position: relative;
-  flex: none;
-  /* Tall enough for the centre card (drawn 1.45x) and a little air, plus
-     room below for the side cards, which drop away down the arc, so a swipe
-     that starts on one still lands on the scroller. The extra is handed back
-     with a negative margin, so the layout is unchanged. */
-  height: calc(var(--card-h) * 1.95 + 1.5rem);
-  margin-bottom: calc(var(--card-h) * -0.5);
-}
-.story-area {
-  position: absolute;
-  inset: 0;
-}
-.story-scroller {
-  position: absolute;
-  inset: 0;
-  z-index: 120; /* over the cards (z ≤ 100), under the edge fades and the text */
-  container-type: inline-size; /* lets the rail measure it with cqw */
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-x: contain; /* no back/forward swipe at either end */
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-}
-.story-scroller::-webkit-scrollbar { display: none; }
-/* While the mouse drags (and glides to rest) snapping stays out of the way. */
-.story-scroller.is-free { scroll-snap-type: none; }
-
-/* As wide as the scroller plus one step per further photo. */
-.story-rail {
-  position: relative;
-  width: calc(100cqw + var(--step) * (var(--count) - 1));
-  height: 100%;
-}
-.story-snap {
-  position: absolute;
-  top: 0;
-  left: calc(var(--step) * var(--i));
-  width: 1px;
-  height: 1px;
-  scroll-snap-align: start;
-  /* A swipe or trackpad fling stops at the next photo instead of sailing past
-     several: one flick moves one photo. */
-  scroll-snap-stop: always;
-  pointer-events: none;
-}
-
-.story-card {
-  position: absolute;
-  left: 50%;
-  top: 46%;
-  width: var(--size);
-  height: var(--card-h);
-  margin: calc(var(--card-h) / -2) 0 0 calc(var(--size) / -2);
-  padding: 0;
-  /* No frame: the photo fills the card edge to edge. */
-  border: 0;
-  background: rgb(72 17 30);
-  box-shadow:
-    0 1px 2px rgb(0 0 0 / 0.2),
-    0 14px 34px -8px rgb(0 0 0 / 0.5);
-  /* No will-change: transform here — it pins the raster size, so a card
-     scaled up to the centre stays a blurry enlargement of its small self. */
-  cursor: pointer;
-  overflow: hidden;
-}
-.story-stage.is-dragging .story-card { cursor: grabbing; }
-.story-card:focus-visible {
-  outline: 2px solid rgb(var(--color-ivory));
-  outline-offset: 3px;
-}
-.story-card .story-art {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-.story-art img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  pointer-events: none;
-  /* A photo is fetched only once the guest is near the section, and fades in
-     when it has arrived (OurStory.tsx adds `is-loaded`). */
-  opacity: 0;
-  transition: opacity 0.7s ease;
-}
-.story-art img.is-loaded {
-  opacity: 1;
-}
-
-/* Year and caption share one line under the photos: year | caption. */
-.story-text {
-  position: relative;
-  z-index: 200;
-  flex: none;
-  order: 2; /* under the photos */
-  height: 11.5rem; /* year, hairline and the longest caption */
-  padding: 1.25rem 1.5rem 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  align-self: stretch;
-  text-align: center;
-  pointer-events: none;
-  transition:
-    opacity 0.28s ease,
-    transform 0.28s ease;
-}
-.story-flank { flex: none; }
-/* Like a plaque: the year, a short hairline, then the caption, all centred. */
-.story-flank-left::after {
-  content: "";
-  display: block;
-  width: 2.5rem;
-  height: 1px;
-  margin: 0.7rem auto 0.8rem;
-  background: rgb(var(--color-ivory) / 0.5);
-}
-.story-flank-left .eyebrow { display: none; }
-.story-flank-right { max-width: 19rem; }
-.story-flank-right p {
-  pointer-events: auto;
-  cursor: text;
-  -webkit-user-select: text;
-  user-select: text;
-}
-.story-stage.is-swapping .story-text {
-  opacity: 0;
-  transform: translateY(6px);
-}
-
-.story-counter {
-  position: absolute;
-  left: 50%;
-  bottom: clamp(6px, 3vh, 28px);
-  z-index: 200;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
-  font-variant-numeric: tabular-nums;
-  cursor: default;
-}
-.story-arrow {
-  display: grid;
-  place-items: center;
-  min-width: 2.5rem;
-  height: 2rem;
-  cursor: pointer;
-  transition: opacity 0.2s ease;
-}
-.story-arrow svg {
-  width: 1rem;
-  height: 1rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.25;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.story-arrow:hover { opacity: 0.65; }
-.story-arrow:disabled {
-  opacity: 0.25;
-  cursor: default;
-}
-
-/* Centre card's (scaled) top edge sits just below the text box. */
-.story-card { top: calc(var(--card-h) * 0.725 + 0.75rem); }
-
-@media (max-width: 760px) {
-  .story-text { padding: 1.25rem 1.25rem 0; }
-}
-
-/* Narrow phones wrap the longest caption to ~6 lines. */
-@media (max-width: 520px) {
-  .story-text { height: 12.5rem; }
-}
-
-/* Short phones (most have ~660px of visible height): tighten the heading and
-   text so the portrait photos keep a usable amount of room. The carousel sets
-   data-short from the screen's height with the browser's bars showing; a
-   max-height query would flip as a phone's address bar shrinks and grows. */
-@media (max-width: 760px) {
-  .story-page[data-short] .story-header {
-    padding-top: 1rem;
-    padding-bottom: 0;
-  }
-  .story-page[data-short] .story-header .hairline,
-  .story-page[data-short] .story-header p {
-    margin-top: 0.5rem;
-  }
-}
-
-/* A hidden ruler one small-viewport-height tall, read by the carousel. */
-.story-ruler {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
-  visibility: hidden;
-  pointer-events: none;
-}
-.story-ruler > div { height: 100svh; }
-
-/* ──────────────────────────────────────────────────────────────────────────
    RSVP — one step easing into the next (RsvpForm.tsx sets the phase): the
    step on screen fades and lifts away ("out"); the next is put in its place
    unseen, a little low ("pre"); then it rises in ("in", and at rest). The
@@ -884,12 +740,6 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .story-flank,
-  .story-card .story-art,
-  .story-art img { transition: none; }
-}
-
 /* The email gate is a full-screen dark photo. Mobile Safari paints the strips
    behind its status bar and toolbar (and any overscroll) with the page's own
    background, so while the gate is showing that has to be dark too — otherwise
@@ -976,12 +826,12 @@ body:has(.gate-page) {
   }
   /* The Our Story photo viewer. Safari carries a full-screen fixed layer into
      both strips only if it is solid and cannot scroll (overflow: auto anywhere
-     inside it is enough to stop it, so OurStory.tsx shrinks the photo to fit
-     and lets the viewer scroll only as a last resort) — and the strip behind
+     inside it is enough to stop it, so the viewer in OurStoryScroll.tsx
+     shrinks the photo to fit and never scrolls) — and the strip behind
      the clock keeps the colour of the nav bar, which it stops re-reading once
      the viewer covers it. So the viewer's backdrop is solid here (the photo
      and caption fade in instead), and the nav turns the same dark just before
-     the viewer opens (openViewer in OurStory.tsx). */
+     the viewer opens (`view` in OurStoryScroll.tsx). */
   .story-lightbox,
   html.story-open .site-nav {
     background-color: rgb(18 6 10);
@@ -996,7 +846,7 @@ body:has(.gate-page) {
   /* The strip under the toolbar works the same way from a bar fixed to the
      bottom of the screen, and without one Safari leaves the page's colour
      there the first time the viewer opens. So a bar of the viewer's dark
-     (.story-foot, beside the viewer in OurStory.tsx) appears along with the
+     (.story-foot, beside the viewer in OurStoryScroll.tsx) appears along with the
      dark nav, and the viewer then opens over it. */
   html.story-open .story-foot {
     display: block;

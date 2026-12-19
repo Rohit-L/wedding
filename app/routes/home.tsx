@@ -166,8 +166,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           position="58% center"
         />
         {showRegistry && <Registry />}
-        {/* Told by scrolling. (The version before it, OurStory, is still in
-            components: /new uses it.) */}
         <OurStoryScroll />
         <Faq />
         <Closing />

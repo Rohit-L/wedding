@@ -24,14 +24,6 @@ const ALL_LINKS = [
   { hash: "#faq", label: "FAQ" },
 ];
 
-/** The links for a page: the home page's, or those with Dress Code after
- *  Events, as the home page had while that was a section of its own (the
- *  copy of that page at /new still has the section). */
-const linksFor = (dressCode: boolean) =>
-  dressCode
-    ? [ALL_LINKS[0], { hash: "#dress-code", label: "Dress Code" }, ...ALL_LINKS.slice(1)]
-    : ALL_LINKS;
-
 /**
  * Sticky nav: links centered. On the home page it is transparent with light
  * text for as long as the hero photo is behind it, and a solid page-colored
@@ -65,20 +57,10 @@ const linksFor = (dressCode: boolean) =>
  * swapped for the bare one (`tucked`), and the page runs under the clock
  * again; a new solid bar slides back in when the page is scrolled up.
  */
-export function SiteNav({
-  showRegistry = false,
-  home = "/",
-  dressCode = false,
-}: {
-  showRegistry?: boolean;
-  /** The page whose sections the links go to: the home page, or a copy of it
-   *  kept at another address (/new). */
-  home?: string;
-  /** Whether that page has a Dress Code section of its own (see `linksFor`). */
-  dressCode?: boolean;
-}) {
-  const all = linksFor(dressCode);
-  const links = showRegistry ? all : all.filter((link) => link.hash !== "#registry");
+export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
+  const links = showRegistry
+    ? ALL_LINKS
+    : ALL_LINKS.filter((link) => link.hash !== "#registry");
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   // The menu's own screen, which on an iPhone opens a moment after the bar has
@@ -121,7 +103,7 @@ export function SiteNav({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const { pathname } = useLocation();
-  const isHome = pathname === home;
+  const isHome = pathname === "/";
   const inverted = scrolled || open || !isHome;
   // Whether the header is the solid bar or the bare one.
   const solid = inverted && !(tucked && hidden);
@@ -200,7 +182,7 @@ export function SiteNav({
       setActive(null);
       return;
     }
-    const ids = linksFor(dressCode).map((link) => link.hash.slice(1));
+    const ids = ALL_LINKS.map((link) => link.hash.slice(1));
     const crossing = new Set<string>();
     const observer = new IntersectionObserver(
       (entries) => {
@@ -219,7 +201,7 @@ export function SiteNav({
     }
     return () => observer.disconnect();
     // The Registry section comes and goes with `showRegistry`.
-  }, [isHome, showRegistry, dressCode]);
+  }, [isHome, showRegistry]);
 
   const setMenu = (next: boolean) => {
     window.clearTimeout(layerTimer.current);
@@ -308,7 +290,7 @@ export function SiteNav({
     // `solid`: an iPhone or iPad swaps the header, and the line with it.
   }, [active, links.length, solid]);
 
-  const sectionTo = (hash: string) => (isHome ? hash : `${home}${hash}`);
+  const sectionTo = (hash: string) => (isHome ? hash : `/${hash}`);
 
   return (
     <>

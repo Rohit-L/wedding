@@ -1,24 +1,24 @@
 import { useId, useState } from "react";
 
+import { FadeIn } from "./FadeIn";
 import { faqs, type Faq as FaqEntry } from "~/data/wedding";
 import { keepTogether } from "~/lib/typography";
-import { FadeIn } from "./FadeIn";
+
 import { Section } from "./Section";
 
+/**
+ * The FAQ: a line of words on the left, the questions on the right (stacked
+ * on phones), each opening to its answer.
+ */
 export function Faq() {
   return (
     <Section id="faq" title="FAQ">
-      {/* On the columns the other sections use: a line of words on the left,
-          the questions on the right (stacked on phones). The line sits on
-          the first question's own line, not level with the rule above it. */}
-      <div className="grid gap-x-14 gap-y-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:items-baseline lg:gap-x-20">
+      <div className="two-cols !gap-y-10 md:items-baseline">
         <FadeIn eager className="reveal-kids">
-          <p className="body-text max-w-[34ch] font-description font-light text-muted">
+          <p className="body-text max-w-[30ch] font-description font-light text-muted">
             Still have a question? Reach out to us any time — we're happy to help.
           </p>
         </FadeIn>
-        {/* Each question floats in, with the rule above it, as it is reached,
-            as a day's events do. */}
         <div>
           {faqs.map((faq) => (
             <FaqItem key={faq.question} faq={faq} />
@@ -30,9 +30,10 @@ export function Faq() {
 }
 
 /**
- * One question that slides open and closed. The answer's height animates via
- * the `.faq-panel` grid-row transition in app.css (a native <details> can't
- * animate its height in every browser), so this is a button + region pair.
+ * One question that slides open and closed. The answer's height animates
+ * via the `.faq-panel` grid-row transition in app.css (a native <details>
+ * can't animate its height in every browser), so this is a button + region
+ * pair.
  */
 function FaqItem({ faq }: { faq: FaqEntry }) {
   const [open, setOpen] = useState(false);

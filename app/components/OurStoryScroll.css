@@ -207,10 +207,23 @@
   background: rgb(var(--color-accent));
 }
 
+/* On a phone the words keep to 16px, a size under the page's running text:
+   the room under them is measured for it, and the photograph must not move
+   as the year changes. */
+@media (max-width: 767.98px) {
+  .told-caption.body-text {
+    font-size: 1rem;
+  }
+}
+
 /* From a tablet up: the year and its words on the left, the photograph on
    the right, on the columns the other sections use, and every year named
    along the row. */
 @media (min-width: 768px) {
+  /* The photograph keeps to the right-hand edge of the page. */
+  .told-photo-room {
+    justify-content: flex-end;
+  }
   /* Side by side, the photograph starts as far under the heading's intro
      as any other section's content does. */
   .told-screen {

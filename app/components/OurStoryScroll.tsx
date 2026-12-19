@@ -1,12 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type ComponentType,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 
 import { story } from "~/data/wedding";
 import { Section } from "./Section";
@@ -37,14 +29,13 @@ function RollYear({ year }: { year: string }) {
 const SHOWN = story.filter((moment) => moment.photo);
 
 /**
- * A year's photograph seen whole, over the page: all of it, uncropped, on the
- * dark the home page's other viewer uses, with the year and its words under
- * it. Previous / Next, the arrow keys or
+ * A year's photograph seen whole, over the page: all of it, uncropped, on a
+ * near-black, with the year and its words under it. Previous / Next, the arrow keys or
  * a swipe sideways go to the year before or after; Close, Escape, a swipe
  * down or a tap beside the photograph puts it away.
  *
- * On an iPhone it borrows what that other viewer worked out (app.css,
- * `html.story-open`, `.story-lightbox`, `.story-foot`): Safari colours the
+ * On an iPhone it needs some help (app.css, `html.story-open`,
+ * `.story-lightbox`, `.story-foot`): Safari colours the
  * strips behind the clock and under its toolbar from the bar at the top and
  * a bar fixed at the bottom, so both go dark with it.
  */
@@ -164,13 +155,7 @@ function Viewer({
  * Only Previous / Next change the year, never scrolling the page. Choosing
  * the photograph opens it whole (Viewer).
  */
-export function OurStoryScroll({
-  Shell = Section,
-}: {
-  /** What the section sits in: the home page's shell, or another page's own
-   *  (/new2 has a different head over the same story). */
-  Shell?: ComponentType<{ id: string; title: string; intro?: string; children: ReactNode }>;
-} = {}) {
+export function OurStoryScroll() {
   const [index, setIndex] = useState(0);
   // How far the story has been followed, for which photographs to fetch.
   const [reached, setReached] = useState(0);
@@ -237,7 +222,7 @@ export function OurStoryScroll({
 
   const showing = story[index];
   return (
-    <Shell id="our-story" title="Our Story" intro="Twelve years together.">
+    <Section id="our-story" title="Our Story" intro="Twelve years together.">
       <div
         className="told-track"
       >
@@ -310,6 +295,6 @@ export function OurStoryScroll({
           onClose={closeViewer}
         />
       )}
-    </Shell>
+    </Section>
   );
 }
