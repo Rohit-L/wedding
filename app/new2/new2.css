@@ -1,0 +1,363 @@
+/* ──────────────────────────────────────────────────────────────────────────
+   /new2: the home page's colours, typefaces and motion, laid out another way.
+   The page is wider and has more air. A part of the page that informs
+   (Events, Logistics, Our Story, the FAQ) has its name on the left and a
+   large line of words on the right, over one rule drawn across the page; a
+   day is a spread of its own under a photograph of its place, with its
+   events side by side in the order they happen. RSVP and Registry stay
+   centred, as the opening and the closing are.
+
+   Everything here is under `.n2` (the page's <main>), so nothing reaches the
+   home page.
+   ────────────────────────────────────────────────────────────────────────── */
+.n2 {
+  --n2-side: clamp(1.5rem, 5vw, 4.5rem);
+  --n2-max: 82rem;
+  --n2-gap: clamp(2.5rem, 5vw, 5rem);
+}
+
+/* The width the page keeps to, with its margins. */
+.n2-wrap {
+  width: 100%;
+  max-width: calc(var(--n2-max) + 2 * var(--n2-side));
+  margin-inline: auto;
+  padding-inline: var(--n2-side);
+}
+.n2-section {
+  padding-block: clamp(5.5rem, 11vw, 10rem);
+}
+
+/* A rule that draws itself from the left once its block is revealed. */
+.n2-rule {
+  height: 1px;
+  background: rgb(var(--color-ink));
+  transform-origin: left;
+}
+.n2 .reveal .n2-rule {
+  opacity: 1;
+  transform: scaleX(0);
+  transition: transform 1.4s cubic-bezier(0.65, 0, 0.35, 1) 0.25s;
+}
+.n2 .reveal.is-visible .n2-rule {
+  transform: none;
+}
+
+/* ── The head of a part that informs ───────────────────────────────────── */
+.n2-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 1.25rem;
+}
+.n2-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.2vw, 2.75rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+/* The large line of words: the display serif, at a size to be read from
+   across the room. */
+.n2-lede {
+  max-width: 30em;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2.45vw, 2.125rem);
+  font-weight: 500;
+  line-height: 1.32;
+  text-wrap: pretty;
+}
+.n2-note {
+  max-width: 58ch;
+}
+.n2-head > .n2-rule {
+  margin-top: clamp(1.25rem, 3.5vw, 3rem);
+}
+@media (min-width: 1024px) {
+  .n2-head {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: var(--n2-gap);
+    align-items: baseline;
+  }
+  .n2-head > .n2-title {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .n2-head > .n2-lede {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .n2-head > .n2-note {
+    grid-column: 2;
+  }
+  .n2-head > .n2-rule {
+    grid-column: 1 / -1;
+  }
+}
+.n2-body {
+  margin-top: clamp(3rem, 6vw, 5.5rem);
+}
+
+/* ── The head of a centred part (RSVP, Registry) ───────────────────────── */
+.n2-head-center {
+  text-align: center;
+}
+.n2-head-center .n2-lede {
+  margin: 1.75rem auto 0;
+  max-width: 26em;
+  text-wrap: balance;
+}
+.n2-head-center + .n2-body {
+  margin-top: clamp(2.75rem, 5vw, 4rem);
+}
+
+/* ── Script names: a day, and a part of Logistics ──────────────────────── */
+/* The padding gives the script's swashes room inside a block that fades in;
+   the margin hands it back. */
+.n2-day-name,
+.n2-part-name,
+.n2-statement {
+  margin: -0.75rem -1rem;
+  padding: 0.75rem 1rem;
+  font-family: "Manstein", cursive;
+  font-weight: 400;
+  line-height: 1;
+}
+.n2-day-name {
+  font-size: clamp(3rem, 5.2vw, 4.5rem);
+}
+.n2-part-name {
+  font-size: clamp(2.5rem, 4vw, 3.5rem);
+}
+.n2-statement {
+  font-size: clamp(2.5rem, 5.2vw, 4.5rem);
+  line-height: 1.2;
+}
+
+/* ── A day ─────────────────────────────────────────────────────────────── */
+.n2-days {
+  margin-top: clamp(3rem, 6vw, 5.5rem);
+}
+.n2-day + .n2-day {
+  margin-top: clamp(5rem, 10vw, 9rem);
+}
+
+/* The photograph of the day's place, edge to edge. It is a little taller
+   than its band and slides inside it as the band crosses the screen, as the
+   home page's photo band does; without scroll-driven animations it sits
+   still. */
+.n2-band {
+  position: relative;
+  height: clamp(17rem, 56vw, min(40rem, 78vh));
+  margin-bottom: clamp(3rem, 6vw, 5.5rem);
+  overflow: hidden;
+  background: #33312b;
+}
+.n2-band img {
+  position: absolute;
+  left: 0;
+  top: -12%;
+  width: 100%;
+  height: 124%;
+  object-fit: cover;
+}
+@keyframes n2-band {
+  from { translate: 0 -8%; }
+  to { translate: 0 8%; }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .n2-band {
+      view-timeline: --n2-band block;
+    }
+    .n2-band img {
+      animation: n2-band linear both;
+      animation-timeline: --n2-band;
+      animation-range: cover;
+    }
+  }
+}
+
+/* The day's name and date on the left, its place on the right. */
+.n2-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 2rem;
+}
+@media (min-width: 768px) {
+  .n2-pair {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: var(--n2-gap);
+  }
+  .n2-day-head {
+    align-items: end;
+  }
+  /* What to wear sits on the right, under the place; the left is left open. */
+  .n2-attire > * {
+    grid-column: 2;
+  }
+}
+/* The place's name, a size up from the name of an event. */
+.n2-place {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 400;
+  line-height: 1.1;
+}
+.n2-date {
+  margin-top: 1.25rem;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* Things side by side, each under its own rule: a day's events in the order
+   they happen, the hotels. One under another on a phone, two abreast on a
+   tablet, all in one row on a desk. */
+.n2-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+}
+.n2-row > li {
+  padding-block: 1.6rem 2.1rem;
+  border-top: 1px solid rgb(var(--color-ink) / 0.3);
+}
+.n2-row > li:last-child {
+  padding-bottom: 0;
+}
+@media (min-width: 640px) {
+  .n2-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(2rem, 3.5vw, 3rem);
+  }
+  .n2-row > li:nth-last-child(-n + 2) {
+    padding-bottom: 0;
+  }
+  /* A day with a single event: it has the row to itself. */
+  .n2-row > li:only-child {
+    grid-column: 1 / -1;
+  }
+  .n2-row > li:only-child > p {
+    max-width: 58ch;
+  }
+}
+/* All in one row once each has room for a name like "Dinner & Reception"
+   on one line. */
+@media (min-width: 1180px) {
+  .n2-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .n2-row > li {
+    padding-bottom: 0;
+  }
+}
+/* Two abreast at most (the two places in Logistics). */
+@media (min-width: 640px) {
+  .n2-row.n2-row-two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.n2-row-flush {
+  margin-top: 0;
+}
+
+.n2-attire {
+  margin-top: clamp(2.75rem, 5vw, 4.5rem);
+}
+/* On a phone, where it comes straight under the last event, it has a rule
+   over it as each event has. */
+@media (max-width: 767.98px) {
+  .n2-attire {
+    margin-top: 2.1rem;
+  }
+  .n2-attire > * {
+    padding-top: 1.6rem;
+    border-top: 1px solid rgb(var(--color-ink) / 0.3);
+  }
+}
+/* A day with one event: the event and what to wear, side by side, each
+   under its own rule (one under another on a phone). */
+.n2-solo {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  row-gap: 2.1rem;
+}
+.n2-solo > * {
+  padding-top: 1.6rem;
+  border-top: 1px solid rgb(var(--color-ink) / 0.3);
+}
+
+/* On this wider page the words are a little larger from a desk up. */
+@media (min-width: 1024px) {
+  .n2 .body-text {
+    font-size: 1.0625rem;
+  }
+  .n2 .item-title {
+    font-size: clamp(1.75rem, 2.3vw, 2.0625rem);
+  }
+}
+
+/* ── Logistics: one part under another, each a name beside its words ───── */
+/* A part's words: the display serif, a size down from a section's. */
+.n2-words {
+  max-width: 34em;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 1.9vw, 1.625rem);
+  font-weight: 500;
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+.n2-part + .n2-part {
+  margin-top: clamp(3.5rem, 6.5vw, 5.5rem);
+  padding-top: clamp(3.5rem, 6.5vw, 5.5rem);
+  border-top: 1px solid rgb(var(--color-ink) / 0.3);
+}
+
+/* ── Our Story: the home page's own, on this page's width ──────────────── */
+@media (min-width: 768px) {
+  .n2 .told-screen-in {
+    column-gap: var(--n2-gap);
+  }
+  /* The photograph keeps to the right-hand edge of the page. */
+  .n2 .told-photo-room {
+    justify-content: flex-end;
+  }
+}
+
+/* ── The FAQ: every answer in view, two abreast on a desk ──────────────── */
+.n2-faq {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.n2-qa {
+  padding-block: 1.75rem 2.25rem;
+  border-top: 1px solid rgb(var(--color-ink) / 0.3);
+}
+.n2-qa:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+@media (min-width: 768px) {
+  .n2-faq {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--n2-gap);
+  }
+  .n2-qa {
+    padding-block: 2.25rem 2.75rem;
+  }
+  .n2-qa:nth-child(2) {
+    border-top: 0;
+    padding-top: 0;
+  }
+  .n2-qa:first-child {
+    padding-bottom: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .n2 .reveal .n2-rule {
+    transform: none !important;
+    transition: none !important;
+  }
+}

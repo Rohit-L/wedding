@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentType,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 
 import { story } from "~/data/wedding";
 import { Section } from "./Section";
@@ -156,7 +164,13 @@ function Viewer({
  * Only Previous / Next change the year, never scrolling the page. Choosing
  * the photograph opens it whole (Viewer).
  */
-export function OurStoryScroll() {
+export function OurStoryScroll({
+  Shell = Section,
+}: {
+  /** What the section sits in: the home page's shell, or another page's own
+   *  (/new2 has a different head over the same story). */
+  Shell?: ComponentType<{ id: string; title: string; intro?: string; children: ReactNode }>;
+} = {}) {
   const [index, setIndex] = useState(0);
   // How far the story has been followed, for which photographs to fetch.
   const [reached, setReached] = useState(0);
@@ -223,7 +237,7 @@ export function OurStoryScroll() {
 
   const showing = story[index];
   return (
-    <Section id="our-story" title="Our Story" intro="Twelve years together.">
+    <Shell id="our-story" title="Our Story" intro="Twelve years together.">
       <div
         className="told-track"
       >
@@ -296,6 +310,6 @@ export function OurStoryScroll() {
           onClose={closeViewer}
         />
       )}
-    </Section>
+    </Shell>
   );
 }
