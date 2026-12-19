@@ -13,7 +13,7 @@ import { Shell } from "./Shell";
 export function Faq() {
   return (
     <Shell id="faq" title="FAQ">
-      <div className="n3-cols md:items-baseline">
+      <div className="n3-cols !gap-y-10 md:items-baseline">
         <FadeIn eager className="reveal-kids">
           <p className="body-text max-w-[30ch] font-description font-light text-muted">
             Still have a question? Reach out to us any time — we're happy to help.
@@ -47,7 +47,7 @@ function FaqItem({ faq }: { faq: FaqEntry }) {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((value) => !value)}
-        className="flex w-full cursor-pointer items-center justify-between gap-4 py-7 text-left"
+        className="flex w-full cursor-pointer items-center justify-between gap-4 py-6 text-left"
       >
         <span className="item-title text-balance">{faq.question}</span>
         <span
@@ -66,7 +66,7 @@ function FaqItem({ faq }: { faq: FaqEntry }) {
         className={`faq-panel ${open ? "is-open" : ""}`}
       >
         <div className="faq-panel-inner">
-          <p className="body-text pb-7 font-description font-light text-muted">
+          <p className="body-text max-w-[65ch] pb-5 font-description font-light text-muted">
             {keepTogether(faq.answer)}
           </p>
         </div>

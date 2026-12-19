@@ -6,9 +6,9 @@ import { RiseLines } from "~/components/RiseLines";
 /**
  * A section, as on the home page: its name centred in capitals, the short
  * rule under it drawing out from its centre, an optional intro arriving a
- * line at a time, an optional second line (`note`), then what it holds. It
- * differs from the home page's in its width and in the size of the intro
- * (new3.css).
+ * line at a time, an optional second line (`note`), then what it holds. The
+ * spacing is the home page's; it differs only in its width and in the size
+ * of the intro (new3.css).
  */
 export function Shell({
   id,
@@ -26,7 +26,7 @@ export function Shell({
   className?: string;
 }) {
   return (
-    <section id={id} className={`n3-section ${className}`}>
+    <section id={id} className={`py-24 sm:py-28 md:py-36 ${className}`}>
       <div className="n3-wrap">
         <FadeIn className="reveal-seq text-center">
           <h2 className="n3-title">{title}</h2>
@@ -34,7 +34,7 @@ export function Shell({
           {intro && (
             <RiseLines
               text={intro}
-              className="n3-intro mt-7 font-description font-light text-muted"
+              className="n3-intro mt-6 font-description font-light text-muted"
             />
           )}
         </FadeIn>
@@ -43,7 +43,7 @@ export function Shell({
             <RiseLines text={note} className="n3-intro font-description font-light" />
           </FadeIn>
         )}
-        <div className="n3-body">{children}</div>
+        <div className="mt-14 md:mt-16">{children}</div>
       </div>
     </section>
   );
