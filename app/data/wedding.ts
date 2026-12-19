@@ -70,7 +70,7 @@ export const events: WeddingEvent[] = [
     time: "5:30 p.m.",
     name: "Mata Ki Chowki & Chunri Rasm",
     description:
-      "An evening of devotional music and prayer as the families gather to seek Mata Rani’s blessings for the couple.",
+      "An evening of devotional music to seek Mata Rani's blessings for Rohit and Sophia.",
     venue: "Utsav",
     address: "5533 Westpark Drive, Charlotte, NC 28217",
     mapsQuery: "Utsav, 5533 Westpark Drive, Charlotte, NC 28217",
