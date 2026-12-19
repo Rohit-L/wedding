@@ -241,6 +241,44 @@ html:has(.n3) {
 @keyframes n3-fade {
   from { opacity: 0; }
 }
+/* The home page's opening as it scrolls away (`is-moving`, Opening.tsx):
+   the photograph falls behind the page (it moves at about three quarters of
+   the page's speed) and the names, the dates and the city go up ahead of it
+   and fade, like a title dissolving. Both follow the scroll position itself,
+   over the first screen's worth of scrolling, so there is no script and
+   nothing to lag; a browser without scroll-driven animations simply scrolls
+   the opening as it is. The photograph keeps its slow drawing nearer (on
+   `transform`); this moves it with `translate`, so the two add up. */
+@keyframes n3-behind {
+  to { translate: 0 25%; }
+}
+@keyframes n3-ahead {
+  55% { opacity: 0; }
+  to { opacity: 0; translate: 0 -30vh; }
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .n3-open.is-moving {
+      /* Nothing in it may be what a refreshed page is lined up by: the
+         photograph's own movement would leave the page a little way down. */
+      overflow-anchor: none;
+    }
+    .n3-open.is-moving > picture > img {
+      animation-name: n3-near, n3-behind;
+      animation-duration: 24s, auto;
+      animation-timing-function: ease-out, linear;
+      animation-fill-mode: both;
+      animation-timeline: auto, scroll(root block);
+      animation-range: normal, 0px 100lvh;
+    }
+    .n3-open.is-moving .n3-open-words {
+      animation: n3-ahead linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 100lvh;
+    }
+  }
+}
+
 /* The mark at the foot of the home page's opening (Opening.tsx): an arrow
    head pointing down, floating gently, that leads on to the rest of the
    page. It stands at the foot of the screen as it is first seen, which on a

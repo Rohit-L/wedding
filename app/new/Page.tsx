@@ -5,6 +5,7 @@ import { PenSvg, penTimeline } from "~/components/Pen";
 import { RsvpForm } from "~/components/RsvpForm";
 import { heroPen } from "~/data/heroPen";
 import { couple, events, faqs, rsvpDeadline, story, wedding, type WeddingEvent } from "~/data/wedding";
+import { PLACING } from "~/lib/glide";
 import { Depth, Lightbox, SHOTS } from "~/site/Gallery";
 import { Opening as PhotoOpening } from "~/site/Opening";
 import { Rise } from "~/site/Rise";
@@ -77,7 +78,10 @@ const LINKS = [
  * the window. On the home page (`over`) it lies over the top of the opening
  * photograph: clear, with white lettering, until the page is scrolled, then
  * the page's own white. Either way it slips away on the way down the page,
- * once the opening has gone by, and returns on the way up.
+ * once the opening has gone by, and returns on the way up. It also stays
+ * while the page is being taken to a section (a link in it followed, say):
+ * the section comes to rest just under it, so without it there would be a
+ * gap above the section.
  */
 function Nav({ over = false }: { over?: boolean }) {
   const bar = useRef<HTMLElement>(null);
@@ -86,12 +90,21 @@ function Nav({ over = false }: { over?: boolean }) {
   const [clear, setClear] = useState(over);
   useEffect(() => {
     let last = window.scrollY;
+    // Until when the page is being placed at a section (root.tsx says so,
+    // lib/glide.ts): long enough to cover the glide there.
+    let placedUntil = 0;
+    const onPlacing = () => {
+      placedUntil = performance.now() + 2500;
+      setAway(false);
+    };
     const onScroll = () => {
       const y = window.scrollY;
       if (over) setClear(y <= 16);
       // Until the opening has gone by, the bar stays where it is.
       const under = bar.current?.previousElementSibling;
-      const held = under instanceof HTMLElement && y <= under.offsetTop + under.offsetHeight;
+      const held =
+        performance.now() < placedUntil ||
+        (under instanceof HTMLElement && y <= under.offsetTop + under.offsetHeight);
       if (held) setAway(false);
       else if (y - last > 8) setAway(true);
       else if (last - y > 8) setAway(false);
@@ -101,7 +114,11 @@ function Nav({ over = false }: { over?: boolean }) {
     // The page may arrive already scrolled (a link to a section).
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener(PLACING, onPlacing);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener(PLACING, onPlacing);
+    };
   }, [over]);
   return (
     <header
@@ -402,8 +419,9 @@ export function NewPage({
   return (
     <div className="nw">
       {/* The home page's opening has a mark at its foot that leads on to
-          the rest of the page. */}
-      {opening === "photo" ? <PhotoOpening more="#main" /> : <SpreadOpening />}
+          the rest of the page, and its photograph falls behind the page as
+          it scrolls away. */}
+      {opening === "photo" ? <PhotoOpening more="#main" moving /> : <SpreadOpening />}
       <Nav over={opening === "photo"} />
       <main id="main">
         <Welcome />

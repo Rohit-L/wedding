@@ -33,8 +33,9 @@ html:has(.nw),
 html:has(.nw) body {
   background-color: #f6f1e6;
 }
+/* A section a link leads to comes to rest just under the bar. */
 html:has(.nw) {
-  scroll-padding-top: 4rem;
+  scroll-padding-top: calc(4rem + env(safe-area-inset-top));
 }
 
 .nw {
@@ -475,7 +476,14 @@ html:has(.nw) {
   --blue: #f3ecdd;
 }
 
-/* ── Questions ─────────────────────────────────────────────────────────── */
+/* ── Questions ─────────────────────────────────────────────────────────────
+   The last section: at least as tall as the window under the bar, so that a
+   link to it brings its top up to the bar as with the others, instead of
+   stopping short where the page ends. */
+.nw #questions {
+  min-height: calc(100vh - 4rem - env(safe-area-inset-top));
+  min-height: calc(100svh - 4rem - env(safe-area-inset-top));
+}
 .nw-qs {
   max-width: 44rem;
   margin: clamp(2.25rem, 4vw, 3.5rem) auto 0;

@@ -17,13 +17,17 @@ const PEN_FITS = heroPen.names === NAMES;
 
 export function Opening({
   more,
+  moving = false,
 }: {
   /** Where the rest of the page begins (e.g. "#main"). Given, a small mark
    * floats at the foot of the screen, pointing down, and leads there. */
   more?: string;
+  /** As the opening scrolls away, the photograph falls behind the page and
+   * the words go up ahead of it and fade (`.is-moving` in site.css). */
+  moving?: boolean;
 }) {
   return (
-    <section id="top" className="n3-open">
+    <section id="top" className={`n3-open ${moving ? "is-moving" : ""}`}>
       {/* The same photograph, placed the same way, as the sign-in page. */}
       <OpeningPhoto />
       <div className="n3-open-words">
