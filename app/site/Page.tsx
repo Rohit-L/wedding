@@ -212,7 +212,7 @@ function Weekend() {
               <p className="n3-label">Location</p>
               <p className="n3-title mt-2">{event.venue}</p>
               <p className="mt-1 text-[0.9375rem] opacity-70">{event.address}</p>
-              <a href={mapOf(event.mapsQuery)} {...outward} className="n3-label n3-link mt-4 inline-block">
+              <a href={event.mapsUrl ?? mapOf(event.mapsQuery)} {...outward} className="n3-label n3-link mt-4 inline-block">
                 Get Directions
               </a>
             </Rise>
@@ -260,7 +260,7 @@ function Logistics() {
                 )}
               </div>
               <p className="n3-label">
-                <a href={mapOf(event.mapsQuery)} {...outward} className="n3-link">
+                <a href={event.mapsUrl ?? mapOf(event.mapsQuery)} {...outward} className="n3-link">
                   Get Directions
                 </a>
               </p>
