@@ -7,14 +7,9 @@ export default [
   route("wedding.ics", "routes/calendar.ts"),
   // Where the home page reports that a guest has it open (the Visits tab).
   route("visit", "routes/visit.ts"),
-  // Other versions of the site, to compare with the home page: the home
-  // page as it was on 14 December 2026 (app/new), the site as a run of
-  // posters (app/new2), announced by running ribbons (app/new3), and with
-  // every part's name written large in the script (app/new4).
+  // Another version of the site, to compare with the home page: the home
+  // page as it was on 14 December 2026 (app/new).
   route("new", "routes/new.tsx"),
-  route("new2", "routes/new2.tsx"),
-  route("new3", "routes/new3.tsx"),
-  route("new4", "routes/new4.tsx"),
   // The couple's own page: who has answered (lib/hosts.server.ts).
   route("replies", "routes/replies.tsx"),
 ] satisfies RouteConfig;
