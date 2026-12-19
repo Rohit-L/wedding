@@ -4,12 +4,9 @@ import { FadeIn } from "./FadeIn";
 import { RiseLines } from "./RiseLines";
 import { Section } from "./Section";
 
-/** Quiet underlined link used beside each hotel and venue, over the photograph. */
+/** Quiet underlined link used beside each hotel and venue. */
 const LINK =
   "underline decoration-ink/50 underline-offset-4 transition-colors hover:decoration-ink";
-/** The same on cream, as the link under a day's place in Events. */
-const LINK_PLAIN =
-  "underline decoration-hairline underline-offset-4 transition-colors hover:text-accent";
 
 /**
  * One part of the section, laid out as a day is in Events (Schedule.tsx) and
@@ -44,18 +41,9 @@ function Part({ title, children }: { title: string; children?: string }) {
  * links on the right (under it on phones). It floats in as it is reached,
  * and the rule above it (and below the last) arrives with it.
  */
-function Row({
-  children,
-  className = "",
-  rule,
-}: {
-  children: ReactNode;
-  className?: string;
-  /** The colour of the rule above the row (and below the last). */
-  rule: string;
-}) {
+function Row({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <FadeIn className={`border-t py-6 last:border-b ${rule}`}>
+    <FadeIn className="border-t border-hairline/40 py-6 last:border-b">
       <div
         className={`grid items-baseline gap-x-8 gap-y-3 md:grid-cols-[minmax(0,1fr)_auto] ${className}`}
       >
@@ -65,31 +53,17 @@ function Row({
   );
 }
 
-/**
- * The photograph behind the section, and the light colours that go over it:
- * Castello Durini behind a dark wash, so the light text stays legible and the
- * section stays neutral. The wash is graded: dark at the top, where the photo
- * is pale haze, lighter over the fields, and dark again from the middle down,
- * where the hotels and venues are listed over the castle's roofs and
- * courtyard.
- */
-const OVER_PHOTO =
-  "relative isolate selection:bg-[rgb(238_231_231)] selection:text-black text-ink [--color-accent-soft:var(--color-page)] [--color-accent:var(--color-page)] [--color-border:var(--color-page)] [--color-ink:var(--color-page)] [--color-muted:var(--color-page)] before:absolute before:inset-0 before:-z-20 before:bg-cover before:bg-center before:bg-[url('/images/castello%20durini.webp')] before:content-[''] after:absolute after:inset-0 after:-z-10 after:bg-[linear-gradient(to_bottom,rgb(0_0_0/0.66),rgb(0_0_0/0.56)_28%,rgb(0_0_0/0.66)_52%,rgb(0_0_0/0.62))] after:content-['']";
-
-/**
- * `plain` sets the section on the page's own cream, in ink, as the other
- * sections that inform are (Events, FAQ), without the photograph behind it.
- */
-export function Travel({ plain = false }: { plain?: boolean }) {
-  // Over the photograph the rules are faint and light; on cream they are the
-  // page's own, as between a day's events.
-  const rule = plain ? "border-hairline" : "border-hairline/40";
-  const link = plain ? LINK_PLAIN : LINK;
+export function Travel() {
   return (
     <Section
       id="logistics"
       title="Logistics"
-      className={plain ? "" : OVER_PHOTO}
+      // Castello Durini photo behind a dark wash so the light text stays
+      // legible and the section stays neutral. The wash is graded: dark at
+      // the top, where the photo is pale haze, lighter over the fields, and
+      // dark again from the middle down, where the hotels and venues are
+      // listed over the castle's roofs and courtyard.
+      className="relative isolate selection:bg-[rgb(238_231_231)] selection:text-black text-ink [--color-accent-soft:var(--color-page)] [--color-accent:var(--color-page)] [--color-border:var(--color-page)] [--color-ink:var(--color-page)] [--color-muted:var(--color-page)] before:absolute before:inset-0 before:-z-20 before:bg-cover before:bg-center before:bg-[url('/images/castello%20durini.webp')] before:content-[''] after:absolute after:inset-0 after:-z-10 after:bg-[linear-gradient(to_bottom,rgb(0_0_0/0.66),rgb(0_0_0/0.56)_28%,rgb(0_0_0/0.66)_52%,rgb(0_0_0/0.62))] after:content-['']"
     >
       <div className="mx-auto max-w-5xl space-y-24 md:space-y-32">
         <Part title="Travel">
@@ -102,13 +76,13 @@ export function Travel({ plain = false }: { plain?: boolean }) {
           </Part>
           <div className="mt-14">
             {hotels.map((hotel) => (
-              <Row key={hotel.name} rule={rule}>
+              <Row key={hotel.name}>
                 <div>
                   <h4 className="item-title">{hotel.name}</h4>
                   <p className="body-text mt-2 font-description font-light text-muted">{hotel.address}</p>
                 </div>
                 <p className="eyebrow flex gap-7">
-                  <a href={hotel.website} target="_blank" rel="noreferrer" className={link}>
+                  <a href={hotel.website} target="_blank" rel="noreferrer" className={LINK}>
                     Website
                   </a>
                   <a
@@ -118,7 +92,7 @@ export function Travel({ plain = false }: { plain?: boolean }) {
                     }
                     target="_blank"
                     rel="noreferrer"
-                    className={link}
+                    className={LINK}
                   >
                     Map
                   </a>
@@ -135,7 +109,7 @@ export function Travel({ plain = false }: { plain?: boolean }) {
               // The link sits level with the venue's name, not with the day
               // above it (where a browser doesn't know `last baseline`, it
               // stays level with the day).
-              <Row key={venue.name} rule={rule} className="md:[align-items:last_baseline]">
+              <Row key={venue.name} className="md:[align-items:last_baseline]">
                 <div>
                   <p className="eyebrow">{venue.day}</p>
                   <h4 className="item-title mt-2">{venue.name}</h4>
@@ -145,7 +119,7 @@ export function Travel({ plain = false }: { plain?: boolean }) {
                     href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(venue.mapsQuery)}`}
                     target="_blank"
                     rel="noreferrer"
-                    className={link}
+                    className={LINK}
                   >
                     Get Directions
                   </a>

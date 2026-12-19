@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { data, useSearchParams } from "react-router";
+import { data } from "react-router";
 import type { ShouldRevalidateFunctionArgs } from "react-router";
 
 import type { Route } from "./+types/home";
@@ -7,7 +7,6 @@ import type { Route } from "./+types/home";
 import { Closing } from "~/components/Closing";
 import { Faq } from "~/components/Faq";
 import { Hero } from "~/components/Hero";
-import { LogisticsSwitcher, logisticsVersion } from "~/components/logistics";
 import { OurStoryScroll } from "~/components/OurStoryScroll";
 import { PhotoBand } from "~/components/PhotoBand";
 import { Registry } from "~/components/Registry";
@@ -151,20 +150,13 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   lastLoaded ??= { showRegistry };
   useVisitSignal();
   useSectionInAddress();
-  // Another way of showing the Logistics section, to compare:
-  // /?logistics=band shows it in place of the home page's own, with a bar
-  // for switching between the two (components/logistics). Guests, who arrive
-  // without that in the address, get the page as it was.
-  const [search] = useSearchParams();
-  const askedLogistics = search.get("logistics");
-  const OtherLogistics = logisticsVersion(askedLogistics);
   return (
     <>
       <SiteNav showRegistry={showRegistry} />
       <main id="main">
         <Hero />
         <Schedule />
-        {OtherLogistics ? <OtherLogistics /> : <Travel />}
+        <Travel />
         <Rsvp />
         <PhotoBand
           src="/images/terrace_steps.webp"
@@ -180,7 +172,6 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         <Faq />
         <Closing />
       </main>
-      {askedLogistics !== null && <LogisticsSwitcher asked={askedLogistics} />}
     </>
   );
 }
