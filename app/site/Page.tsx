@@ -41,52 +41,6 @@ const withoutYear = (date: string) => date.replace(/,\s*\d{4}$/, "");
 
 type Photo = { src: string; at?: string };
 
-/** The wall the page opens on: four columns (two on a phone), each with
- * where it starts and how fast it moves against the page (down is positive).
- * The photographs are there to be looked past, so they carry no descriptions. */
-const WALL: { start: string; pace: number; photos: (Photo & { ratio: string })[] }[] = [
-  {
-    start: "-9vh",
-    pace: -0.14,
-    photos: [
-      { src: `${PHOTOS}/014.webp`, ratio: "3 / 4" },
-      { src: `${PHOTOS}/061.webp`, ratio: "4 / 5" },
-      { src: `${PHOTOS}/103.webp`, ratio: "3 / 4" },
-      { src: `${PHOTOS}/069.webp`, ratio: "3 / 4" },
-    ],
-  },
-  {
-    start: "-30vh",
-    pace: 0.12,
-    photos: [
-      { src: `${PHOTOS}/030.webp`, ratio: "4 / 5" },
-      { src: `${PHOTOS}/066.webp`, ratio: "3 / 4" },
-      { src: `${PHOTOS}/110.webp`, ratio: "4 / 5" },
-      { src: `${PHOTOS}/117.webp`, ratio: "3 / 4" },
-    ],
-  },
-  {
-    start: "-4vh",
-    pace: -0.22,
-    photos: [
-      { src: `${PHOTOS}/020.webp`, ratio: "3 / 4" },
-      { src: `${PHOTOS}/082.webp`, ratio: "4 / 5" },
-      { src: `${PHOTOS}/121.webp`, ratio: "3 / 4" },
-      { src: `${PHOTOS}/062.webp`, ratio: "3 / 4" },
-    ],
-  },
-  {
-    start: "-22vh",
-    pace: 0.07,
-    photos: [
-      { src: `${PHOTOS}/073.webp`, ratio: "4 / 5" },
-      { src: `${PHOTOS}/055.webp`, ratio: "3 / 4" },
-      { src: `${PHOTOS}/126.webp`, ratio: "4 / 5" },
-      { src: `${PHOTOS}/105.webp`, ratio: "3 / 4" },
-    ],
-  },
-];
-
 /** The photograph beside each evening, by the event's id. */
 const EVENT_PHOTOS: Record<string, Photo> = {
   friday: { src: `${PHOTOS}/077.webp`, at: "50% 30%" },
@@ -183,41 +137,16 @@ const NAMES = `${couple.partnerOne} & ${couple.partnerTwo}`;
 const PEN_FITS = heroPen.names === NAMES;
 
 function Opening() {
-  const wall = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = wall.current;
-    if (!el) return;
-    // How far the page has moved, for as long as the wall is on screen.
-    const update = () => {
-      el.style.setProperty("--y", `${Math.min(window.scrollY, window.innerHeight * 1.2)}px`);
-    };
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
-  }, []);
   return (
     <section id="top" className="n3-open">
-      <div ref={wall} aria-hidden className="n3-wall">
-        {WALL.map((column, i) => (
-          <div
-            key={i}
-            className="n3-col"
-            style={{ "--start": column.start, "--pace": column.pace } as CSSProperties}
-          >
-            {column.photos.map((photo) => (
-              <img
-                key={photo.src}
-                src={photo.src}
-                alt=""
-                decoding="async"
-                style={{ aspectRatio: photo.ratio }}
-              />
-            ))}
-          </div>
-        ))}
-      </div>
-      <div className="n3-card">
-        <p className="n3-card-words n3-label">{invitation.before}</p>
+      {/* One wide photograph, filling the screen; a screen held upright gets
+          a tall cut of the same one, so the two of them are as sharp there. */}
+      <picture>
+        <source media="(max-aspect-ratio: 1/1)" srcSet="/images/opening-tall.webp" />
+        <img src="/images/opening.webp" alt="" decoding="async" fetchPriority="high" />
+      </picture>
+      <div className="n3-open-words">
+        <p className="n3-label">{invitation.before}</p>
         <h1 aria-label={NAMES} className="n3-names">
           <span className="relative flex items-center justify-center gap-[0.25em] font-heroInitial font-normal">
             <span aria-hidden className={PEN_FITS ? "invisible" : undefined}>
@@ -232,7 +161,7 @@ function Opening() {
             {PEN_FITS && <PenSvg id="n3-names-pen" pen={heroPen} timeline={NAMES_PEN} />}
           </span>
         </h1>
-        <div className="n3-card-date">
+        <div className="n3-open-rest">
           <p className="n3-label flex flex-col items-center gap-1">
             {invitation.after.map((line) => (
               <span key={line}>{line}</span>

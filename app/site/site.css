@@ -3,9 +3,8 @@
    and in app/site/Page.tsx. Every rule is scoped to `.n3`.
 
    The idea: daylight. A warm white page with lettering in deep blue, and
-   the couple's engagement photographs. It opens on a wall of them, in
-   columns that drift past one another as the page moves, with the
-   invitation on a plain card in the middle. Each evening is then a spread:
+   the couple's engagement photographs. It opens on one of them filling the
+   screen, with the invitation written over it. Each evening is then a spread:
    its photograph held on one side while its details pass on the other.
    ────────────────────────────────────────────────────────────────────────── */
 
@@ -162,92 +161,111 @@ html:has(.n3) {
 }
 
 /* ── The opening ───────────────────────────────────────────────────────────
-   A wall of photographs in columns. Each column starts a little higher or
-   lower than its neighbour and moves at its own pace as the page is
-   scrolled, some up and some down (Page.tsx sets `--y`, how far the page has
-   moved). The names are on a plain card laid over the middle of the wall. */
+   One photograph filling the screen, drawing slowly nearer: the two of them
+   on the bridge, with the invitation in white over the dark of the trees.
+   A screen held upright has the words above them; a wide one has the words
+   to their left, where there is room whatever the window's shape. */
 .n3-open {
   position: relative;
+  display: flex;
   height: 100vh;
   height: 100lvh;
-  min-height: 36rem;
+  min-height: 34rem;
+  flex-direction: column;
+  align-items: center;
   overflow: hidden;
+  padding: calc(env(safe-area-inset-top) + clamp(5rem, 11.5vh, 8rem)) 1.25rem 0;
+  background: #1c241b;
+  color: #fff;
+  text-align: center;
 }
-.n3-wall {
+.n3-open > picture > img {
   position: absolute;
   inset: 0;
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.5rem;
-  padding-inline: 0.5rem;
-}
-.n3-col {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  transform: translate3d(0, calc(var(--start) + var(--y, 0px) * var(--pace)), 0);
-  will-change: transform;
-}
-/* Phones: two columns across. The third and fourth columns sit under the
-   first and second and move with them, so each side is one long column. */
-.n3-col:nth-child(3) {
-  --start: -9vh !important;
-  --pace: -0.14 !important;
-}
-.n3-col:nth-child(4) {
-  --start: -30vh !important;
-  --pace: 0.12 !important;
-}
-.n3-col img {
-  display: block;
   width: 100%;
+  height: 100%;
   object-fit: cover;
-  background: var(--pale);
+  /* Where the tall cut is taller than the screen, most of what is lost is
+     above them: they keep their feet, and the words keep their room. */
+  object-position: 50% 75%;
+  animation: n3-near 24s ease-out both;
 }
-@media (min-width: 800px) {
-  .n3-wall {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0.9rem;
-    padding-inline: 0.9rem;
-  }
-  .n3-col {
-    gap: 0.9rem;
-  }
-  .n3-col:nth-child(3) {
-    --start: -4vh !important;
-    --pace: -0.22 !important;
-  }
-  .n3-col:nth-child(4) {
-    --start: -22vh !important;
-    --pace: 0.07 !important;
-  }
+@keyframes n3-near {
+  from { transform: scale(1.1); }
+  to { transform: scale(1); }
 }
-.n3-card {
+/* Darker where the words are; the two of them are left as they were taken. */
+.n3-open::after {
+  content: "";
   position: absolute;
-  left: 50%;
-  top: 52%;
-  width: min(90vw, 46rem);
-  translate: -50% -50%;
-  padding: clamp(2.25rem, 5vw, 4rem) clamp(1rem, 4vw, 3.5rem);
-  background: var(--page);
-  text-align: center;
+  inset: 0;
+  background: linear-gradient(to bottom, rgb(10 16 10 / 0.55), rgb(10 16 10 / 0.42) 40%, rgb(10 16 10 / 0) 62%);
+}
+.n3-open-words {
+  position: relative;
+  z-index: 1;
+  text-shadow: 0 1px 18px rgb(0 0 0 / 0.45);
+}
+.n3-open-words .n3-label {
+  font-weight: 400;
+  opacity: 1;
 }
 .n3-names {
   display: flex;
   justify-content: center;
+  margin-top: 0.5rem;
   white-space: nowrap;
-  font-size: clamp(2.3rem, 10.5vw, 5.75rem);
+  font-size: clamp(2.6rem, 12.5vw, 6.5rem);
   line-height: 1.2;
 }
-.n3-card-words {
-  margin-bottom: 0.75rem;
-}
-.n3-card-date {
-  margin-top: 1rem;
+.n3-open-rest {
+  margin-top: 0.75rem;
   animation: n3-fade 1.8s ease 2.8s both;
 }
 @keyframes n3-fade {
   from { opacity: 0; }
+}
+/* A short upright screen (a small phone): everything a little closer. */
+@media (max-aspect-ratio: 1/1) and (max-height: 700px) {
+  .n3-open {
+    padding-top: calc(env(safe-area-inset-top) + 4.5rem);
+  }
+  .n3-names {
+    font-size: 11vw;
+  }
+  .n3-open-rest > p + p {
+    margin-top: 0.75rem;
+  }
+}
+@media (min-aspect-ratio: 1/1) {
+  .n3-open {
+    min-height: 22rem;
+    align-items: flex-start;
+    justify-content: center;
+    /* A little above the middle, and clear of the bar. */
+    padding: calc(env(safe-area-inset-top) + 3.5rem) 0 14vh;
+  }
+  .n3-open > picture > img {
+    object-position: 50% 100%;
+  }
+  .n3-open::after {
+    background: linear-gradient(to right, rgb(10 16 10 / 0.62), rgb(10 16 10 / 0.45) 34%, rgb(10 16 10 / 0) 60%);
+  }
+  .n3-open-words {
+    width: 50%;
+    padding-inline: 1.25rem;
+  }
+  .n3-names {
+    font-size: clamp(2.2rem, 5.9vw, 6.75rem);
+  }
+}
+@media (min-aspect-ratio: 1/1) and (min-width: 1000px) {
+  .n3-open-words .n3-label {
+    font-size: 0.8125rem;
+  }
+  .n3-open-rest {
+    margin-top: 1.25rem;
+  }
 }
 
 /* ── Sections ──────────────────────────────────────────────────────────── */
@@ -407,10 +425,8 @@ html:has(.n3) {
     transform: none;
     transition: none;
   }
-  .n3-col {
-    transform: translate3d(0, var(--start), 0);
-  }
-  .n3-card-date {
+  .n3-open > picture > img,
+  .n3-open-rest {
     animation: none;
   }
 }
