@@ -29,13 +29,6 @@ export const wedding = {
   city: "Charlotte, North Carolina",
 } as const;
 
-/** The opening card's words, around the names: the invitation itself. */
-export const invitation = {
-  before: "Together with their families,",
-  after: ["request the pleasure of your company", "at their wedding celebrations."],
-  hosts: "The Lalchandani and Zheng Families",
-} as const;
-
 /**
  * Full-bleed background photo for the email gate (`/enter`), e.g.
  * `/images/enter.jpg` (drop the file in `public/images/`). Leave empty for

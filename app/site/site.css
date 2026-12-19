@@ -4,8 +4,8 @@
 
    The idea: daylight. A warm white page with lettering in deep blue, and
    the couple's engagement photographs. It opens on one of them filling the
-   screen, with the invitation written over it. Each evening is then a spread:
-   its photograph held on one side while its details pass on the other.
+   screen, with their names written over it. The sections after it are
+   words on the plain page.
    ────────────────────────────────────────────────────────────────────────── */
 
 @font-face {
@@ -162,9 +162,10 @@ html:has(.n3) {
 
 /* ── The opening ───────────────────────────────────────────────────────────
    One photograph filling the screen, drawing slowly nearer: the two of them
-   on the bridge, with the invitation in white over the dark of the trees.
-   A screen held upright has the words above them; a wide one has the words
-   to their left, where there is room whatever the window's shape. */
+   on the bridge, with their names, the dates and the city in white over the
+   dark of the trees. A screen held upright has the words above them; a wide
+   one has the words to their left, where there is room whatever the
+   window's shape. */
 .n3-open {
   position: relative;
   display: flex;
@@ -174,7 +175,7 @@ html:has(.n3) {
   flex-direction: column;
   align-items: center;
   overflow: hidden;
-  padding: calc(env(safe-area-inset-top) + clamp(5rem, 11.5vh, 8rem)) 1.25rem 0;
+  padding: calc(env(safe-area-inset-top) + clamp(5.5rem, 17vh, 11rem)) 1.25rem 0;
   background: #1c241b;
   color: #fff;
   text-align: center;
@@ -233,9 +234,6 @@ html:has(.n3) {
   .n3-names {
     font-size: 11vw;
   }
-  .n3-open-rest > p + p {
-    margin-top: 0.75rem;
-  }
 }
 @media (min-aspect-ratio: 1/1) {
   .n3-open {
@@ -289,34 +287,14 @@ html:has(.n3) {
   object-fit: cover;
 }
 
-/* ── A day: a spread ───────────────────────────────────────────────────────
-   Wide screens: the evening's photograph stays put on one side (the side
-   alternates) while its details pass on the other. Phones: photograph, then
-   details. */
-.n3-day {
-  display: grid;
-  gap: 2.5rem clamp(2.5rem, 6vw, 6rem);
-  max-width: 88rem;
-  margin-inline: auto;
-  padding: clamp(3rem, 7vw, 6rem) var(--pad);
-}
-.n3-day-photo {
-  aspect-ratio: 4 / 5;
-}
-@media (min-width: 900px) {
-  .n3-day {
-    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
-    align-items: start;
-  }
-  .n3-day-photo {
-    position: sticky;
-    top: 9vh;
-    aspect-ratio: auto;
-    height: 82vh;
-  }
-  .n3-day.is-flipped .n3-day-photo {
-    order: 2;
-  }
+/* ── An evening ────────────────────────────────────────────────────────────
+   No photograph: the day, the place and the attire on the left, and the
+   evening's name, what it is and its running order beside them. A rule
+   stands between one evening and the next. */
+.n3-evening {
+  margin-top: clamp(3.5rem, 7vw, 6rem);
+  padding-top: clamp(3.5rem, 7vw, 6rem);
+  border-top: 1px solid var(--line);
 }
 .n3-events > li {
   padding-block: 1.4rem;

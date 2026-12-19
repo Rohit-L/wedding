@@ -19,7 +19,6 @@ import {
   eventNotes,
   events,
   faqs,
-  invitation,
   rsvpDeadline,
   story,
   venmoHandle,
@@ -38,14 +37,6 @@ const mapOf = (query: string) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 /** "April 30, 2027" as "April 30". */
 const withoutYear = (date: string) => date.replace(/,\s*\d{4}$/, "");
-
-type Photo = { src: string; at?: string };
-
-/** The photograph beside each evening, by the event's id. */
-const EVENT_PHOTOS: Record<string, Photo> = {
-  friday: { src: `${PHOTOS}/077.webp`, at: "50% 30%" },
-  saturday: { src: `${PHOTOS}/136.webp`, at: "50% 35%" },
-};
 
 /** Marks its element `n3-in` the first time it comes into view. */
 function Rise({
@@ -146,7 +137,6 @@ function Opening() {
         <img src="/images/opening.webp" alt="" decoding="async" fetchPriority="high" />
       </picture>
       <div className="n3-open-words">
-        <p className="n3-label">{invitation.before}</p>
         <h1 aria-label={NAMES} className="n3-names">
           <span className="relative flex items-center justify-center gap-[0.25em] font-heroInitial font-normal">
             <span aria-hidden className={PEN_FITS ? "invisible" : undefined}>
@@ -161,18 +151,10 @@ function Opening() {
             {PEN_FITS && <PenSvg id="n3-names-pen" pen={heroPen} timeline={NAMES_PEN} />}
           </span>
         </h1>
-        <div className="n3-open-rest">
-          <p className="n3-label flex flex-col items-center gap-1">
-            {invitation.after.map((line) => (
-              <span key={line}>{line}</span>
-            ))}
-          </p>
-          <p className="n3-label mt-5 flex flex-col items-center gap-1">
-            <span>{wedding.dateLong}</span>
-            <span>{wedding.city}</span>
-          </p>
-          <p className="n3-label mt-5">{invitation.hosts}</p>
-        </div>
+        <p className="n3-open-rest n3-label flex flex-col items-center gap-1">
+          <span>{wedding.dateLong}</span>
+          <span>{wedding.city}</span>
+        </p>
       </div>
     </section>
   );
@@ -182,9 +164,9 @@ function Opening() {
 
 function Weekend() {
   return (
-    <section id="events">
-      <div className="n3-sec pb-0">
-        <div className="n3-wrap grid gap-x-16 gap-y-8 md:grid-cols-2 md:items-end">
+    <section id="events" className="n3-sec">
+      <div className="n3-wrap">
+        <div className="grid gap-x-16 gap-y-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:items-end lg:gap-x-20">
           <Rise>
             <p className="n3-label">Events</p>
             <h2 className="n3-display mt-4">The weekend</h2>
@@ -193,67 +175,70 @@ function Weekend() {
             Two evenings of celebration in Charlotte. {eventNotes.join(" ")}
           </Rise>
         </div>
-      </div>
 
-      {events.map((event, i) => {
-        const photo = EVENT_PHOTOS[event.id];
-        return (
-          <article key={event.id} id={event.id} className={`n3-day ${i % 2 ? "is-flipped" : ""}`}>
-            {photo && (
-              <div className="n3-photo n3-day-photo">
-                <img
-                  src={photo.src}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  style={{ objectPosition: photo.at }}
-                />
-              </div>
-            )}
+        {events.map((event) => (
+          // On a phone an evening reads day, name, what it is, running order,
+          // place, attire. From md up the day, the place and the attire sit
+          // in the left column, and the evening's name, what it is and its
+          // running order beside them; the last row takes up the slack, so
+          // the place and the attire stay together when the right is longer.
+          <article
+            key={event.id}
+            id={event.id}
+            className="n3-evening grid gap-x-16 gap-y-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:grid-rows-[auto_auto_1fr] lg:gap-x-20"
+          >
+            {/* Left, top: the day, then its date and hours. */}
+            <Rise className="md:col-start-1 md:row-start-1">
+              <h3 className="n3-display">{event.day}</h3>
+              <p className="n3-label mt-4">
+                {event.date} · {event.time}
+              </p>
+            </Rise>
 
-            <div>
-              <Rise>
-                <p className="n3-label">
-                  {event.day}, {event.date}
-                </p>
-                <h3 className="n3-event mt-3">{event.name}</h3>
-                <p className="n3-body mt-6 max-w-[54ch]">{event.description}</p>
+            {/* Right, top: the evening's name. */}
+            <Rise className="md:col-start-2 md:row-start-1" delay={0.08}>
+              <h4 className="n3-event">{event.name}</h4>
+            </Rise>
+
+            {/* Right: what it is, and its running order. */}
+            <div className="md:col-start-2 md:row-span-2 md:row-start-2">
+              <Rise as="p" className="n3-body max-w-[54ch]">
+                {event.description}
               </Rise>
-
-              <Rise className="mt-9 grid gap-8 sm:grid-cols-2" delay={0.1}>
-                <div className="sm:col-span-2">
-                  <p className="n3-label">Where</p>
-                  <p className="n3-title mt-2">{event.venue}</p>
-                  <p className="mt-1 text-[0.9375rem] opacity-70">{event.address}</p>
-                  <a href={mapOf(event.mapsQuery)} {...outward} className="n3-label n3-link mt-4 inline-block">
-                    Get Directions
-                  </a>
-                </div>
-                <div>
-                  <p className="n3-label">When</p>
-                  <p className="n3-title mt-2">{event.time}</p>
-                </div>
-                <div>
-                  <p className="n3-label">Attire</p>
-                  <p className="n3-title mt-2">{event.dressCode}</p>
-                  {event.dressNote && (
-                    <p className="mt-1 text-[0.9375rem] opacity-70">{event.dressNote}</p>
-                  )}
-                </div>
+              <Rise as="p" className="n3-label mt-9">
+                Schedule
               </Rise>
-
-              <ol className="n3-events mt-10">
+              <ol className="n3-events mt-3">
                 {event.schedule.map((item, j) => (
                   <Rise as="li" key={item.time} delay={0.05 + j * 0.06}>
-                    <p className="n3-label">{item.time}</p>
-                    <h4 className="n3-title mt-1">{item.what}</h4>
+                    <h5 className="n3-title">{item.what}</h5>
+                    <p className="n3-label mt-2">{item.time}</p>
                   </Rise>
                 ))}
               </ol>
             </div>
+
+            {/* Left: the place. */}
+            <Rise className="md:col-start-1 md:row-start-2">
+              <p className="n3-label">Location</p>
+              <p className="n3-title mt-2">{event.venue}</p>
+              <p className="mt-1 text-[0.9375rem] opacity-70">{event.address}</p>
+              <a href={mapOf(event.mapsQuery)} {...outward} className="n3-label n3-link mt-4 inline-block">
+                Get Directions
+              </a>
+            </Rise>
+
+            {/* Left, below the place: what to wear. */}
+            <Rise className="md:col-start-1 md:row-start-3 md:self-start">
+              <p className="n3-label">Attire</p>
+              <p className="n3-title mt-2">{event.dressCode}</p>
+              {event.dressNote && (
+                <p className="mt-1 text-[0.9375rem] opacity-70">{event.dressNote}</p>
+              )}
+            </Rise>
           </article>
-        );
-      })}
+        ))}
+      </div>
     </section>
   );
 }

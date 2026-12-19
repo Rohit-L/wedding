@@ -26,8 +26,6 @@ photographs are the engagement photos in `public/images/engagement`.
 All content lives in one place — edit [`app/data/wedding.ts`](app/data/wedding.ts):
 
 - **Couple & date** — names, hashtag, the dates (they drive the countdown), city.
-- **The invitation's words** — `invitation`, shown around the names on the
-  opening card.
 - **Email gate photo** — `lockScreenImage`, shown behind the `/enter`
   screen. Defaults to `/images/enter.jpg` — drop a photo at that path in
   `public/images/` and it's picked up automatically; falls back to a
