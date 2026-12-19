@@ -15,8 +15,9 @@ second design of the same content, to compare with it, is at `/new`
 is travelled from left to right instead of down the page, a fourth at
 `/new3` ([`app/new3`](app/new3)), a white page with black lettering, a
 fifth at `/new4` ([`app/new4`](app/new4)), blush and wine with more of it
-moving, and a sixth at `/new5` ([`app/new5`](app/new5)), marigold and black,
-opening on a title page that the rest comes up over. Its
+moving, a sixth at `/new5` ([`app/new5`](app/new5)), marigold and black,
+opening on a title page that the rest comes up over, and a seventh at
+`/new6` ([`app/new6`](app/new6)), an evening page in midnight blue. Its
 photographs are the engagement photos in `public/images/engagement`.
 
 ## Still to set

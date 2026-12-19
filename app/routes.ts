@@ -13,6 +13,8 @@ export default [
   route("new4", "routes/new4.tsx"),
   // Another: marigold and black, a title page the rest comes up over.
   route("new5", "routes/new5.tsx"),
+  // Another: an evening page, midnight blue with ivory lettering.
+  route("new6", "routes/new6.tsx"),
   // The wedding as a calendar entry, for the "Add to calendar" links.
   route("wedding.ics", "routes/calendar.ts"),
   // Where the home page reports that a guest has it open (the Visits tab).
