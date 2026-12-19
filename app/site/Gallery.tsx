@@ -77,6 +77,49 @@ export function Lightbox({
   const press = useRef<{ x: number; y: number } | null>(null);
   const swiped = useRef(0);
 
+  // Going from one photograph to the next, the one before stays where it is
+  // until the new one has arrived, and then the two cross: the new one comes
+  // in as the old one goes. `ready` is whether this one has arrived;
+  // `leaving` is the one before, while it is still there.
+  const [was, setWas] = useState(index);
+  const [leaving, setLeaving] = useState<Photo | null>(null);
+  const [ready, setReady] = useState(false);
+  if (was !== index) {
+    // Only a photograph that was itself seen is kept: moving on again before
+    // one has arrived leaves the last one seen in place.
+    if (ready) setLeaving(SHOTS[was]);
+    setWas(index);
+    setReady(false);
+  }
+  const arrived = useCallback((el: HTMLImageElement | null) => {
+    // One the browser already has may have arrived before React is told.
+    if (el?.complete && el.naturalWidth) setReady(true);
+  }, []);
+  useEffect(() => {
+    if (!ready || !leaving) return;
+    const timer = window.setTimeout(() => setLeaving(null), 500);
+    return () => window.clearTimeout(timer);
+  }, [ready, leaving]);
+  // The photographs either side are asked for ahead of time, so that Next
+  // and Previous have them to hand.
+  useEffect(() => {
+    for (const by of [1, -1]) {
+      new Image().src = SHOTS[(index + by + SHOTS.length) % SHOTS.length].src;
+    }
+  }, [index]);
+
+  // Closing, it fades away and is then taken down.
+  const [closing, setClosing] = useState(false);
+  const leave = useCallback(() => {
+    if (still()) onClose();
+    else setClosing(true);
+  }, [onClose]);
+  useEffect(() => {
+    if (!closing) return;
+    const timer = window.setTimeout(onClose, 240);
+    return () => window.clearTimeout(timer);
+  }, [closing, onClose]);
+
   // While it is open the page behind can't scroll, and the photograph that
   // was chosen gets the keyboard back when it closes.
   useEffect(() => {
@@ -96,17 +139,17 @@ export function Lightbox({
   }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") leave();
       else if (e.key === "ArrowRight") onMove(1);
       else if (e.key === "ArrowLeft") onMove(-1);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose, onMove]);
+  }, [leave, onMove]);
 
   return (
     <div
-      className="n3-light"
+      className={`n3-light ${closing ? "is-closing" : ""}`}
       role="dialog"
       aria-modal="true"
       aria-label={`Photograph ${index + 1} of ${SHOTS.length}`}
@@ -125,7 +168,7 @@ export function Lightbox({
           onMove(dx < 0 ? 1 : -1);
         } else if (dy > 90 && dy > Math.abs(dx) * 1.5) {
           swiped.current = Date.now();
-          onClose();
+          leave();
         }
       }}
     >
@@ -133,7 +176,7 @@ export function Lightbox({
         <p className="n3-label [font-variant-numeric:lining-nums]">
           {index + 1} / {SHOTS.length}
         </p>
-        <button ref={close} type="button" className="n3-label" onClick={onClose}>
+        <button ref={close} type="button" className="n3-label" onClick={leave}>
           Close
         </button>
       </div>
@@ -141,10 +184,32 @@ export function Lightbox({
         className="n3-light-stage"
         onClick={(e) => {
           // Beside the photograph, not on it, and not at the end of a swipe.
-          if (e.target === e.currentTarget && Date.now() - swiped.current > 400) onClose();
+          if ((e.target as HTMLElement).tagName !== "IMG" && Date.now() - swiped.current > 400) {
+            leave();
+          }
         }}
       >
-        <img key={photo.src} src={photo.src} alt={photo.alt} draggable={false} />
+        <div className="n3-light-frame">
+          {leaving && (
+            <img
+              key={leaving.src}
+              src={leaving.src}
+              alt=""
+              aria-hidden
+              className={`is-old ${ready ? "is-out" : ""}`}
+              draggable={false}
+            />
+          )}
+          <img
+            key={photo.src}
+            ref={arrived}
+            src={photo.src}
+            alt={photo.alt}
+            className={ready ? "is-in" : ""}
+            onLoad={() => setReady(true)}
+            draggable={false}
+          />
+        </div>
       </div>
       <div className="n3-light-bar">
         <button type="button" className="n3-label" onClick={() => onMove(-1)}>
@@ -213,7 +278,24 @@ export function Depth({
   const count = photos.length;
   const reach = tall ? 4 : 2;
   const [front, setFront] = useState(0);
-  // The photographs fetched so far: those near the front.
+  // The photographs fetched so far: those near the front. None is asked for
+  // until the row is within a screen of being seen (`near`), so that a row
+  // far down a page does not hold up what the page opens on.
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const close = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setNear(true);
+        close.disconnect();
+      },
+      { rootMargin: "100% 0px" },
+    );
+    close.observe(el);
+    return () => close.disconnect();
+  }, []);
   const [fetched, setFetched] = useState<number[]>(() => nearby(0, count, reach));
   useEffect(() => {
     setFetched((now) => {
@@ -482,7 +564,7 @@ export function Depth({
                   else move.current?.to(i);
                 }}
               >
-                {fetched.includes(i) && (
+                {near && fetched.includes(i) && (
                   <img
                     src={photo.src}
                     srcSet={tall && photo.small ? `${photo.small} 400w, ${photo.src} 1067w` : undefined}

@@ -88,6 +88,11 @@ function Nav({ over = false }: { over?: boolean }) {
   const [away, setAway] = useState(false);
   // Clear while the page is at its top (the home page only).
   const [clear, setClear] = useState(over);
+  // Not yet set for where the page actually is. A page that opens already
+  // scrolled (reloaded part-way down, say) arrives with the bar clear, as at
+  // the top; it is then put right at once, without the fade, which over the
+  // paper would show as a grey smear and white words.
+  const [settled, setSettled] = useState(false);
   useEffect(() => {
     let last = window.scrollY;
     // Until when the page is being placed at a section (root.tsx says so,
@@ -113,9 +118,15 @@ function Nav({ over = false }: { over?: boolean }) {
     };
     // The page may arrive already scrolled (a link to a section).
     onScroll();
+    // Two frames on, so that the first setting is painted before the bar's
+    // changes are allowed to fade again.
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => setSettled(true));
+    });
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener(PLACING, onPlacing);
     return () => {
+      cancelAnimationFrame(frame);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener(PLACING, onPlacing);
     };
@@ -123,7 +134,7 @@ function Nav({ over = false }: { over?: boolean }) {
   return (
     <header
       ref={bar}
-      className={`nw-nav ${over ? "is-over" : ""} ${clear ? "is-clear" : ""} ${away ? "is-away" : ""}`}
+      className={`nw-nav ${over ? "is-over" : ""} ${clear ? "is-clear" : ""} ${away ? "is-away" : ""} ${settled ? "" : "is-still"}`}
     >
       <Link to="#top" aria-label="Back to the top" className="nw-mark">
         S <span className="text-[0.8em]">&amp;</span> R

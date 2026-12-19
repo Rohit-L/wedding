@@ -293,6 +293,12 @@ html:has(.nw) {
 .nw-nav.is-clear::before {
   opacity: 1;
 }
+/* Until it has been set for where the page is (Page.tsx), nothing about it
+   fades: a page that opens already scrolled gets the solid bar at once. */
+.nw-nav.is-still,
+.nw-nav.is-still::before {
+  transition: none;
+}
 .nw-nav .nw-label {
   opacity: 1;
 }

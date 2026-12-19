@@ -23,11 +23,12 @@ export const links: Route.LinksFunction = () => [
   // top of app.css): Cormorant Garamond (display), Libre Baskerville (body),
   // Nunito Sans (descriptions), and the script the couple's names use.
   { rel: "stylesheet", href: stylesheet },
-  // The body typeface: fetch it alongside the stylesheet instead of after it,
-  // since every page opens with words set in it.
+  // The headings' typeface: fetch it alongside the stylesheet instead of
+  // after it, since the home page's headings are set in it. (The body
+  // typeface used to be fetched here; the home page no longer uses it.)
   {
     rel: "preload",
-    href: "/fonts/libre-baskerville-latin.woff2",
+    href: "/fonts/cormorant-garamond-latin.woff2",
     as: "font",
     type: "font/woff2",
     crossOrigin: "anonymous",
@@ -122,9 +123,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
         </noscript>
       </head>
       <body className="min-h-screen antialiased">
+        {/* In the device's own typeface: set in the body typeface, this one
+            hidden link was all that made the home page fetch it. */}
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-sm focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:text-page"
+          className="sr-only font-sans focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-sm focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:text-page"
         >
           Skip to content
         </a>
