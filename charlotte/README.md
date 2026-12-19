@@ -255,6 +255,9 @@ npm start
 ```
 
 This project is configured for deployment on Vercel via `@vercel/react-router`.
+Its Vercel project (`wedding-charlotte`) is connected to this repository with
+`charlotte` as its root directory, so it builds this folder only; a push to
+`main` that changes something in this folder deploys it.
 
 ## Type checking
 
