@@ -53,7 +53,7 @@ export type WeddingEvent = {
   /** Search text for the Google Maps "Get Directions" link. */
   mapsQuery: string;
   dressCode: string;
-  /** A short line under the dress code. */
+  /** A few sentences under the dress code: what it means, what to avoid. */
   dressNote?: string;
   /** The evening's running order. */
   schedule: { time: string; what: string }[];
@@ -75,7 +75,8 @@ export const events: WeddingEvent[] = [
     address: "5533 Westpark Drive, Charlotte, NC 28217",
     mapsQuery: "Utsav, 5533 Westpark Drive, Charlotte, NC 28217",
     dressCode: "Traditional Indian attire",
-    dressNote: "Please refrain from wearing red.",
+    dressNote:
+      "Our Friday evening honors Indian tradition, and bright, festive colors are welcome. Men are encouraged to wear kurta sets, and women are encouraged to wear salwar suits or sharara suits. We kindly ask you to refrain from wearing red.",
     schedule: [
       { time: "5:30 – 6:00 p.m.", what: "Refreshments" },
       { time: "6:00 p.m. onwards", what: "Mata Ki Chowki, followed by dinner" },

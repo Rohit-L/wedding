@@ -234,7 +234,7 @@ function Weekend() {
               <p className="n3-label">Attire</p>
               <p className="n3-title mt-2">{event.dressCode}</p>
               {event.dressNote && (
-                <p className="mt-1 text-[0.9375rem] opacity-70">{event.dressNote}</p>
+                <p className="n3-body mt-3 max-w-[42ch]">{event.dressNote}</p>
               )}
             </Rise>
           </article>
