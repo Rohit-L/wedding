@@ -26,6 +26,7 @@ export default [
   route("new14", "routes/new14.tsx"),
   route("new15", "routes/new15.tsx"),
   route("new16", "routes/new16.tsx"),
+  route("new17", "routes/new17.tsx"),
   // The couple's own page: who has answered (lib/hosts.server.ts).
   route("replies", "routes/replies.tsx"),
 ] satisfies RouteConfig;
