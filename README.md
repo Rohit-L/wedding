@@ -34,7 +34,6 @@ All content lives in one place — edit [`app/data/wedding.ts`](app/data/wedding
   description, venue and address (with its map link), dress code, running
   order and parking. Each event is answered separately in the RSVP and has
   its own column on the sheet, named for its day.
-- **Notes for both evenings** — `eventNotes` (adults only, no boxed gifts).
 - **Registry** — the `venmoHandle`.
 - **FAQ** entries.
 

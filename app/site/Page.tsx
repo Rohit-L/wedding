@@ -16,7 +16,6 @@ import { heroPen } from "~/data/heroPen";
 import { venmoQr } from "~/data/venmoQr";
 import {
   couple,
-  eventNotes,
   events,
   faqs,
   rsvpDeadline,
@@ -172,7 +171,9 @@ function Weekend() {
             <h2 className="n3-display mt-4">The weekend</h2>
           </Rise>
           <Rise as="p" className="n3-body max-w-[50ch]" delay={0.12}>
-            Two evenings of celebration in Charlotte. {eventNotes.join(" ")}
+            We can't wait to see you in Charlotte! Join us for two evenings of celebration with
+            our families and friends: devotional music and prayer on Friday, followed by cocktails,
+            dinner and dancing on Saturday.
           </Rise>
         </div>
 

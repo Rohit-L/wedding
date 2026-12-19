@@ -103,12 +103,6 @@ export const events: WeddingEvent[] = [
   },
 ];
 
-/** What holds for both evenings, shown with the events. */
-export const eventNotes = [
-  "Both gatherings are reserved for adults.",
-  "No boxed gifts, please.",
-] as const;
-
 export type Faq = {
   question: string;
   answer: string;
@@ -125,6 +119,10 @@ export const faqs: Faq[] = [
   {
     question: "Are children invited?",
     answer: "Both gatherings are reserved for adults.",
+  },
+  {
+    question: "What about gifts?",
+    answer: "No boxed gifts, please.",
   },
   ...(rsvpDeadline
     ? [
