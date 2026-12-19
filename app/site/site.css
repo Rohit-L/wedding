@@ -2,7 +2,7 @@
    THE SITE. Everything that makes it look the way it does is in this file
    and in app/site/Page.tsx. Every rule is scoped to `.n3`.
 
-   The idea: daylight. A warm white page with lettering in deep blue, and
+   The idea: daylight. A warm white page with lettering in deep green, and
    the couple's engagement photographs. It opens on one of them filling the
    screen, with their names written over it. The sections after it are
    words on the plain page.
@@ -33,9 +33,11 @@ html:has(.n3) {
 
 .n3 {
   --page: #fbfaf6;
-  --blue: #14304a;
-  --pale: #e7eef2;
-  --line: rgb(20 48 74 / 0.16);
+  /* The lettering: a deep green. (It keeps the name it had when it was
+     blue, which the shared row of photographs asks for it by.) */
+  --blue: #183a2c;
+  --pale: #e8eee5;
+  --line: rgb(24 58 44 / 0.16);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --pad: clamp(1.25rem, 5vw, 5rem);
 
@@ -45,12 +47,12 @@ html:has(.n3) {
   font-weight: 300;
   /* The home page's theme, re-pointed, for its RSVP form used here. */
   --color-page: 251 250 246;
-  --color-ink: 20 48 74;
-  --color-muted: 20 48 74;
-  --color-accent: 20 48 74;
-  --color-accent-strong: 12 32 52;
-  --color-accent-soft: 226 234 240;
-  --color-border: 186 199 210;
+  --color-ink: 24 58 44;
+  --color-muted: 24 58 44;
+  --color-accent: 24 58 44;
+  --color-accent-strong: 14 38 28;
+  --color-accent-soft: 227 235 224;
+  --color-border: 189 203 190;
 }
 .n3 ::selection {
   background: var(--blue);
@@ -424,11 +426,11 @@ html:has(.n3-gate) body {
   }
 }
 
-/* ── RSVP: a panel of pale blue ────────────────────────────────────────── */
+/* ── RSVP: a panel of pale green ───────────────────────────────────────── */
 .n3-pale {
   background: var(--pale);
-  --color-page: 231 238 242;
-  --color-accent-soft: 214 225 232;
+  --color-page: 232 238 229;
+  --color-accent-soft: 215 226 211;
 }
 
 /* ── Our story: prints in rows, year by year ───────────────────────────── */
