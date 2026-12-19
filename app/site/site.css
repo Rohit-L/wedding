@@ -241,6 +241,65 @@ html:has(.n3) {
 @keyframes n3-fade {
   from { opacity: 0; }
 }
+/* The mark at the foot of the home page's opening (Opening.tsx): an arrow
+   head pointing down, floating gently, that leads on to the rest of the
+   page. It stands at the foot of the screen as it is first seen, which on a
+   phone is above the browser's own bar. It is the arrow head alone, white,
+   with a shadow close behind it (as the names have) so that it shows over
+   whatever part of the photograph is behind it. A wide screen has it in the
+   middle, where the bridge's boards are; a screen held upright has the two
+   of them in the middle, so there it is in the corner beside them. */
+.n3-open-more {
+  position: absolute;
+  top: calc(100vh - 4.75rem - env(safe-area-inset-bottom));
+  top: calc(100svh - 4.75rem - env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 1;
+  display: grid;
+  /* Room to touch it; only the arrow head is seen. */
+  width: 3rem;
+  height: 3rem;
+  margin-left: -1.5rem;
+  place-items: center;
+  color: #fff;
+  animation: n3-fade 1.4s ease 3.6s both;
+}
+.n3-open-more svg {
+  width: 1.75rem;
+  height: 1.75rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.6)) drop-shadow(0 2px 10px rgb(0 0 0 / 0.55));
+  animation: n3-float 2.4s ease-in-out infinite;
+}
+@keyframes n3-float {
+  0%,
+  100% {
+    transform: translateY(-2px);
+  }
+  50% {
+    transform: translateY(4px);
+  }
+}
+.n3-open-more:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .n3-open-more:hover {
+    opacity: 0.7;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .n3-open-more {
+    right: 1rem;
+    left: auto;
+    margin-left: 0;
+  }
+}
 /* A short upright screen (a small phone): everything a little closer. */
 @media (max-aspect-ratio: 1/1) and (max-height: 700px) {
   .n3-open {
@@ -657,6 +716,8 @@ html:has(.n3-gate) body {
   }
   .n3-open > picture > img,
   .n3-open-rest,
+  .n3-open-more,
+  .n3-open-more svg,
   .n3-light,
   .n3-light-stage img {
     animation: none;

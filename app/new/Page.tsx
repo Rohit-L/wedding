@@ -72,17 +72,24 @@ const LINKS = [
   { to: "#questions", label: "Questions" },
 ];
 
-/** Under the opening at first, then along the top of the window. It slips
- * away on the way down the page and returns on the way up. */
-function Nav() {
+/**
+ * The bar. On /new it is under the opening at first, then along the top of
+ * the window. On the home page (`over`) it lies over the top of the opening
+ * photograph: clear, with white lettering, until the page is scrolled, then
+ * the page's own white. Either way it slips away on the way down the page,
+ * once the opening has gone by, and returns on the way up.
+ */
+function Nav({ over = false }: { over?: boolean }) {
   const bar = useRef<HTMLElement>(null);
   const [away, setAway] = useState(false);
+  // Clear while the page is at its top (the home page only).
+  const [clear, setClear] = useState(over);
   useEffect(() => {
     let last = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
-      // Until the opening has gone by, the bar is still in its place under
-      // it, and stays there.
+      if (over) setClear(y <= 16);
+      // Until the opening has gone by, the bar stays where it is.
       const under = bar.current?.previousElementSibling;
       const held = under instanceof HTMLElement && y <= under.offsetTop + under.offsetHeight;
       if (held) setAway(false);
@@ -91,11 +98,16 @@ function Nav() {
       else return;
       last = y;
     };
+    // The page may arrive already scrolled (a link to a section).
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [over]);
   return (
-    <header ref={bar} className={`nw-nav ${away ? "is-away" : ""}`}>
+    <header
+      ref={bar}
+      className={`nw-nav ${over ? "is-over" : ""} ${clear ? "is-clear" : ""} ${away ? "is-away" : ""}`}
+    >
       <Link to="#top" aria-label="Back to the top" className="nw-mark">
         S <span className="text-[0.8em]">&amp;</span> R
       </Link>
@@ -389,8 +401,10 @@ export function NewPage({
 }) {
   return (
     <div className="nw">
-      {opening === "photo" ? <PhotoOpening /> : <SpreadOpening />}
-      <Nav />
+      {/* The home page's opening has a mark at its foot that leads on to
+          the rest of the page. */}
+      {opening === "photo" ? <PhotoOpening more="#main" /> : <SpreadOpening />}
+      <Nav over={opening === "photo"} />
       <main id="main">
         <Welcome />
         <Evenings />

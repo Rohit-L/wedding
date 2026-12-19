@@ -259,6 +259,40 @@ html:has(.nw) {
 .nw-nav.is-away {
   transform: translateY(-110%);
 }
+/* The home page's: over the top of the opening photograph from the start.
+   While the page is at its top it is clear, its lettering white with a
+   shadow close behind it and a little shade above (as the opening's own
+   words have); once the page is scrolled it takes the page's white. */
+.nw-nav.is-over {
+  position: fixed;
+  inset: 0 0 auto 0;
+  transition:
+    transform 0.6s var(--ease),
+    background-color 0.45s ease,
+    border-color 0.45s ease,
+    color 0.45s ease;
+}
+.nw-nav.is-over::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -2rem 0;
+  z-index: -1;
+  background: linear-gradient(to bottom, rgb(8 12 8 / 0.5), rgb(8 12 8 / 0));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+.nw-nav.is-clear {
+  background-color: transparent;
+  border-bottom-color: transparent;
+  color: #fff;
+  text-shadow:
+    0 1px 2px rgb(0 0 0 / 0.55),
+    0 2px 14px rgb(0 0 0 / 0.55);
+}
+.nw-nav.is-clear::before {
+  opacity: 1;
+}
 .nw-nav .nw-label {
   opacity: 1;
 }

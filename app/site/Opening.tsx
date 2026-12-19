@@ -1,3 +1,5 @@
+import { Link } from "react-router";
+
 import { PenSvg, penTimeline } from "~/components/Pen";
 import { heroPen } from "~/data/heroPen";
 import { couple, wedding } from "~/data/wedding";
@@ -13,7 +15,13 @@ const NAMES_PEN = penTimeline(heroPen, { start: 700, msPerUnit: 0.65, pauseScale
 const NAMES = `${couple.partnerOne} & ${couple.partnerTwo}`;
 const PEN_FITS = heroPen.names === NAMES;
 
-export function Opening() {
+export function Opening({
+  more,
+}: {
+  /** Where the rest of the page begins (e.g. "#main"). Given, a small mark
+   * floats at the foot of the screen, pointing down, and leads there. */
+  more?: string;
+}) {
   return (
     <section id="top" className="n3-open">
       {/* The same photograph, placed the same way, as the sign-in page. */}
@@ -38,6 +46,13 @@ export function Opening() {
           <span>{wedding.city}</span>
         </p>
       </div>
+      {more && (
+        <Link to={more} className="n3-open-more" aria-label="Scroll down to the rest of the page">
+          <svg aria-hidden viewBox="0 0 24 24">
+            <path d="M5 9l7 7 7-7" />
+          </svg>
+        </Link>
+      )}
     </section>
   );
 }
