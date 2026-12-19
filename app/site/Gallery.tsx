@@ -11,7 +11,7 @@ const SHOOT = "/images/engagement";
 const PARK = "Central Park, New York";
 const CITY = "New York";
 
-type Photo = {
+export type Photo = {
   src: string;
   /** A small copy, for the row. */
   small: string;
@@ -28,7 +28,7 @@ function shot(n: string, alt: string, more: Partial<Photo> = {}): Photo {
 }
 
 /** In the order of the morning's walk. */
-const SHOTS: Photo[] = [
+export const SHOTS: Photo[] = [
   shot("014", "Walking hand in hand under the elms of the Mall"),
   shot("003", "Sophia's hand on Rohit's cheek, on a park bench"),
   shot("016", "A kiss above Bethesda Terrace, between its stone piers", { at: "49% 50%" }),
@@ -63,7 +63,7 @@ const SHOTS: Photo[] = [
 
 /* ── A photograph seen whole ────────────────────────────────────────────── */
 
-function Lightbox({
+export function Lightbox({
   index,
   onMove,
   onClose,
@@ -191,7 +191,7 @@ function nearby(index: number, count: number, reach: number) {
  * With `drift` it does not rest: it keeps passing slowly by itself, waits
  * while it is pointed at, and any photograph chosen opens whole.
  */
-function Depth({
+export function Depth({
   photos,
   label,
   onOpen,

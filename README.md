@@ -9,7 +9,9 @@ email gate, the RSVP form, the Google Sheet storage, the confirmation emails,
 the invitation links and the replies page all work as they do there. Never
 point this site at the other site's sheet.
 
-The page itself is in [`app/site`](app/site) (`Page.tsx`, `site.css`). Its
+The page itself is in [`app/site`](app/site) (`Page.tsx`, `site.css`). A
+second design of the same content, to compare with it, is at `/new`
+([`app/new`](app/new)). Its
 photographs are the engagement photos in `public/images/engagement`.
 
 ## Still to set

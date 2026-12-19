@@ -3,6 +3,8 @@ import { type RouteConfig, index, route } from "@react-router/dev/routes";
 export default [
   index("routes/home.tsx"),
   route("enter", "routes/enter.tsx"),
+  // A design to compare with the home page: the same content, set out anew.
+  route("new", "routes/new.tsx"),
   // The wedding as a calendar entry, for the "Add to calendar" links.
   route("wedding.ics", "routes/calendar.ts"),
   // Where the home page reports that a guest has it open (the Visits tab).
