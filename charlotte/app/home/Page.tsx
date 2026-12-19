@@ -299,7 +299,10 @@ function Welcome() {
         <span className="sr-only">{WELCOME.join(" ")}</span>
         {WELCOME.map((word, i) => (
           <span key={i} aria-hidden className="nw-lede-word" style={{ "--i": i } as CSSProperties}>
-            {word}{" "}
+            {word}
+            {/* The last two words keep together, so the paragraph never
+                ends on one word alone. */}
+            {i === WELCOME.length - 2 ? "\u00a0" : " "}
           </span>
         ))}
       </p>
@@ -407,15 +410,17 @@ function Rsvp() {
         <Rise>
           <p className="nw-label">Kindly reply</p>
           <h2 className="nw-title">RSVP</h2>
+          {/* The form itself says to answer for each guest and each
+              evening, so this says only by when. */}
           <p className="nw-body mx-auto mt-6 max-w-[44ch]">
-            We'd be honored to have you celebrate with us. Please respond for each guest in your
-            party{rsvpDeadline ? ` by ${rsvpDeadline}` : ""}.
+            We'd be honored to have you celebrate with us.
+            {rsvpDeadline ? ` Please respond by ${rsvpDeadline}.` : ""}
           </p>
         </Rise>
       </div>
       {/* The shared RSVP form (components/RsvpForm.tsx): it takes this page's
           colours (home.css re-points the theme's variables). */}
-      <div className="mt-12 text-ink">
+      <div className="nw-form mt-12 text-ink">
         <RsvpForm />
       </div>
     </section>

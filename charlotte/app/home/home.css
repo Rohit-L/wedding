@@ -78,6 +78,13 @@ html:has(.nw) {
   color: var(--paper);
 }
 
+/* What arrives as it is scrolled to (Rise.tsx, `.n3-rise` in site.css)
+   comes up a little quicker on this page, so that it is there by the time
+   the eye is. */
+.nw .n3-rise {
+  transition-duration: 0.75s, 0.9s;
+}
+
 /* ── Type ──────────────────────────────────────────────────────────────────
    Section titles in spaced capitals, as on an engraved card; names of things
    in the italic; small capitals for labels. */
@@ -93,7 +100,7 @@ html:has(.nw) {
   text-transform: uppercase;
 }
 .nw-label {
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.24em;
   line-height: 1.6;
@@ -120,6 +127,26 @@ html:has(.nw) {
   padding-bottom: 0.2em;
   opacity: 1;
   transition: opacity 0.3s ease;
+}
+/* Room to touch it: the link is as it looks, and the space round it that
+   answers a finger is 44px tall. */
+.nw-link,
+.nw-menu-button,
+.nw-nav-rsvp {
+  position: relative;
+}
+.nw-link::after,
+.nw-menu-button::after,
+.nw-nav-rsvp::after {
+  content: "";
+  position: absolute;
+  inset: -0.75rem -0.5rem;
+}
+.nw-menu-button::after {
+  inset: -0.4rem -0.5rem;
+}
+.nw-nav-rsvp::after {
+  inset: -0.3rem 0;
 }
 .nw-link:disabled {
   border-bottom-color: transparent;
@@ -158,6 +185,13 @@ html:has(.nw) {
     background-color 0.45s ease,
     border-color 0.45s ease,
     color 0.45s ease;
+}
+/* While a photograph is open whole (`n3-viewing`, site/Gallery.tsx) the bar
+   is put away altogether: an iPhone paints the strip behind the clock in
+   the bar's colour for as long as the bar is there, and the viewer is
+   dark. */
+html.n3-viewing .nw-nav {
+  display: none;
 }
 .nw-nav.is-away {
   transform: translateY(-110%);
@@ -351,6 +385,10 @@ html:has(.nw) {
   font-size: clamp(1.5rem, 2.6vw, 2.2rem);
   line-height: 1.4;
   text-wrap: balance;
+  /* Where the browser can, no short last line however many lines there
+     are (balancing stops at six). The last two words are also kept
+     together (Page.tsx). */
+  text-wrap: pretty;
 }
 /* Each word lights as the page reaches it: `--p` is how far the sentence
    has come up the window (Page.tsx), `--n` how many words it has and `--i`
@@ -445,12 +483,22 @@ html:has(.nw) {
   font-family: var(--serif);
   font-style: italic;
   font-weight: 400;
-  font-size: clamp(2.2rem, 3.6vw, 3.25rem);
-  line-height: 1.08;
+  /* A step under the section's title, on every screen. */
+  font-size: clamp(1.7rem, 2.9vw, 2.6rem);
+  line-height: 1.12;
   text-wrap: balance;
 }
 .nw-facts {
   margin-top: 2.75rem;
+}
+/* The rows wait their turn (Page.tsx gives each its wait) only where the
+   two evenings stand side by side and a panel's rows are on the screen
+   together. On a narrower screen each row arrives as it is reached, so a
+   wait would only hold it back. */
+@media (max-width: 899px) {
+  .nw-facts > div {
+    --d: 0s !important;
+  }
 }
 /* The rule over each fact (and under the last) draws across from the left
    as the fact arrives (Rise.tsx marks it `n3-in`, and gives its wait as
@@ -470,7 +518,7 @@ html:has(.nw) {
   background: var(--rule);
   transform: scaleX(0);
   transform-origin: left;
-  transition: transform 1.5s var(--ease) calc(var(--d, 0s) + 0.1s);
+  transition: transform 1.1s var(--ease) calc(var(--d, 0s) + 0.1s);
 }
 .nw-facts > div::before {
   top: 0;
@@ -497,6 +545,13 @@ html:has(.nw) {
 .nw-times > li {
   display: grid;
   gap: 0.2rem;
+}
+
+/* The shared RSVP form (components/RsvpForm.tsx): its running words at
+   the size this page's are. */
+.nw-form {
+  font-size: 1.0625rem;
+  line-height: 1.8;
 }
 
 /* ── A photograph across the page ──────────────────────────────────────────

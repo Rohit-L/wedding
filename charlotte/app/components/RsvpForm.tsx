@@ -53,13 +53,13 @@ export type RsvpActionData =
 const RSVP_ACTION = "/?index#rsvp";
 
 const labelClass =
-  "block text-xs font-medium uppercase tracking-[0.12em] text-muted";
+  "block text-xs font-semibold uppercase tracking-[0.24em] text-ink/75";
 // `field-line` (app.css): an accent line draws in along the field's underline
 // when it is focused.
 const inputClass =
   "field-line mt-2 w-full border-0 border-b border-hairline bg-transparent py-2 font-description font-light text-ink placeholder:text-muted focus:outline-none focus:ring-0";
 const cardClass =
-  "flex min-h-[3rem] w-full items-center justify-center rounded-sm border border-ink bg-transparent px-4 py-3 text-center text-[0.8125rem] font-medium uppercase tracking-[0.08em] transition-colors peer-[:not(:checked)]:hover:bg-ink/15 peer-checked:bg-ink peer-checked:text-[rgb(var(--btn-hover-text,var(--color-page)))] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink";
+  "flex min-h-[3rem] w-full items-center justify-center rounded-sm border border-ink bg-transparent px-4 py-3 text-center text-xs font-semibold uppercase tracking-[0.24em] transition-colors peer-[:not(:checked)]:hover:bg-ink/15 peer-checked:bg-ink peer-checked:text-[rgb(var(--btn-hover-text,var(--color-page)))] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink";
 
 const NUMBER_WORDS = [
   "zero",

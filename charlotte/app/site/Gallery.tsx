@@ -177,14 +177,23 @@ export function Lightbox({
     const before = document.activeElement as HTMLElement | null;
     close.current?.focus();
     const root = document.documentElement;
+    const body = document.body;
     const was = root.style.overflow;
     const paper = root.style.backgroundColor;
+    const bodyPaper = body.style.backgroundColor;
     root.style.overflow = "hidden";
-    // A phone browser paints the strips round the page in this colour.
+    // A phone browser paints the strips round the page in this colour: an
+    // iPhone takes it from the body, so both are set. `n3-viewing` lets a
+    // page put away a bar of its own that would colour the strip instead
+    // (home.css).
     root.style.backgroundColor = "#0b0b0b";
+    body.style.backgroundColor = "#0b0b0b";
+    root.classList.add("n3-viewing");
     return () => {
       root.style.overflow = was;
       root.style.backgroundColor = paper;
+      body.style.backgroundColor = bodyPaper;
+      root.classList.remove("n3-viewing");
       before?.focus?.({ preventScroll: true });
     };
   }, []);
