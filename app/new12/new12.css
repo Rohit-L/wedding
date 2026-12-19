@@ -1,0 +1,611 @@
+/* /new12 — posters.
+
+   The idea: the site as a run of posters in the home page's own two
+   colours, burgundy and cream. It opens on the home page's photograph.
+   After that every part is announced by its name in very large capitals,
+   as large as the screen is wide, which drift sideways as the page passes
+   them; the date is two numerals that come together; and the weekend is set
+   the way a lineup is set, each day's events in a row of capitals with
+   points between them. Everything under the big words is quiet and plain.
+   Photographs are simply there.
+
+   Type is the home page's: Cormorant Garamond for the capitals and titles,
+   the Manstein script for the two names, Nunito Sans and Libre Baskerville
+   for the rest. */
+
+@font-face {
+  font-family: "Cormorant N12";
+  src: url("/fonts/cormorant-garamond-latin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cormorant N12";
+  src: url("/fonts/cormorant-garamond-italic-latin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+html:has(.n12),
+html:has(.n12) body {
+  background: #faf8f4;
+}
+
+.n12 {
+  --cream: #faf8f4;
+  --red: #48111e;
+  --paper: var(--cream);
+  --ink: #1a1416;
+  --loud: var(--red);
+  --soft: rgb(26 20 22 / 0.82);
+  --grey: rgb(26 20 22 / 0.6);
+  --line: rgb(26 20 22 / 0.16);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --pad: clamp(1.5rem, 5vw, 5rem);
+  --bar: 3.5rem;
+  --serif: "Cormorant N12", "Cormorant Garamond", Georgia, serif;
+  --script: "Manstein", cursive;
+
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 300;
+  /* Big words drift; nothing may make the page scroll sideways. */
+  overflow-x: clip;
+}
+/* A burgundy poster: cream words on it. */
+.n12-red {
+  --paper: var(--red);
+  --ink: #faf8f4;
+  --loud: #faf8f4;
+  --soft: rgb(250 248 244 / 0.86);
+  --grey: rgb(250 248 244 / 0.66);
+  --line: rgb(250 248 244 / 0.24);
+  background: var(--paper);
+  color: var(--ink);
+}
+.n12 ::selection {
+  background: var(--loud);
+  color: var(--paper);
+}
+.n12 :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* ── Type ──────────────────────────────────────────────────────────────── */
+/* A part's name: capitals as large as fit the width for the number of
+   letters in it (--n), so every one of them is whole on every screen. --t
+   (set as the page moves, see useDrift) is where it stands: 1 below the
+   middle of the window, 0 level with it, -1 above. */
+.n12-big {
+  --t: 0;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: min(15rem, calc(78vw / (var(--n) * 0.66)));
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--loud);
+  white-space: nowrap;
+  /* Figures as tall as the capitals beside them. */
+  font-variant-numeric: lining-nums;
+}
+.n12-big span {
+  display: block;
+  transform: translateX(calc(var(--t) * 5vw));
+  will-change: transform;
+}
+.n12-big span:nth-child(even) {
+  transform: translateX(calc(var(--t) * -5vw));
+}
+.n12-caps {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(1.25rem, 2vw, 1.75rem);
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.n12-title {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(1.4rem, 2vw, 1.75rem);
+  line-height: 1.15;
+}
+.n12-lead {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(1.45rem, 2.4vw, 2.1rem);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.n12-body {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--soft);
+}
+.n12-label {
+  font-family: "Libre Baskerville", Georgia, serif;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--grey);
+}
+.n12-link {
+  display: inline-block;
+  color: var(--ink);
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  padding-bottom: 0.3em;
+  transition: background-size 0.5s var(--ease);
+}
+@media (hover: hover) {
+  .n12-link:hover {
+    background-size: 0 1px;
+    background-position: 100% 100%;
+  }
+}
+.n12-plain-link {
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 0.3em;
+}
+
+/* ── The bar ───────────────────────────────────────────────────────────── */
+.n12-bar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 40;
+  height: var(--bar);
+  padding: 0 var(--pad);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #fff;
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease,
+    border-color 0.4s ease;
+}
+.n12-bar.is-solid {
+  background: #faf8f4;
+  color: #48111e;
+  border-bottom-color: rgb(72 17 30 / 0.16);
+}
+.n12-bar-mark {
+  font-family: var(--serif);
+  font-size: 1.375rem;
+  letter-spacing: 0.08em;
+}
+.n12-bar-mark span {
+  font-style: italic;
+  font-size: 0.85em;
+}
+.n12-bar-links {
+  display: flex;
+  gap: clamp(1.25rem, 2.4vw, 2.5rem);
+  font-family: "Libre Baskerville", Georgia, serif;
+  font-size: 0.6875rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.n12-bar-far {
+  display: none;
+}
+@media (min-width: 900px) {
+  .n12-bar-far {
+    display: block;
+  }
+}
+
+/* ── The opening ───────────────────────────────────────────────────────── */
+.n12-open {
+  position: relative;
+  height: 100svh;
+  min-height: 34rem;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  text-align: center;
+  color: #fff;
+  background: #33312b;
+}
+.n12-open-photo {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  /* Where the home page holds it. */
+  background-position: 49% center;
+}
+.n12-open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.26), rgb(0 0 0 / 0.08) 30%, rgb(0 0 0 / 0.62));
+}
+.n12-open-words {
+  position: relative;
+  z-index: 1;
+  padding: 0 1.5rem clamp(4.5rem, 13svh, 8rem);
+}
+.n12-open .n12-label {
+  color: rgb(255 255 255 / 0.92);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem 2rem;
+}
+.n12-names {
+  font-family: var(--script);
+  /* One line, on a phone too. */
+  font-size: clamp(2.25rem, 11vw, 8rem);
+  line-height: 1;
+  white-space: nowrap;
+  margin-bottom: 1.5rem;
+}
+.n12-names span {
+  font-size: 0.7em;
+}
+.n12-rise {
+  opacity: 0;
+  transform: translateY(1.1rem);
+  animation: n12-rise 1.2s var(--ease) forwards;
+  animation-delay: calc(0.35s + var(--i, 0) * 0.25s);
+}
+@keyframes n12-rise {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── A poster ──────────────────────────────────────────────────────────── */
+.n12-sec {
+  padding: clamp(5rem, 11vw, 9rem) var(--pad);
+  /* Clear of the bar when a link in the page jumps here. */
+  scroll-margin-top: var(--bar);
+}
+.n12-sec > .n12-big {
+  margin-bottom: clamp(3rem, 7vw, 6rem);
+}
+/* A rule where two cream posters meet. */
+.n12-day,
+.n12-ruled {
+  border-top: 1px solid var(--line);
+}
+
+/* The date: two numerals that come together as the page reaches them. */
+.n12-date {
+  text-align: center;
+}
+.n12-days {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.12em;
+  font-size: clamp(6.5rem, 30vw, 22rem);
+  font-weight: 400;
+  line-height: 0.85;
+  margin: clamp(1.5rem, 4vw, 3rem) 0 clamp(2rem, 4vw, 3rem);
+  letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums;
+}
+.n12-days span {
+  display: block;
+  transform: translateX(calc(var(--t) * -9vw));
+}
+.n12-days span:last-child {
+  transform: translateX(calc(var(--t) * 9vw));
+}
+.n12-days i {
+  font-size: 0.32em;
+  font-weight: 400;
+  font-style: italic;
+  text-transform: none;
+}
+.n12-date .n12-caps + .n12-caps {
+  margin-top: 0.4rem;
+}
+
+/* The weekend as a lineup: each day a row, its events in capitals with a
+   point between them. */
+.n12-head {
+  text-align: center;
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+/* The place and the dates: one line, or two on a phone (never broken
+   inside the dates). */
+.n12-place span {
+  white-space: nowrap;
+}
+@media (max-width: 639px) {
+  .n12-place {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+  .n12-place span[aria-hidden] {
+    display: none;
+  }
+}
+.n12-lineup {
+  max-width: 74rem;
+  margin: 0 auto;
+}
+.n12-bill {
+  border-top: 1px solid var(--line);
+  padding: clamp(1.75rem, 3.5vw, 2.75rem) 0;
+  text-align: center;
+}
+.n12-bill:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.n12-bill-day {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  color: var(--loud);
+}
+.n12-acts {
+  margin-top: 1.25rem;
+  font-family: var(--serif);
+  font-weight: 500;
+  /* The longest name fits one line on the narrowest phone. */
+  font-size: clamp(1.3rem, 6.6vw, 2.2rem);
+  line-height: 1.12;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--loud);
+  text-wrap: balance;
+}
+/* On a phone the names stand one under another. On a wide screen they run
+   in a row with a point before each; the row is pulled left by the width of
+   a point and cut at its edge, so a point that would begin a line is not
+   seen. */
+.n12-acts-row {
+  display: block;
+}
+.n12-acts-row > span {
+  display: block;
+}
+.n12-point {
+  display: none;
+  font-style: normal;
+  opacity: 0.55;
+}
+/* The names are called one after another as the row comes into view. */
+.n12-bill.reveal .n12-acts-row > span {
+  opacity: 0;
+  transform: translateY(0.4em);
+  transition:
+    opacity 0.7s ease,
+    transform 0.9s var(--ease);
+  transition-delay: calc(0.15s + var(--i) * 0.14s);
+}
+.n12-bill.reveal.is-visible .n12-acts-row > span {
+  opacity: 1;
+  transform: none;
+}
+
+/* Two columns under a big word. */
+.n12-two {
+  max-width: 74rem;
+  margin: 0 auto;
+  display: grid;
+  gap: 2.5rem;
+}
+.n12-photo {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: rgb(72 17 30 / 0.08);
+}
+.n12-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.n12-events {
+  margin-top: 2.25rem;
+  display: grid;
+  gap: 1.6rem;
+}
+.n12-events .n12-label {
+  vertical-align: 0.35em;
+}
+.n12-wear {
+  margin-top: 2.5rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
+}
+.n12-hotels {
+  display: grid;
+  gap: 2rem;
+  align-content: start;
+}
+
+/* The reply, and the gifts: one column in the middle. */
+.n12-reply {
+  max-width: 44rem;
+  margin: 0 auto;
+  text-align: center;
+}
+
+/* The years. */
+.n12-years {
+  max-width: 74rem;
+  margin: 0 auto;
+  display: grid;
+  gap: 2.25rem;
+}
+.n12-year {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+.n12-year img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  background: rgb(250 248 244 / 0.08);
+}
+.n12-year-number {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 2rem;
+  line-height: 1;
+}
+
+/* Questions. */
+.n12-asks {
+  max-width: 52rem;
+  margin: 0 auto;
+}
+.n12-ask {
+  border-top: 1px solid var(--line);
+}
+.n12-asks > :last-child .n12-ask {
+  border-bottom: 1px solid var(--line);
+}
+.n12-ask summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.3rem 0;
+}
+.n12-ask summary::-webkit-details-marker {
+  display: none;
+}
+.n12-ask-mark {
+  position: relative;
+  flex: none;
+  width: 0.9rem;
+  height: 0.9rem;
+  color: var(--loud);
+}
+.n12-ask-mark::before,
+.n12-ask-mark::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: currentColor;
+  transition: transform 0.45s var(--ease);
+}
+.n12-ask-mark::after {
+  transform: rotate(90deg);
+}
+.n12-ask[open] .n12-ask-mark::after {
+  transform: none;
+}
+
+/* The close: the lake, then the last poster. */
+.n12-band {
+  aspect-ratio: 3 / 2;
+  max-height: 80svh;
+  width: 100%;
+  overflow: hidden;
+  background: rgb(72 17 30 / 0.08);
+}
+.n12-band img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.n12-close {
+  text-align: center;
+}
+.n12-close .n12-caps + .n12-caps {
+  margin-top: 0.4rem;
+}
+.n12-credits {
+  padding: 1.5rem var(--pad) 2.5rem;
+  font-size: 0.75rem;
+  line-height: 1.7;
+  color: rgb(26 20 22 / 0.6);
+  text-align: center;
+}
+
+@media (min-width: 640px) {
+  .n12-years {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.75rem 3rem;
+  }
+}
+@media (min-width: 860px) {
+  /* A lineup row: the day at the left, its events beside it. */
+  .n12-bill {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    gap: 3rem;
+    align-items: baseline;
+    text-align: left;
+  }
+  .n12-acts {
+    margin-top: 0;
+    overflow: hidden;
+    font-size: clamp(1.6rem, 3.6vw, 3.5rem);
+  }
+  .n12-acts-row {
+    display: flex;
+    flex-wrap: wrap;
+    margin-left: -1em;
+  }
+  .n12-acts-row > span {
+    position: relative;
+    padding-left: 1em;
+    white-space: nowrap;
+  }
+  .n12-point {
+    display: block;
+    position: absolute;
+    left: 0;
+    width: 1em;
+    text-align: center;
+  }
+  .n12-two {
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    gap: clamp(3rem, 6vw, 6rem);
+    align-items: start;
+  }
+  .n12-two-even {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .n12-hotels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem 2.5rem;
+  }
+}
+@media (min-width: 1100px) {
+  .n12-years {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .n12-rise {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  .n12-big span,
+  .n12-days span {
+    transform: none;
+  }
+  .n12-bill.reveal .n12-acts-row > span {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

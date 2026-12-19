@@ -369,7 +369,7 @@ const DAYS: Day[] = [
   {
     day: "Thursday",
     number: "16",
-    place: "On the lake",
+    place: "Venue to be announced",
     photo: {
       src: `${COMO}/aerial-evening.webp`,
       alt: "The sun going down behind the mountains of Lake Como",
