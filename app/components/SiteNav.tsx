@@ -26,7 +26,7 @@ const ALL_LINKS = [
 
 /** The links for a page: the home page's, or those with Dress Code after
  *  Events, as the home page had while that was a section of its own (the
- *  copy of that page at /new9 still has the section). */
+ *  copy of that page at /new still has the section). */
 const linksFor = (dressCode: boolean) =>
   dressCode
     ? [ALL_LINKS[0], { hash: "#dress-code", label: "Dress Code" }, ...ALL_LINKS.slice(1)]
@@ -72,7 +72,7 @@ export function SiteNav({
 }: {
   showRegistry?: boolean;
   /** The page whose sections the links go to: the home page, or a copy of it
-   *  kept at another address (/new9). */
+   *  kept at another address (/new). */
   home?: string;
   /** Whether that page has a Dress Code section of its own (see `linksFor`). */
   dressCode?: boolean;

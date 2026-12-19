@@ -7,19 +7,11 @@ export default [
   route("wedding.ics", "routes/calendar.ts"),
   // Where the home page reports that a guest has it open (the Visits tab).
   route("visit", "routes/visit.ts"),
-  // Other versions of the site, to compare with the home page (app/new9 to
-  // app/new19). /new to /new8 were removed.
-  route("new9", "routes/new9.tsx"),
-  route("new10", "routes/new10.tsx"),
-  route("new11", "routes/new11.tsx"),
-  route("new12", "routes/new12.tsx"),
-  route("new13", "routes/new13.tsx"),
-  route("new14", "routes/new14.tsx"),
-  route("new15", "routes/new15.tsx"),
-  route("new16", "routes/new16.tsx"),
-  route("new17", "routes/new17.tsx"),
-  route("new18", "routes/new18.tsx"),
-  route("new19", "routes/new19.tsx"),
+  // Two other versions of the site, kept to compare with the home page: the
+  // home page as it was on 14 December 2026 (app/new), and the site as a run
+  // of posters (app/new2).
+  route("new", "routes/new.tsx"),
+  route("new2", "routes/new2.tsx"),
   // The couple's own page: who has answered (lib/hosts.server.ts).
   route("replies", "routes/replies.tsx"),
 ] satisfies RouteConfig;
