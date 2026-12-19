@@ -1,0 +1,463 @@
+/* /new4 — written large.
+
+   The idea: the home page keeps its script for a few names; here the
+   script is the whole voice. The opening is the home page's photograph
+   with a burgundy band under it on which the two names are written by the
+   pen, across the full width of the screen. Each part's name is in script
+   as wide as the screen will take ("Thursday", "Friday", "Travel & Stay",
+   "Our Story"), and flows in from the left the first time it is seen, the
+   way ink follows a pen. The page ends with the lake and "See you in Como"
+   written by the pen. Under the large words everything is small and plain.
+   Photographs are simply there.
+
+   Colours and type are the home page's: burgundy and cream, the Manstein
+   script, Cormorant Garamond for titles, Nunito Sans and Libre Baskerville
+   for the rest. */
+
+@font-face {
+  font-family: "Cormorant N4";
+  src: url("/fonts/cormorant-garamond-latin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cormorant N4";
+  src: url("/fonts/cormorant-garamond-italic-latin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+html:has(.n4),
+html:has(.n4) body {
+  background: #faf8f4;
+}
+
+.n4 {
+  --cream: #faf8f4;
+  --red: #48111e;
+  --paper: var(--cream);
+  --ink: #1a1416;
+  --loud: var(--red);
+  --soft: rgb(26 20 22 / 0.82);
+  --grey: rgb(26 20 22 / 0.6);
+  --line: rgb(26 20 22 / 0.16);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --pad: clamp(1.5rem, 5vw, 5rem);
+  --bar: 3.5rem;
+  --serif: "Cormorant N4", "Cormorant Garamond", Georgia, serif;
+  --script: "Manstein", cursive;
+
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 300;
+  /* The script's flourishes reach past the edges of its words. */
+  overflow-x: clip;
+}
+/* A burgundy part: cream words on it. */
+.n4-red {
+  --paper: var(--red);
+  --ink: #faf8f4;
+  --loud: #faf8f4;
+  --soft: rgb(250 248 244 / 0.86);
+  --grey: rgb(250 248 244 / 0.68);
+  --line: rgb(250 248 244 / 0.24);
+  background: var(--paper);
+  color: var(--ink);
+}
+.n4 ::selection {
+  background: var(--loud);
+  color: var(--paper);
+}
+.n4 :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* ── The large words ───────────────────────────────────────────────────── */
+/* Each is set by useFit (Page.tsx) to the size at which it is as wide as
+   its part, up to --most px tall on a wide screen; the size here is what
+   it has until then. */
+.n4-word-box,
+.reveal.n4-word-box {
+  /* The box stays put; the word is let in from the left. */
+  opacity: 1;
+  transform: none;
+}
+.n4-word {
+  --most: 230;
+  display: inline-block;
+  white-space: nowrap;
+  font-family: var(--script);
+  font-weight: 400;
+  font-size: clamp(3rem, 15vw, 9rem);
+  line-height: 1.3;
+  color: var(--loud);
+  /* Tails hang below the line; what follows keeps clear of them. */
+  margin-bottom: 0.08em;
+  /* Room for the flourishes above, below and to the sides of the letters,
+     which must not be cut off. */
+  clip-path: inset(-0.5em -0.5em -0.6em -0.5em);
+  transition: clip-path 1.6s cubic-bezier(0.65, 0, 0.35, 1) 0.1s;
+}
+/* Held back until its part is seen, once the page can let it in. */
+.n4.is-live .n4-word-box:not(.is-visible) .n4-word {
+  clip-path: inset(-0.5em 100% -0.6em -0.5em);
+}
+
+/* ── Type ──────────────────────────────────────────────────────────────── */
+.n4-caps {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(1.05rem, 1.7vw, 1.5rem);
+  line-height: 1.3;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-variant-numeric: lining-nums;
+}
+.n4-title {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(1.4rem, 2vw, 1.75rem);
+  line-height: 1.15;
+}
+.n4-lead {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(1.45rem, 2.4vw, 2.1rem);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.n4-body {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--soft);
+}
+.n4-label {
+  font-family: "Libre Baskerville", Georgia, serif;
+  font-size: 0.6875rem;
+  line-height: 1.5;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--grey);
+}
+.n4-block {
+  display: block;
+}
+.n4-link {
+  display: inline-block;
+  color: var(--ink);
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  padding-bottom: 0.3em;
+  transition: background-size 0.5s var(--ease);
+}
+@media (hover: hover) {
+  .n4-link:hover {
+    background-size: 0 1px;
+    background-position: 100% 100%;
+  }
+}
+.n4-plain-link {
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 0.3em;
+}
+
+/* ── The bar ───────────────────────────────────────────────────────────── */
+.n4-bar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 40;
+  height: var(--bar);
+  padding: 0 var(--pad);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #fff;
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease,
+    border-color 0.4s ease;
+}
+/* Over the photograph, a little shade behind the white lettering. */
+.n4-bar:not(.is-solid) {
+  background-image: linear-gradient(rgb(0 0 0 / 0.34), rgb(0 0 0 / 0));
+}
+.n4-bar.is-solid {
+  background: #faf8f4;
+  color: #48111e;
+  border-bottom-color: rgb(72 17 30 / 0.16);
+}
+.n4-bar-mark {
+  font-family: var(--serif);
+  font-size: 1.375rem;
+  letter-spacing: 0.08em;
+}
+.n4-bar-mark span {
+  font-style: italic;
+  font-size: 0.85em;
+}
+.n4-bar-links {
+  display: flex;
+  gap: clamp(1.25rem, 2.4vw, 2.5rem);
+  font-family: "Libre Baskerville", Georgia, serif;
+  font-size: 0.6875rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.n4-bar-far {
+  display: none;
+}
+@media (min-width: 900px) {
+  .n4-bar-far {
+    display: block;
+  }
+}
+
+/* ── The opening ───────────────────────────────────────────────────────── */
+/* One screen: the photograph, and under it the band the names are written
+   on. */
+.n4-open {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+.n4-open-photo {
+  flex: 1 1 auto;
+  min-height: 46svh;
+  background-color: #33312b;
+  background-size: cover;
+  /* Where the home page holds it. */
+  background-position: 49% 38%;
+}
+.n4-names {
+  flex: none;
+  padding: clamp(1.75rem, 3.5vw, 2.5rem) var(--pad) clamp(2rem, 4vw, 3rem);
+  text-align: center;
+}
+/* The two names, as wide as the screen: they are 6.8 times as wide as the
+   script is tall. */
+.n4-names-pen {
+  font-size: min(12.4vw, 13rem);
+  line-height: 1;
+}
+.n4-names-line {
+  margin-top: 0.9rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.35rem 2rem;
+}
+.n4-names .n4-caps {
+  margin-top: 0.85rem;
+}
+
+/* ── A part of the page ────────────────────────────────────────────────── */
+.n4-sec {
+  max-width: 100rem;
+  margin: 0 auto;
+  padding: clamp(3.5rem, 7vw, 6.5rem) var(--pad) clamp(4rem, 8vw, 7.5rem);
+  /* Clear of the bar when a link in the page jumps here. */
+  scroll-margin-top: var(--bar);
+}
+/* What stands under a day's name: its date and place, and the way there. */
+.n4-under {
+  margin-top: 0.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.6rem 2rem;
+}
+.n4-under .n4-caps {
+  text-wrap: balance;
+}
+.n4-day {
+  margin-top: clamp(2rem, 4vw, 3.5rem);
+  display: grid;
+  gap: 2.25rem;
+}
+.n4-photo {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: rgb(72 17 30 / 0.08);
+}
+.n4-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.n4-run {
+  border-bottom: 1px solid var(--line);
+}
+.n4-run li {
+  border-top: 1px solid var(--line);
+  padding: 1.2rem 0 1.5rem;
+}
+.n4-wear {
+  margin-top: 1.75rem;
+}
+
+.n4-two {
+  margin-top: clamp(2rem, 4vw, 3.5rem);
+  display: grid;
+  gap: 3.5rem;
+}
+.n4-hotels {
+  display: grid;
+  gap: 2.25rem;
+  align-content: start;
+}
+.n4-reply {
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  /* The form's own width, so it starts at the left edge with the rest. */
+  max-width: 36rem;
+}
+
+/* The years. */
+.n4-years {
+  margin-top: clamp(2rem, 4vw, 3.5rem);
+  display: grid;
+  gap: 2.25rem;
+}
+.n4-year {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+.n4-year img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  background: rgb(250 248 244 / 0.08);
+}
+.n4-year-number {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 2rem;
+  line-height: 1;
+  font-variant-numeric: lining-nums;
+}
+
+/* Questions. */
+.n4-asks {
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  max-width: 56rem;
+}
+.n4-ask {
+  border-top: 1px solid var(--line);
+}
+.n4-asks > :last-child .n4-ask {
+  border-bottom: 1px solid var(--line);
+}
+.n4-ask summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.3rem 0;
+}
+.n4-ask summary::-webkit-details-marker {
+  display: none;
+}
+.n4-ask-mark {
+  position: relative;
+  flex: none;
+  width: 0.9rem;
+  height: 0.9rem;
+  color: var(--loud);
+}
+.n4-ask-mark::before,
+.n4-ask-mark::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: currentColor;
+  transition: transform 0.45s var(--ease);
+}
+.n4-ask-mark::after {
+  transform: rotate(90deg);
+}
+.n4-ask[open] .n4-ask-mark::after {
+  transform: none;
+}
+
+/* ── The close ─────────────────────────────────────────────────────────── */
+.n4-band {
+  aspect-ratio: 3 / 2;
+  max-height: 74svh;
+  width: 100%;
+  overflow: hidden;
+  background: rgb(72 17 30 / 0.08);
+}
+.n4-band img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 32% 55%;
+}
+.n4-close {
+  padding: clamp(3rem, 7vw, 6rem) var(--pad) clamp(3.5rem, 8vw, 7rem);
+  text-align: center;
+}
+/* "See you in Como" is 7.6 times as wide as the script is tall. */
+.n4-close-pen {
+  font-size: min(11.2vw, 12rem);
+  line-height: 1;
+  /* The tail of the "y" hangs below the line; the date keeps clear of it. */
+  padding-bottom: 0.22em;
+}
+.n4-credits {
+  padding: 1.5rem var(--pad) 2.5rem;
+  font-size: 0.75rem;
+  line-height: 1.7;
+  color: var(--grey);
+  text-align: center;
+}
+
+/* ── Wider screens ─────────────────────────────────────────────────────── */
+@media (min-width: 640px) {
+  .n4-hotels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem;
+  }
+  .n4-years {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.75rem 3rem;
+  }
+}
+@media (min-width: 900px) {
+  /* A day: its place on the left, what happens and what to wear beside. */
+  .n4-day {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(2.5rem, 5vw, 5rem);
+    align-items: start;
+  }
+  .n4-two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(3rem, 6vw, 6rem);
+  }
+}
+@media (min-width: 1100px) {
+  .n4-years {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .n4-word {
+    transition: none;
+  }
+  .n4.is-live .n4-word-box:not(.is-visible) .n4-word {
+    clip-path: inset(-0.5em -0.5em -0.6em -0.5em);
+  }
+}
