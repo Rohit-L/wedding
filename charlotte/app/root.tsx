@@ -43,11 +43,11 @@ export const links: Route.LinksFunction = () => [
     type: "font/woff2",
     crossOrigin: "anonymous",
   },
-  // Tab icon: the couple's monogram (as Monogram.tsx draws it), ivory on
-  // burgundy.
-  { rel: "icon", href: "/favicon.ico?v=4", sizes: "32x32" },
-  { rel: "icon", type: "image/png", href: "/favicon-48.png?v=4", sizes: "48x48" },
-  { rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=4" },
+  // Tab icon: the couple's monogram (as Monogram.tsx draws it), white on the
+  // site's deep green.
+  { rel: "icon", href: "/favicon.ico?v=5", sizes: "32x32" },
+  { rel: "icon", type: "image/png", href: "/favicon-48.png?v=5", sizes: "48x48" },
+  { rel: "apple-touch-icon", href: "/apple-touch-icon.png?v=5" },
   // Lets a guest save the site to their phone's home screen, where it opens
   // full screen under the couple's monogram (public/site.webmanifest).
   { rel: "manifest", href: "/site.webmanifest" },
@@ -59,7 +59,7 @@ export const meta: Route.MetaFunction = () => [
     name: "description",
     content: `Join us to celebrate the wedding of ${couple.combined} on ${wedding.dateLong} in ${wedding.city}.`,
   },
-  { name: "theme-color", content: "#fbfaf8" },
+  { name: "theme-color", content: "#f6f1e6" },
   // The name under the icon when the site is saved to an iPhone's home screen.
   { name: "apple-mobile-web-app-title", content: couple.combined },
 ];
@@ -87,11 +87,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Meta />
         {/* The card shown when the link is shared by text or chat: the
             opening photo of the two of them, the same one as on the sign-in and
-            landing pages, cropped to 1200x630 (public/og-photo.jpg). It says
+            landing pages, cropped to 1200x630 (public/og-bridge.jpg). It says
             no more than the page title does, since anyone can see it. */}
         <meta property="og:type" content="website" />
         <meta property="og:title" content={couple.combined} />
-        <meta property="og:image" content={`${siteUrl}/og-photo.jpg`} />
+        <meta property="og:image" content={`${siteUrl}/og-bridge.jpg`} />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
         <meta name="twitter:card" content="summary_large_image" />
