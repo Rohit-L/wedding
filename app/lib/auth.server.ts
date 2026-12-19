@@ -5,9 +5,9 @@
  *
  * This is a privacy screen, not a security boundary — it keeps search engines
  * and passers-by off the site, not someone who knows a guest's email. The
- * email is also what opens that household's RSVP and decides whether they see
- * the registry, so the session-signing key (SESSION_SECRET) must be set in
- * production: without it the cookie could be forged for any household.
+ * email is also what opens that household's RSVP, so the session-signing key
+ * (SESSION_SECRET) must be set in production: without it the cookie could be
+ * forged for any household.
  */
 import { createCookieSessionStorage, redirect } from "react-router";
 
@@ -21,12 +21,7 @@ if (!secret && import.meta.env.PROD) {
   );
 }
 
-const sessionStorage = createCookieSessionStorage<{
-  email: string;
-  /** The household's registry setting as last read from the Invites tab, so
-   * a page can be sent without waiting on the sheet (requireGuestForPage). */
-  showRegistry?: boolean;
-}>({
+const sessionStorage = createCookieSessionStorage<{ email: string }>({
   cookie: {
     // Its own name, so that on one computer it never mixes with the cookie of
     // the couple's other wedding site (both are at localhost in development).
@@ -44,8 +39,6 @@ const sessionStorage = createCookieSessionStorage<{
 export type Guest = {
   /** The household email, as written on the Invites tab. */
   email: string;
-  /** Whether this household is shown the Registry section. */
-  showRegistry: boolean;
 };
 
 async function getSession(request: Request) {
@@ -60,36 +53,15 @@ function enterPath(request: Request): string {
     : "/enter";
 }
 
-/** A signed-in guest, plus the `Set-Cookie` header to send back when what
- * the cookie remembers about them has changed (null when it hasn't). */
-export type CheckedGuest = { guest: Guest; setCookie: string | null };
-
-type Session = Awaited<ReturnType<typeof getSession>>;
-
-/** The `Set-Cookie` header that updates the remembered registry setting, or
- * null if the cookie already says so. */
-async function rememberRegistry(
-  session: Session,
-  showRegistry: boolean,
-): Promise<string | null> {
-  if (session.get("showRegistry") === showRegistry) return null;
-  session.set("showRegistry", showRegistry);
-  return sessionStorage.commitSession(session);
-}
-
 /**
  * Returns the signed-in guest as the Invites tab has them right now, or
  * throws a redirect to `/enter`. The originally requested path rides along as
  * `?redirectTo=` so the guest lands back where they were headed.
  *
  * This waits on the sheet (briefly cached): someone taken off the list is
- * signed out, and the household's "Show Registry" cell is read afresh and
- * remembered in the cookie. If the sheet can't be reached the guest stays
- * signed in, with the registry hidden, and the cookie is left as it was.
+ * signed out. If the sheet can't be reached the guest stays signed in.
  */
-export async function requireCheckedGuest(
-  request: Request,
-): Promise<CheckedGuest> {
+export async function requireGuest(request: Request): Promise<Guest> {
   const session = await getSession(request);
   const email = session.get("email");
   if (!email) throw redirect(enterPath(request));
@@ -100,52 +72,26 @@ export async function requireCheckedGuest(
       headers: { "Set-Cookie": await sessionStorage.destroySession(session) },
     });
   }
-  if (invite.status !== "found") {
-    return { guest: { email, showRegistry: false }, setCookie: null };
-  }
-  return {
-    guest: { email, showRegistry: invite.showRegistry },
-    setCookie: await rememberRegistry(session, invite.showRegistry),
-  };
-}
-
-/** requireCheckedGuest, for callers that only need the guest. */
-export async function requireGuest(request: Request): Promise<Guest> {
-  return (await requireCheckedGuest(request)).guest;
+  return { email };
 }
 
 /**
  * The signed-in guest for rendering a page, without making the page wait on
  * the sheet: reading it takes most of a second, and nothing on the page
- * needs more than the household's registry setting.
+ * depends on what it says.
  *
- * So the answer comes from the copy of the Invites tab already in memory if
- * it is fresh, and otherwise from what the cookie remembers. The RSVP form
- * asks for the household's invitation as soon as the page is up, and that
- * request does wait on the sheet (requireCheckedGuest): it signs out someone
- * taken off the list, corrects the remembered setting, and the page then
- * re-reads it. Only a cookie from before the setting was remembered, or an
- * email a fresh copy of the tab doesn't have, waits here.
+ * So the cookie is taken at its word, unless a fresh copy of the Invites tab
+ * already in memory says the email is no longer on it. The RSVP form asks
+ * for the household's invitation as soon as the page is up, and that request
+ * does wait on the sheet (requireGuest): it signs out someone taken off the
+ * list.
  */
-export async function requireGuestForPage(
-  request: Request,
-): Promise<CheckedGuest> {
+export async function requireGuestForPage(request: Request): Promise<Guest> {
   const session = await getSession(request);
   const email = session.get("email");
   if (!email) throw redirect(enterPath(request));
-
-  const remembered = session.get("showRegistry");
-  const inMemory = peekInvite(email);
-  if (inMemory) {
-    return {
-      guest: { email, showRegistry: inMemory.showRegistry },
-      setCookie: await rememberRegistry(session, inMemory.showRegistry),
-    };
-  }
-  if (inMemory === undefined && typeof remembered === "boolean") {
-    return { guest: { email, showRegistry: remembered }, setCookie: null };
-  }
-  return requireCheckedGuest(request);
+  if (peekInvite(email) === false) return requireGuest(request);
+  return { email };
 }
 
 /** The email in the request's sign-in cookie, or null. It is not checked
@@ -173,17 +119,10 @@ export async function redirectIfSignedIn(request: Request): Promise<void> {
   }
 }
 
-/** Builds the `Set-Cookie` header that signs a guest in with their email
- * (and, when the caller has it, their household's registry setting). */
-export async function createGuestCookie(
-  email: string,
-  showRegistry?: boolean,
-): Promise<string> {
+/** Builds the `Set-Cookie` header that signs a guest in with their email. */
+export async function createGuestCookie(email: string): Promise<string> {
   const session = await sessionStorage.getSession();
   session.set("email", email);
-  if (typeof showRegistry === "boolean") {
-    session.set("showRegistry", showRegistry);
-  }
   return sessionStorage.commitSession(session);
 }
 

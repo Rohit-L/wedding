@@ -3,12 +3,10 @@
  * the home page and posts here through that route's `action` (see
  * routes/home.tsx), with an `intent` of `lookup` or `submit`.
  */
-import { data } from "react-router";
-
 import type { RsvpActionData } from "~/components/RsvpForm";
 import type { Answer, GuestEntry } from "~/lib/rsvp-answers";
 import { events } from "~/data/wedding";
-import { requireCheckedGuest } from "~/lib/auth.server";
+import { requireGuest } from "~/lib/auth.server";
 import { sendRsvpConfirmation, sendRsvpNotice } from "~/lib/email.server";
 import { inviteLinkSecret, invitePath } from "~/lib/invite-link.server";
 import { lookupInvite, saveInviteRsvp } from "~/lib/rsvp-store.server";
@@ -22,14 +20,10 @@ const MAX_GUESTS = 20;
  * with the form — so nobody can open or answer another household's RSVP.
  */
 export async function handleRsvpAction(request: Request) {
-  // This waits on the sheet, which the page itself no longer does: someone
-  // taken off the list is signed out here, and a changed registry setting
-  // goes back in the cookie for the page to pick up.
-  const { guest, setCookie } = await requireCheckedGuest(request);
-  return data(
-    await answerRsvp(request, guest.email),
-    setCookie ? { headers: { "Set-Cookie": setCookie } } : undefined,
-  );
+  // This waits on the sheet, which the page itself doesn't: someone taken
+  // off the list is signed out here.
+  const guest = await requireGuest(request);
+  return answerRsvp(request, guest.email);
 }
 
 async function answerRsvp(

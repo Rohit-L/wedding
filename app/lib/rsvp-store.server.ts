@@ -4,7 +4,7 @@
  *
  *   Tab 1 — Guests:  Timestamp | Name | Email | Friday | Saturday
  *                    (one column per event, named for its day: data/wedding.ts)
- *   Tab 2 — Invites: Full Name | Email | Show Registry
+ *   Tab 2 — Invites: Full Name | Email
  *
  * and a third the site adds for itself, by name, the first time a guest opens
  * the site (see recordVisit at the end of this file):
@@ -15,8 +15,7 @@
  * Email ties a household together — everyone sharing an email is one
  * invitation, and that email is what guests type to enter the site (see
  * auth.server.ts). It also opens their RSVP, which lists each of those people
- * by their Full Name. "Show Registry" (Yes/No) decides whether that household
- * sees the Registry section.
+ * by their Full Name.
  *
  * The Guests tab is the record of responses and is written entirely by the
  * app: the first time a household submits, one row per person is ADDED; when
@@ -59,12 +58,10 @@ const GUEST_HEADERS: readonly string[] = [
   ...events.map((event) => event.day),
 ];
 
-/** Tab 2 columns, filled by the couple — one row per invited person. Only the
- * REQUIRED subset is validated: without a "Show Registry" column the site
- * still works, with the registry hidden from everyone. */
-const SHOW_REGISTRY_HEADER = "Show Registry";
-const INVITE_HEADERS = ["Full Name", "Email", SHOW_REGISTRY_HEADER] as const;
-const REQUIRED_INVITE_HEADERS = ["Full Name", "Email"] as const;
+/** Tab 2 columns, filled by the couple — one row per invited person. Extra
+ * columns of their own are fine. */
+const INVITE_HEADERS = ["Full Name", "Email"] as const;
+const REQUIRED_INVITE_HEADERS = INVITE_HEADERS;
 
 /** One invited person, as listed on the Invites tab. */
 type Invitee = {
@@ -79,12 +76,10 @@ type InviteRecord = {
   email: string;
   /** Everyone on the invitation, in sheet order. */
   names: string[];
-  /** True only when every person on the invitation is marked "Yes". */
-  showRegistry: boolean;
 };
 
 export type InviteResult =
-  | { status: "found"; email: string; showRegistry: boolean }
+  | { status: "found"; email: string }
   | { status: "not-found" }
   | { status: "error"; message: string };
 
@@ -127,12 +122,6 @@ const normalize = (value: unknown) => String(value ?? "").trim().toLowerCase();
 
 /** Name comparison key: case-insensitive, ignoring extra whitespace. */
 const nameKey = (value: unknown) => normalize(value).replace(/\s+/g, " ");
-
-/** A "Show Registry" cell: only an explicit yes (or a ticked checkbox) counts,
- * so a blank or unrecognised value keeps the registry hidden. */
-function parseYes(value: unknown): boolean {
-  return ["yes", "y", "true", "1"].includes(normalize(value));
-}
 
 /** "Yes"/"No" (any casing) → form value; anything else means "not answered". */
 function parseAttending(value: unknown): Answer {
@@ -358,19 +347,16 @@ let inviteLoad: Promise<Map<string, InviteRecord>> | null = null;
 
 /**
  * What the copy of the Invites tab already in memory says about an email,
- * without reading the sheet: the household's registry setting, `null` if the
- * copy is fresh and the email isn't on it, or `undefined` if there is no
- * fresh copy to go by. Lets a page render without waiting on the sheet (see
+ * without reading the sheet: `true` if the email is on it, `false` if the
+ * copy is fresh and the email isn't, or `undefined` if there is no fresh
+ * copy to go by. Lets a page render without waiting on the sheet (see
  * requireGuestForPage in auth.server.ts).
  */
-export function peekInvite(
-  email: string,
-): { showRegistry: boolean } | null | undefined {
+export function peekInvite(email: string): boolean | undefined {
   if (!inviteCache || Date.now() - inviteCache.at >= INVITE_CACHE_MS) {
     return undefined;
   }
-  const record = inviteCache.byEmail.get(normalize(email));
-  return record ? { showRegistry: record.showRegistry } : null;
+  return inviteCache.byEmail.has(normalize(email));
 }
 
 async function readInvites(
@@ -396,31 +382,14 @@ async function readInvites(
       rows: await invitesSheet.getRows(),
     };
   }
-  const hasRegistryColumn = tab.headers.includes(SHOW_REGISTRY_HEADER);
-  if (!hasRegistryColumn) {
-    console.warn(
-      `[Invites] No "${SHOW_REGISTRY_HEADER}" column on the Invites tab — the registry is hidden from everyone.`,
-    );
-  }
-
   const byEmail = new Map<string, InviteRecord>();
   for (const row of tab.rows) {
     const email = String(row.get("Email") ?? "").trim();
     const name = String(row.get("Full Name") ?? "").trim();
     if (!email || !name) continue;
-    const allowed =
-      hasRegistryColumn && parseYes(row.get(SHOW_REGISTRY_HEADER));
     const record = byEmail.get(normalize(email));
-    if (record) {
-      record.names.push(name);
-      record.showRegistry = record.showRegistry && allowed;
-    } else {
-      byEmail.set(normalize(email), {
-        email,
-        names: [name],
-        showRegistry: allowed,
-      });
-    }
+    if (record) record.names.push(name);
+    else byEmail.set(normalize(email), { email, names: [name] });
   }
   return byEmail;
 }
@@ -459,9 +428,8 @@ async function findInviteRecord(
 }
 
 /**
- * Find the invitation for an email: used at the door (/enter) and on every
- * page load to check the guest is still invited and whether they see the
- * registry.
+ * Find the invitation for an email: used at the door (/enter) and when the
+ * RSVP opens, to check the guest is still invited.
  */
 export async function findInvite(email: string): Promise<InviteResult> {
   const config = readConfig();
@@ -476,18 +444,14 @@ export async function findInvite(email: string): Promise<InviteResult> {
         message: "Google Sheets credentials are not configured.",
       };
     }
-    // Dev without a sheet: any email is the sample invite, registry included.
-    return { status: "found", email: email.trim(), showRegistry: true };
+    // Dev without a sheet: any email is the sample invite.
+    return { status: "found", email: email.trim() };
   }
 
   try {
     const record = await findInviteRecord(config, email);
     if (!record) return { status: "not-found" };
-    return {
-      status: "found",
-      email: record.email,
-      showRegistry: record.showRegistry,
-    };
+    return { status: "found", email: record.email };
   } catch (error) {
     console.error("[Invites] Failed to check the invite list:", error);
     return {
@@ -524,11 +488,7 @@ export async function findInviteByKey(key: string): Promise<InviteResult> {
       match(await loadInvites(config)) ??
       match(await loadInvites(config, 5_000));
     if (!record) return { status: "not-found" };
-    return {
-      status: "found",
-      email: record.email,
-      showRegistry: record.showRegistry,
-    };
+    return { status: "found", email: record.email };
   } catch (error) {
     console.error("[Invites] Failed to check an invitation link:", error);
     return {

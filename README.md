@@ -26,15 +26,13 @@ photographs are the engagement photos in `public/images/engagement`.
 All content lives in one place — edit [`app/data/wedding.ts`](app/data/wedding.ts):
 
 - **Couple & date** — names, hashtag, the dates (they drive the countdown), city.
-- **Email gate photo** — `lockScreenImage`, shown behind the `/enter`
-  screen. Defaults to `/images/enter.jpg` — drop a photo at that path in
-  `public/images/` and it's picked up automatically; falls back to a
-  placeholder gradient until then.
+- **The opening photo** — `public/images/opening.webp` (wide) and
+  `opening-tall.webp` (for a screen held upright). The sign-in page and the
+  home page both open on it (`app/site/OpeningPhoto.tsx`).
 - **The two evenings** — the list of `events`: day, date, time, name,
   description, venue and address (with its map link), dress code, running
   order and parking. Each event is answered separately in the RSVP and has
   its own column on the sheet, named for its day.
-- **Registry** — the `venmoHandle`.
 - **FAQ** entries.
 
 The visual theme (the "Editorial" palette and fonts) is defined as CSS
@@ -50,15 +48,12 @@ they are signed in (a signed session cookie remembers the email for 180 days).
 Every other route requires that session (checked in each route's
 `loader`/`action` via [`requireGuest`](app/lib/auth.server.ts)).
 
-The email does three things:
+The email does two things:
 
 - **Lets them in.** An email that isn't on the Invites tab is turned away.
   Someone removed from the tab later is signed out on their next visit.
 - **Opens their RSVP.** The RSVP form loads for that email automatically — no
   second lookup. A "Use a different email" link under the form signs them out.
-- **Decides whether they see the Registry.** The Registry section and its nav
-  link only appear when the invitation's `Show Registry` cell says `Yes` (see
-  below).
 
 This keeps out search engines and casual passers-by; it isn't meant to
 withstand someone who knows a guest's email.
@@ -69,7 +64,7 @@ a secret it could be forged to open any household's RSVP. It's optional for
 local dev.
 
 Without Google Sheets configured, local dev accepts any email (as the sample
-invite, registry shown); production refuses to let anyone in.
+invite); production refuses to let anyone in.
 
 ### Invitation links
 
@@ -111,7 +106,7 @@ The sheet needs **two tabs**. You only maintain the second one:
 | Tab | Purpose | Columns |
 | --- | --- | --- |
 | **1st — Guests** | Responses — written by the site, one row per person who has responded | `Timestamp`, `Name`, `Email`, `Friday`, `Saturday` |
-| **2nd — Invites** | Your guest list — one row per invited person | `Full Name`, `Email`, `Show Registry` |
+| **2nd — Invites** | Your guest list — one row per invited person | `Full Name`, `Email` |
 
 On the Invites tab, add **one row per person**. The `Email` is what ties a
 household together: everyone who shares an email is on the same invitation and
@@ -119,12 +114,9 @@ appears together on the form, listed by their `Full Name`. Only `Full Name`
 and `Email` are required — extra columns are ignored. Emails are matched
 case-insensitively.
 
-`Show Registry` controls who sees the Registry section: put `Yes` to show it
-and `No` to hide it. Anything other than `Yes` (including a blank cell) hides
-it, and a household only sees it when **every** person on the invitation says
-`Yes`. If the column is missing altogether, the registry is hidden from
-everyone. The Invites tab is re-read at most once a minute, so a change takes
-up to a minute to reach guests who are already on the site.
+The Invites tab is re-read at most once a minute, so a change takes up to a
+minute to reach guests who are already on the site. This site has no registry
+section.
 
 Leave the Guests tab's rows alone — the site fills it in. The first time a
 household responds, a row is added for each person (with `Name` and `Email`

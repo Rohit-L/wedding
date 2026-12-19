@@ -14,7 +14,8 @@ import { Analytics, type BeforeSendEvent } from "@vercel/analytics/react";
 
 import type { Route } from "./+types/root";
 import stylesheet from "./app.css?url";
-import { couple, lockScreenImage, siteUrl, wedding } from "./data/wedding";
+import { couple, siteUrl, wedding } from "./data/wedding";
+import { OPENING_PHOTO } from "./site/OpeningPhoto";
 import { announcePlacing, glideTo } from "./lib/glide";
 
 export const links: Route.LinksFunction = () => [
@@ -63,8 +64,9 @@ export const meta: Route.MetaFunction = () => [
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
-  // The full-screen photo each page opens with.
-  const openingPhoto = useLocation().pathname === "/enter" ? lockScreenImage : null;
+  // The sign-in page and the home page both open on a full-screen photo.
+  const { pathname } = useLocation();
+  const opensOnPhoto = pathname === "/enter" || pathname === "/";
   return (
     <html lang="en">
       <head>
@@ -93,10 +95,25 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <meta property="og:image:height" content="630" />
         <meta name="twitter:card" content="summary_large_image" />
         {/* Fetch the opening photo straight away, ahead of everything else on
-            the page. It is a CSS background, which the browser would otherwise
-            only find once the stylesheets are in. */}
-        {openingPhoto && (
-          <link rel="preload" as="image" href={openingPhoto} fetchPriority="high" />
+            the page: the tall cut for a screen held upright, the wide one
+            otherwise (as OpeningPhoto.tsx chooses). */}
+        {opensOnPhoto && (
+          <>
+            <link
+              rel="preload"
+              as="image"
+              href={OPENING_PHOTO.tall}
+              media={OPENING_PHOTO.tallWhen}
+              fetchPriority="high"
+            />
+            <link
+              rel="preload"
+              as="image"
+              href={OPENING_PHOTO.wide}
+              media={`not all and ${OPENING_PHOTO.tallWhen}`}
+              fetchPriority="high"
+            />
+          </>
         )}
         <Links />
         {/* Without JS, scroll-reveal elements must still be visible. */}

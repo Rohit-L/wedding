@@ -1,5 +1,4 @@
 import { useEffect } from "react";
-import { data } from "react-router";
 import type { ShouldRevalidateFunctionArgs } from "react-router";
 
 import type { Route } from "./+types/home";
@@ -15,12 +14,9 @@ import "~/site/site.css";
 export async function loader({ request }: Route.LoaderArgs) {
   // Answered without waiting on the sheet where it can be; the RSVP form's
   // own request re-checks the guest once the page is up (see auth.server.ts).
-  const { guest, setCookie } = await requireGuestForPage(request);
-  // Only what the page needs: whether this household sees the registry.
-  return data(
-    { showRegistry: guest.showRegistry },
-    setCookie ? { headers: { "Set-Cookie": setCookie } } : undefined,
-  );
+  await requireGuestForPage(request);
+  // The page needs nothing from the server beyond being let in.
+  return { signedIn: true as const };
 }
 
 /** The RSVP form (in the page's RSVP section) posts here, as `/?index`. */
@@ -43,7 +39,7 @@ const noAnswer = (error: unknown) =>
   /fetch|load failed|network/i.test(error.message);
 
 /** What the home page last heard from the server, for when it can't ask. */
-let lastLoaded: { showRegistry: boolean } | undefined;
+let lastLoaded: { signedIn: true } | undefined;
 
 export async function clientLoader({ serverLoader }: Route.ClientLoaderArgs) {
   try {
@@ -136,10 +132,9 @@ function useVisitSignal() {
 }
 
 export default function Home({ loaderData }: Route.ComponentProps) {
-  const { showRegistry } = loaderData;
   // Remembered for clientLoader, which the first page load doesn't go through.
-  lastLoaded ??= { showRegistry };
+  lastLoaded ??= loaderData;
   useVisitSignal();
   // The whole page is app/site (Page.tsx, site.css).
-  return <Page showRegistry={showRegistry} />;
+  return <Page />;
 }

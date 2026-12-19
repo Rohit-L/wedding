@@ -10,15 +10,14 @@ import { Link } from "react-router";
 
 import { PenSvg, penTimeline } from "~/components/Pen";
 import { RsvpForm } from "~/components/RsvpForm";
+import { OpeningPhoto } from "~/site/OpeningPhoto";
 import { heroPen } from "~/data/heroPen";
-import { venmoQr } from "~/data/venmoQr";
 import {
   couple,
   events,
   faqs,
   rsvpDeadline,
   story,
-  venmoHandle,
   wedding,
 } from "~/data/wedding";
 
@@ -72,11 +71,10 @@ function Rise({
 
 /* ── The bar ────────────────────────────────────────────────────────────── */
 
-function Nav({ showRegistry }: { showRegistry: boolean }) {
+function Nav() {
   const links = [
     { to: "#events", label: "The Weekend" },
     { to: "#logistics", label: "Getting There" },
-    ...(showRegistry ? [{ to: "#registry", label: "Registry" }] : []),
     { to: "#our-story", label: "Our Story" },
     { to: "#faq", label: "Questions" },
   ];
@@ -124,12 +122,8 @@ const PEN_FITS = heroPen.names === NAMES;
 function Opening() {
   return (
     <section id="top" className="n3-open">
-      {/* One wide photograph, filling the screen; a screen held upright gets
-          a tall cut of the same one, so the two of them are as sharp there. */}
-      <picture>
-        <source media="(max-aspect-ratio: 1/1)" srcSet="/images/opening-tall.webp" />
-        <img src="/images/opening.webp" alt="" decoding="async" fetchPriority="high" />
-      </picture>
+      {/* The same photograph, placed the same way, as the sign-in page. */}
+      <OpeningPhoto />
       <div className="n3-open-words">
         <h1 aria-label={NAMES} className="n3-names">
           <span className="relative flex items-center justify-center gap-[0.25em] font-heroInitial font-normal">
@@ -279,7 +273,7 @@ function Logistics() {
   );
 }
 
-/* ── RSVP and registry ──────────────────────────────────────────────────── */
+/* ── RSVP ───────────────────────────────────────────────────────────────── */
 
 function Rsvp() {
   return (
@@ -298,55 +292,6 @@ function Rsvp() {
         <div className="mt-12 text-ink">
           <RsvpForm />
         </div>
-      </div>
-    </section>
-  );
-}
-
-const VENMO_NOTE = "Sophia and Rohit Honeymoon Fund";
-
-function Registry() {
-  const venmoUrl = `https://venmo.com/u/${venmoHandle}?txn=pay&note=${encodeURIComponent(VENMO_NOTE)}`;
-  // The scan code is drawn ahead of time for one exact link (venmoQr.ts).
-  const showCode = venmoQr.url === venmoUrl;
-  return (
-    <section id="registry" className="n3-sec">
-      <div className="n3-wrap grid gap-x-16 gap-y-10 md:grid-cols-2">
-        <Rise>
-          <p className="n3-label">Registry</p>
-          <h2 className="n3-display mt-4">
-            Your presence
-            <br />
-            is the gift
-          </h2>
-        </Rise>
-        <Rise delay={0.1}>
-          <p className="n3-body max-w-[48ch]">
-            We don't have a registry, as celebrating with our family and closest friends is the
-            greatest gift we could ask for. Should you wish to give something, we'd be grateful for
-            a contribution to our honeymoon fund.
-          </p>
-          <div className="mt-8 flex flex-wrap items-center gap-8">
-            {showCode && (
-              <svg
-                viewBox={`0 0 ${venmoQr.size} ${venmoQr.size}`}
-                role="img"
-                aria-label="Scan code that opens Venmo on your phone"
-                shapeRendering="crispEdges"
-                className="hidden h-32 w-32 [@media(hover:hover)_and_(pointer:fine)]:block"
-              >
-                <path d={venmoQr.path} fill="currentColor" />
-              </svg>
-            )}
-            <div>
-              <p className="n3-label">Venmo</p>
-              <p className="n3-title mt-2">@{venmoHandle}</p>
-              <a href={venmoUrl} {...outward} className="n3-label n3-link mt-4 inline-block">
-                Open Venmo
-              </a>
-            </div>
-          </div>
-        </Rise>
       </div>
     </section>
   );
@@ -441,16 +386,15 @@ function Questions() {
 
 /* ── The page ───────────────────────────────────────────────────────────── */
 
-export function Page({ showRegistry }: { showRegistry: boolean }) {
+export function Page() {
   return (
     <div className="n3">
-      <Nav showRegistry={showRegistry} />
+      <Nav />
       <main id="main">
         <Opening />
         <Weekend />
         <Logistics />
         <Rsvp />
-        {showRegistry && <Registry />}
         <Story />
         <Questions />
       </main>

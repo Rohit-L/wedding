@@ -29,13 +29,6 @@ export const wedding = {
   city: "Charlotte, North Carolina",
 } as const;
 
-/**
- * Full-bleed background photo for the email gate (`/enter`), e.g.
- * `/images/enter.jpg` (drop the file in `public/images/`). Leave empty for
- * an elegant placeholder gradient until you have a real photo to use.
- */
-export const lockScreenImage: string = "/images/landing.webp";
-
 export type WeddingEvent = {
   /** Also the name of this event's fields in the RSVP form. */
   id: string;
@@ -139,12 +132,6 @@ export const faqs: Faq[] = [
     answer: "The cocktail reception on Saturday ends at 11:00 p.m.",
   },
 ];
-
-/**
- * Venmo username for gifts (without the @). Replace with your real handle —
- * the Registry section links to venmo.com/u/<handle>.
- */
-export const venmoHandle = "Sophia-Zheng-1";
 
 export type StoryMoment = {
   year: string;
