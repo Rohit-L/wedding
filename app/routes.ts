@@ -7,6 +7,8 @@ export default [
   route("new", "routes/new.tsx"),
   // Another: the same content as one ribbon travelled from left to right.
   route("new2", "routes/new2.tsx"),
+  // Another: a white page with black lettering, opening like a cover.
+  route("new3", "routes/new3.tsx"),
   // The wedding as a calendar entry, for the "Add to calendar" links.
   route("wedding.ics", "routes/calendar.ts"),
   // Where the home page reports that a guest has it open (the Visits tab).
