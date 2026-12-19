@@ -98,8 +98,7 @@ export const events: WeddingEvent[] = [
       "Our Saturday evening is a formal affair. Men are encouraged to wear black tie suits or tuxedos, and women are encouraged to wear full-length gowns, Indian or Western, or sarees.",
     schedule: [
       { time: "5:30 – 7:00 p.m.", what: "Cocktails" },
-      { time: "7:00 p.m.", what: "Bride and groom entrance, followed by the program" },
-      { time: "7:30 p.m.", what: "Dinner and dancing" },
+      { time: "7:00 p.m.", what: "Reception, Dinner, and Dancing" },
     ],
     parking:
       "Paid valet parking is available at the Grand Bohemian, and there are other parking garages close by.",
