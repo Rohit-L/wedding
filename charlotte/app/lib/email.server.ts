@@ -169,6 +169,7 @@ export function buildRsvpEmail(rsvp: RsvpEmail) {
   // the Nunito Sans / Cormorant Garamond stacks (the real fonts in Apple Mail,
   // Helvetica and Georgia elsewhere).
   const paper = "#f6f1e6";
+  const ground = "#dde3d4"; // around the card on a wide screen: a pale sage
   const green = "#14342a";
   const sage = "#c9d2bd";
   const ink = "#16291f";
@@ -221,10 +222,10 @@ ${evenings}
 <meta name="color-scheme" content="light only">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Nunito+Sans:wght@300;600&display=swap" rel="stylesheet">
 </head>
-<body style="margin:0;padding:0;background-color:${paper};">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:${paper};">${esc(opening)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:${paper};">
-<tr><td align="center" style="padding:0;">
+<body style="margin:0;padding:0;background-color:${ground};">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:${ground};">${esc(opening)}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:${ground};">
+<tr><td align="center" style="padding:32px 0 32px 0;">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background-color:${paper};">
 
 <tr><td align="center" bgcolor="${green}" style="background-color:${green};padding:50px 20px 46px 20px;">
