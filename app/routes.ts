@@ -3,7 +3,9 @@ import { type RouteConfig, index, route } from "@react-router/dev/routes";
 export default [
   index("routes/home.tsx"),
   route("enter", "routes/enter.tsx"),
-  // A design to compare with the home page: the same content, set out anew.
+  // The home page as it was before /new's design took its place.
+  route("old", "routes/old.tsx"),
+  // The home page with the opening it was first drawn with, a spread.
   route("new", "routes/new.tsx"),
   // Another: the same content as one ribbon travelled from left to right.
   route("new2", "routes/new2.tsx"),

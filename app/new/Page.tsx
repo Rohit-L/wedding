@@ -6,26 +6,29 @@ import { RsvpForm } from "~/components/RsvpForm";
 import { heroPen } from "~/data/heroPen";
 import { couple, events, faqs, rsvpDeadline, story, wedding, type WeddingEvent } from "~/data/wedding";
 import { Depth, Lightbox, SHOTS } from "~/site/Gallery";
+import { Opening as PhotoOpening } from "~/site/Opening";
 import { Rise } from "~/site/Rise";
 
-/* A design to compare with the home page (new.css has the idea of it): a
-   page of pairs. It opens as a spread, a photograph of the two of them on
-   one side and their names on the other; the two evenings then face each
-   other as two panels, each in a colour taken from the photograph. */
+/* The home page, and /new (new.css has the idea of it): a page of pairs.
+   The two evenings face each other as two panels, each in a colour taken
+   from the engagement photographs. The two addresses differ only in how
+   they open: the home page on one photograph filling the screen with the
+   names written over it (site/Opening.tsx), /new as a spread, a photograph
+   of the two of them on one side and their names on the other. */
 
 const outward = { target: "_blank", rel: "noreferrer" } as const;
 const mapOf = (query: string) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 
-/* ── The opening: one photograph of the two of them ─────────────────────── */
+/* ── /new's opening: a spread, one photograph of the two of them ────────── */
 
-// The names are written in by the pen, as on the home page (Pen.tsx), once
-// the photograph has arrived.
+// The names are written in by the pen (Pen.tsx), once the photograph has
+// arrived.
 const NAMES_PEN = penTimeline(heroPen, { start: 1100, msPerUnit: 0.65, pauseScale: 0.3 });
 const NAMES = `${couple.partnerOne} & ${couple.partnerTwo}`;
 const PEN_FITS = heroPen.names === NAMES;
 
-function Opening() {
+function SpreadOpening() {
   return (
     <section id="top" className="nw-open">
       <figure className="nw-open-photo">
@@ -377,10 +380,16 @@ function Questions() {
 
 /* ── The page ───────────────────────────────────────────────────────────── */
 
-export function NewPage() {
+export function NewPage({
+  opening = "spread",
+}: {
+  /** How the page opens: "photo" is the home page's, one photograph filling
+   * the screen; "spread" is /new's own. */
+  opening?: "photo" | "spread";
+}) {
   return (
     <div className="nw">
-      <Opening />
+      {opening === "photo" ? <PhotoOpening /> : <SpreadOpening />}
       <Nav />
       <main id="main">
         <Welcome />

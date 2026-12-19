@@ -7,9 +7,12 @@ import type { GuestEntry, RsvpActionData } from "~/components/RsvpForm";
 import { events } from "~/data/wedding";
 import { requireGuestForPage } from "~/lib/auth.server";
 import { handleRsvpAction } from "~/lib/rsvp-action.server";
-import { Page } from "~/site/Page";
+import { NewPage } from "~/new/Page";
 
+// The opening, the row of photographs and the photograph seen whole are in
+// site.css; everything else the page looks like is in new.css.
 import "~/site/site.css";
+import "~/new/new.css";
 
 export async function loader({ request }: Route.LoaderArgs) {
   // Answered without waiting on the sheet where it can be; the RSVP form's
@@ -135,6 +138,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   // Remembered for clientLoader, which the first page load doesn't go through.
   lastLoaded ??= loaderData;
   useVisitSignal();
-  // The whole page is app/site (Page.tsx, site.css).
-  return <Page />;
+  // The page is app/new (Page.tsx, new.css), opening on the photograph that
+  // the sign-in page shows (app/site/Opening.tsx).
+  return <NewPage opening="photo" />;
 }

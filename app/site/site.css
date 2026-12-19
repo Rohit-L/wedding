@@ -1,6 +1,8 @@
 /* ──────────────────────────────────────────────────────────────────────────
-   THE SITE. Everything that makes it look the way it does is in this file
-   and in app/site/Page.tsx. Every rule is scoped to `.n3`.
+   Three things the home page (app/new) has from here: its opening
+   (`.n3-open`, shared with the sign-in page), the row of photographs and
+   the photograph seen whole. The rest is the home page as it was before,
+   kept at /old (app/site/Page.tsx). Every rule is scoped to `.n3`.
 
    The idea: daylight. A warm white page with lettering in deep green, the
    RSVP on a panel of that green with white lettering, and the couple's

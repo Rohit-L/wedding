@@ -9,9 +9,10 @@ import "~/site/site.css";
 import "~/new/new.css";
 
 /**
- * `/new`: the home page's content set out anew, to compare with it. Signed-in
- * guests only, like the home page. Its RSVP form posts to the home page's
- * action, so a reply made here is saved in the same way.
+ * `/new`: the home page with the opening it was first drawn with, a spread
+ * instead of one photograph filling the screen, to compare. Signed-in guests
+ * only, like the home page. Its RSVP form posts to the home page's action,
+ * so a reply made here is saved in the same way.
  */
 export async function loader({ request }: Route.LoaderArgs) {
   await requireGuestForPage(request);

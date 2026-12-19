@@ -1,16 +1,17 @@
 /* ──────────────────────────────────────────────────────────────────────────
-   /NEW: a design to compare with the home page. Everything that makes it
-   look the way it does is in this file and in app/new/Page.tsx (the row of
-   photographs and the photograph seen whole are the home page's, site.css).
-   Every rule is scoped to `.nw`.
+   THE HOME PAGE, and /new. Everything that makes it look the way it does
+   is in this file and in app/new/Page.tsx, but for three things that are in
+   site.css: the home page's opening (one photograph filling the screen, as
+   on the sign-in page), the row of photographs and the photograph seen
+   whole. Every rule is scoped to `.nw`.
 
-   The idea: a page of pairs. It opens as a spread, a photograph of the two
-   of them on one side and their names on the other. Its colours are taken
-   from the photograph: the dark green of the water behind them and the gold
-   of the autumn leaves, on a paper white. The two evenings then face each
+   The idea: a page of pairs. Its colours are taken from the engagement
+   photographs: the dark green of the water behind the two of them and the
+   gold of the autumn leaves, on a paper white. The two evenings face each
    other as two panels, one on the gold and one on the dark, and the
    sections between are set in the middle of the page like a printed
-   invitation.
+   invitation. /new opens as it was first drawn, as a spread: a photograph
+   of the two of them on one side and their names on the other.
    ────────────────────────────────────────────────────────────────────────── */
 
 @font-face {
@@ -122,7 +123,7 @@ html:has(.nw) {
   outline-offset: 3px;
 }
 
-/* ── The opening ───────────────────────────────────────────────────────────
+/* ── /new's opening ────────────────────────────────────────────────────────
    One photograph of the two of them. A screen held upright is filled by it,
    with their names written low on it where it is darkened for them. A wide
    screen is a spread: the photograph, whole, on the left, and the names on

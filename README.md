@@ -9,15 +9,19 @@ email gate, the RSVP form, the Google Sheet storage, the confirmation emails,
 the invitation links and the replies page all work as they do there. Never
 point this site at the other site's sheet.
 
-The page itself is in [`app/site`](app/site) (`Page.tsx`, `site.css`). A
-second design of the same content, to compare with it, is at `/new`
-([`app/new`](app/new)), a third at `/new2` ([`app/new2`](app/new2)), which
-is travelled from left to right instead of down the page, a fourth at
-`/new3` ([`app/new3`](app/new3)), a white page with black lettering, a
-fifth at `/new4` ([`app/new4`](app/new4)), blush and wine with more of it
-moving, a sixth at `/new5` ([`app/new5`](app/new5)), marigold and black,
-opening on a title page that the rest comes up over, and a seventh at
-`/new6` ([`app/new6`](app/new6)), an evening page in midnight blue. Its
+The page itself is in [`app/new`](app/new) (`Page.tsx`, `new.css`), and
+opens on the photograph the sign-in page shows
+([`app/site/Opening.tsx`](app/site/Opening.tsx), `site.css`). `/new` is the
+same page with the opening it was first drawn with, a spread, and `/old`
+([`app/site/Page.tsx`](app/site/Page.tsx)) is the home page as it was before
+this design took its place. Other designs of the same content, to compare,
+are at `/new2` ([`app/new2`](app/new2)), which
+is travelled from left to right instead of down the page, `/new3`
+([`app/new3`](app/new3)), a white page with black lettering, `/new4`
+([`app/new4`](app/new4)), blush and wine with more of it moving, `/new5`
+([`app/new5`](app/new5)), marigold and black, opening on a title page that
+the rest comes up over, and `/new6` ([`app/new6`](app/new6)), an evening
+page in midnight blue. Its
 photographs are the engagement photos in `public/images/engagement`.
 
 ## Still to set

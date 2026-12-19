@@ -1,24 +1,17 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 
-import { PenSvg, penTimeline } from "~/components/Pen";
 import { RsvpForm } from "~/components/RsvpForm";
 import { Gallery } from "~/site/Gallery";
-import { OpeningPhoto } from "~/site/OpeningPhoto";
+import { Opening } from "~/site/Opening";
 import { Rise } from "~/site/Rise";
-import { heroPen } from "~/data/heroPen";
-import {
-  couple,
-  events,
-  faqs,
-  rsvpDeadline,
-  story,
-  wedding,
-} from "~/data/wedding";
+import { events, faqs, rsvpDeadline, story } from "~/data/wedding";
 
-/* The site, whole (site.css has the idea of it).
-   Its photographs are the couple's own (public/images): one from their
-   engagement at the opening, and one for each year of Our Story. */
+/* The home page as it was before /new's design took its place, kept at /old
+   to compare (site.css has the idea of it). Its opening is still the home
+   page's (Opening.tsx). Its photographs are the couple's own
+   (public/images): one from their engagement at the opening, and one for
+   each year of Our Story. */
 
 const outward = { target: "_blank", rel: "noreferrer" } as const;
 const mapOf = (query: string) =>
@@ -67,42 +60,6 @@ function Nav() {
         RSVP
       </Link>
     </header>
-  );
-}
-
-/* ── The opening ────────────────────────────────────────────────────────── */
-
-// The names are written in by the pen, as on the home page (Pen.tsx).
-const NAMES_PEN = penTimeline(heroPen, { start: 700, msPerUnit: 0.65, pauseScale: 0.3 });
-const NAMES = `${couple.partnerOne} & ${couple.partnerTwo}`;
-const PEN_FITS = heroPen.names === NAMES;
-
-function Opening() {
-  return (
-    <section id="top" className="n3-open">
-      {/* The same photograph, placed the same way, as the sign-in page. */}
-      <OpeningPhoto />
-      <div className="n3-open-words">
-        <h1 aria-label={NAMES} className="n3-names">
-          <span className="relative flex items-center justify-center gap-[0.25em] font-heroInitial font-normal">
-            <span aria-hidden className={PEN_FITS ? "invisible" : undefined}>
-              {couple.partnerOne}
-            </span>
-            <span aria-hidden className={`text-[0.7em] ${PEN_FITS ? "invisible" : ""}`}>
-              &amp;
-            </span>
-            <span aria-hidden className={PEN_FITS ? "invisible" : undefined}>
-              {couple.partnerTwo}
-            </span>
-            {PEN_FITS && <PenSvg id="n3-names-pen" pen={heroPen} timeline={NAMES_PEN} />}
-          </span>
-        </h1>
-        <p className="n3-open-rest n3-label flex flex-col items-center gap-1">
-          <span>{wedding.dateLong}</span>
-          <span>{wedding.city}</span>
-        </p>
-      </div>
-    </section>
   );
 }
 
