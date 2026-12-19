@@ -1,0 +1,24 @@
+.DS_Store
+/node_modules/
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+
+# React Router
+/.react-router/
+/build/
+
+# Built invitation emails: guests' names and addresses
+/emails/out/
+
+# Full-size photographs (the engagement shoot: about 1.5 GB). The site uses
+# web-sized copies in public/images; these are kept out of the repository and
+# out of what is served.
+/originals/
+
+# This folder's link to its Vercel project (made by `vercel link`). The build
+# result beside it is kept.
+/.vercel/project.json
+/.vercel/README.txt

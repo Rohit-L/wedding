@@ -1,0 +1,318 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router";
+
+import { RsvpForm } from "~/components/RsvpForm";
+import { Gallery } from "~/site/Gallery";
+import { Opening } from "~/site/Opening";
+import { Rise } from "~/site/Rise";
+import { events, faqs, rsvpDeadline, story } from "~/data/wedding";
+
+/* The home page as it was before /new's design took its place, kept at /old
+   to compare (site.css has the idea of it). Its opening is still the home
+   page's (Opening.tsx). Its photographs are the couple's own
+   (public/images): one from their engagement at the opening, and one for
+   each year of Our Story. */
+
+const outward = { target: "_blank", rel: "noreferrer" } as const;
+const mapOf = (query: string) =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+/** "April 30, 2027" as "April 30". */
+const withoutYear = (date: string) => date.replace(/,\s*\d{4}$/, "");
+
+/* ── The bar ────────────────────────────────────────────────────────────── */
+
+function Nav() {
+  const links = [
+    { to: "#events", label: "The Weekend" },
+    { to: "#logistics", label: "Getting There" },
+    { to: "#our-story", label: "Our Story" },
+    { to: "#photos", label: "Photographs" },
+    { to: "#faq", label: "Questions" },
+  ];
+  // Away on the way down the page, back on the way up, always there at the top.
+  const [away, setAway] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y < 80) setAway(false);
+      else if (y - last > 8) setAway(true);
+      else if (last - y > 8) setAway(false);
+      else return;
+      last = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  return (
+    <header className={`n3-nav ${away ? "is-away" : ""}`}>
+      <Link to="#top" aria-label="Back to the top" className="n3-mark">
+        S <span className="text-[0.8em]">&amp;</span> R
+      </Link>
+      <nav aria-label="Sections" className="n3-nav-links">
+        {links.map((link) => (
+          <Link key={link.to} to={link.to} className="n3-label">
+            {link.label}
+          </Link>
+        ))}
+      </nav>
+      <Link to="#rsvp" className="n3-label n3-nav-rsvp">
+        RSVP
+      </Link>
+    </header>
+  );
+}
+
+/* ── The weekend ────────────────────────────────────────────────────────── */
+
+function Weekend() {
+  return (
+    <section id="events" className="n3-sec">
+      <div className="n3-wrap">
+        <div className="grid gap-x-16 gap-y-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:items-end lg:gap-x-20">
+          <Rise>
+            <p className="n3-label">Events</p>
+            <h2 className="n3-display mt-4">The weekend</h2>
+          </Rise>
+          <Rise as="p" className="n3-body max-w-[50ch]" delay={0.12}>
+            We can't wait to see you in Charlotte! Join us for two evenings of celebration with
+            our families and friends: devotional music and prayer on Friday, followed by cocktails,
+            dinner and dancing on Saturday.
+          </Rise>
+        </div>
+
+        {events.map((event) => (
+          // On a phone an evening reads day, name, what it is, running order,
+          // place, attire. From md up the day, the place and the attire sit
+          // in the left column, and the evening's name, what it is and its
+          // running order are one block beside them, so the gaps inside that
+          // block never depend on how tall the left column is. The last row
+          // takes up the slack, so the place and the attire stay together
+          // when the right is longer.
+          <article
+            key={event.id}
+            id={event.id}
+            className="n3-evening grid gap-x-16 gap-y-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:grid-rows-[auto_auto_1fr] lg:gap-x-20"
+          >
+            {/* Left, top: the day, then its date and hours. Its first line
+                and the evening's name stand on one baseline. */}
+            <Rise className="md:col-start-1 md:row-start-1 md:self-baseline">
+              <h3 className="n3-display">{event.day}</h3>
+              <p className="n3-label mt-3">
+                {event.date} · {event.time}
+              </p>
+            </Rise>
+
+            {/* Right: the evening's name, what it is, and its running order. */}
+            <div className="md:col-start-2 md:row-span-3 md:row-start-1 md:self-baseline">
+              <Rise delay={0.08}>
+                <h4 className="n3-event">{event.name}</h4>
+                <p className="n3-body mt-4 max-w-[54ch]">{event.description}</p>
+              </Rise>
+              <Rise as="p" className="n3-label mt-10">
+                Schedule
+              </Rise>
+              <ol className="n3-events mt-3">
+                {event.schedule.map((item, j) => (
+                  <Rise as="li" key={item.time} delay={0.05 + j * 0.06}>
+                    <h5 className="n3-title">{item.what}</h5>
+                    <p className="n3-label mt-2">{item.time}</p>
+                  </Rise>
+                ))}
+              </ol>
+            </div>
+
+            {/* Left: the place. */}
+            <Rise className="md:col-start-1 md:row-start-2">
+              <p className="n3-label">Location</p>
+              <p className="n3-title mt-2">{event.venue}</p>
+              <p className="mt-1 text-[0.9375rem] opacity-70">{event.address}</p>
+              <a href={event.mapsUrl ?? mapOf(event.mapsQuery)} {...outward} className="n3-label n3-link mt-4 inline-block">
+                Get Directions
+              </a>
+            </Rise>
+
+            {/* Left, below the place: what to wear. */}
+            <Rise className="md:col-start-1 md:row-start-3 md:self-start">
+              <p className="n3-label">Attire</p>
+              <p className="n3-title mt-2">{event.dressCode}</p>
+              {event.dressNote && (
+                <p className="n3-body mt-3 max-w-[42ch]">{event.dressNote}</p>
+              )}
+            </Rise>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ── Getting there ──────────────────────────────────────────────────────── */
+
+function Logistics() {
+  return (
+    <section id="logistics" className="n3-sec border-t border-[color:var(--line)]">
+      <div className="n3-wrap">
+        <Rise>
+          <p className="n3-label">Logistics</p>
+          <h2 className="n3-display mt-4">Getting there</h2>
+        </Rise>
+
+        <ul className="n3-rows mt-14">
+          {events.map((event, i) => (
+            <Rise as="li" key={event.id} delay={i * 0.06}>
+              <div>
+                <p className="n3-label">
+                  {event.day}, {withoutYear(event.date)} · {event.time}
+                </p>
+                <h3 className="n3-title mt-1">{event.venue}</h3>
+                <p className="mt-1 text-[0.9375rem] opacity-70">{event.address}</p>
+                {event.parking && (
+                  <p className="mt-3 max-w-[52ch] text-[0.9375rem] leading-[1.65]">
+                    <span className="n3-label mr-3">Parking</span>
+                    {event.parking}
+                  </p>
+                )}
+              </div>
+              <p className="n3-label">
+                <a href={event.mapsUrl ?? mapOf(event.mapsQuery)} {...outward} className="n3-link">
+                  Get Directions
+                </a>
+              </p>
+            </Rise>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/* ── RSVP ───────────────────────────────────────────────────────────────── */
+
+function Rsvp() {
+  return (
+    <section id="rsvp" className="n3-sec n3-green">
+      <div className="n3-wrap">
+        <Rise className="text-center">
+          <p className="n3-label">Kindly reply</p>
+          <h2 className="n3-display mt-4">RSVP</h2>
+          <p className="n3-body mx-auto mt-6 max-w-[44ch]">
+            We'd be honored to have you celebrate with us. Please respond for each guest in your
+            party{rsvpDeadline ? ` by ${rsvpDeadline}` : ""}.
+          </p>
+        </Rise>
+        {/* The shared RSVP form (components/RsvpForm.tsx): it takes this panel's
+            colours. */}
+        <div className="mt-12 text-ink">
+          <RsvpForm />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ── Our story ──────────────────────────────────────────────────────────── */
+
+/** The prints are cut to three shapes in turn, so the rows aren't a grid of
+ * identical boxes. */
+const SHAPES = ["4 / 5", "1 / 1", "3 / 4"];
+
+function Story() {
+  return (
+    <section id="our-story" className="n3-sec border-t border-[color:var(--line)]">
+      <div className="n3-wrap">
+        <Rise>
+          <p className="n3-label">Our Story</p>
+          <h2 className="n3-display mt-4">Twelve years together</h2>
+        </Rise>
+        <div className="n3-years">
+          {story.map((moment, i) => (
+            <article key={moment.year}>
+              <div className="n3-photo" style={{ aspectRatio: SHAPES[i % SHAPES.length] }}>
+                {moment.photo && (
+                  <img
+                    src={moment.photo}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    style={moment.focus ? { objectPosition: moment.focus } : undefined}
+                  />
+                )}
+              </div>
+              <p className="n3-title mt-3 [font-variant-numeric:lining-nums]">{moment.year}</p>
+              <p className="mt-1 text-[0.9375rem] leading-[1.65] opacity-85">{moment.caption}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ── Questions ──────────────────────────────────────────────────────────── */
+
+function Question({ question, answer }: { question: string; answer: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className={`n3-q ${open ? "is-open" : ""}`}>
+      <h3>
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+          className="flex w-full items-baseline justify-between gap-8 py-5 text-left"
+        >
+          <span className="n3-title">{question}</span>
+          <span aria-hidden className="n3-label shrink-0">
+            {open ? "Close" : "Open"}
+          </span>
+        </button>
+      </h3>
+      <div className="n3-q-panel">
+        <div>
+          <p className="n3-body max-w-[60ch] pb-7">{answer}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Questions() {
+  return (
+    <section id="faq" className="n3-sec border-t border-[color:var(--line)]">
+      <div className="n3-wrap grid gap-x-16 gap-y-10 md:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
+        <Rise>
+          <p className="n3-label">FAQ</p>
+          <h2 className="n3-display mt-4">Questions</h2>
+          <p className="n3-body mt-6 max-w-[34ch]">
+            Still have a question? Reach out to us any time — we're happy to help.
+          </p>
+        </Rise>
+        <div>
+          {faqs.map((faq) => (
+            <Question key={faq.question} {...faq} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ── The page ───────────────────────────────────────────────────────────── */
+
+export function Page() {
+  return (
+    <div className="n3">
+      <Nav />
+      <main id="main">
+        <Opening />
+        <Weekend />
+        <Logistics />
+        <Rsvp />
+        <Story />
+        <Gallery />
+        <Questions />
+      </main>
+    </div>
+  );
+}

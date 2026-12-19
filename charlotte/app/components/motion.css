@@ -1,0 +1,348 @@
+/* ──────────────────────────────────────────────────────────────────────────
+   Small pieces of motion that belong to one component each. (The rest of the
+   site's motion is in app.css.)
+   ────────────────────────────────────────────────────────────────────────── */
+
+/* Our Story: the photo lifts out of the carousel into the viewer and settles
+   back when it closes (playLift and closeViewer in OurStory.tsx move it). The
+   viewer then no longer fades in as a whole — its parts arrive around the
+   photo — and the card the photo came from keeps its place, empty, until the
+   photo is back. */
+.story-lightbox.is-lifting,
+.story-lightbox.is-lifting > * {
+  animation: none;
+}
+.story-card.is-lifted .story-art {
+  opacity: 0;
+}
+/* Pulling the viewer's photo down to close it (OurStory.tsx): the year,
+   caption and buttons fade with how far it has been pulled. */
+.story-lightbox [data-viewer-text] {
+  opacity: calc(1 - var(--pull, 0) * 1.6);
+}
+
+/* The RSVP's accept / decline cards (RsvpForm.tsx): a tick at the right of
+   the chosen card, drawn in as it is chosen (its stroke is one unit long,
+   thanks to pathLength="1"), and the answer not chosen steps back to a
+   lighter ink.
+
+   A card's fill and its words swap between dark and light when the answer
+   changes. Faded together they pass through the same grey, and for an
+   instant the words vanish, which reads as a flicker. So only the fill and
+   the border fade; the words change in one step, at the moment the fill is
+   half way, and are legible on either side of it. */
+div.rsvp-choice {
+  transition-property: background-color, border-color, color;
+  transition-duration: 0.15s, 0.15s, 0s;
+  transition-delay: 0s, 0s, 0.055s;
+}
+/* (Stepped back, but still easy to read: a guest changing their answer has
+   to read this one. At 0.7 its words are about 5.7:1 against the burgundy.) */
+fieldset:has(input[type="radio"]:checked) input[type="radio"]:not(:checked) + .rsvp-choice {
+  color: rgb(var(--color-ink) / 0.7);
+  border-color: rgb(var(--color-ink) / 0.5);
+}
+/* Back to full ink under a mouse, or when reached with the keyboard. */
+@media (hover: hover) {
+  fieldset:has(input[type="radio"]:checked) label:hover input[type="radio"]:not(:checked) + .rsvp-choice {
+    color: inherit;
+    border-color: rgb(var(--color-ink));
+  }
+}
+fieldset:has(input[type="radio"]:checked) input[type="radio"]:focus-visible:not(:checked) + .rsvp-choice {
+  color: inherit;
+  border-color: rgb(var(--color-ink));
+}
+.rsvp-tick {
+  position: absolute;
+  right: 0.9rem;
+  top: 50%;
+  width: 0.95rem;
+  height: 0.95rem;
+  translate: 0 -50%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+  /* Not drawn at all until chosen: an undrawn stroke with round ends still
+     leaves a dot where it starts. */
+  visibility: hidden;
+}
+/* Side by side (wider screens) the cards are narrower, and the longer answer
+   runs close to the tick: a slightly smaller tick, nearer the card's edge,
+   keeps clear of it. */
+@media (min-width: 640px) {
+  .rsvp-tick {
+    right: 0.6rem;
+    width: 0.85rem;
+    height: 0.85rem;
+  }
+}
+.rsvp-tick path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+/* The tick appears as its stroke starts, once the card has filled. */
+input:checked + .rsvp-choice .rsvp-tick {
+  visibility: visible;
+  transition: visibility 0s 0.12s;
+}
+input:checked + .rsvp-choice .rsvp-tick path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.45s cubic-bezier(0.65, 0, 0.35, 1) 0.12s;
+}
+@media (prefers-reduced-motion: reduce) {
+  div.rsvp-choice,
+  input:checked + .rsvp-choice .rsvp-tick,
+  input:checked + .rsvp-choice .rsvp-tick path {
+    transition: none;
+  }
+}
+
+/* The dietary field under those cards (a `.faq-panel`, app.css) opens when a
+   guest accepts and shuts when they decline. An answer in the FAQ shuts with
+   most of its travel in the first few hundredths of a second, which suits a
+   tap on the question itself; here, where the tap was on a card above, the
+   field seemed to blink out. So this one fades first and then folds away at
+   an even pace. */
+.faq-panel.rsvp-dietary:not(.is-open) {
+  transition:
+    opacity 0.22s ease,
+    grid-template-rows 0.42s cubic-bezier(0.5, 0, 0.3, 1) 0.1s,
+    visibility 0s linear 0.52s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .faq-panel.rsvp-dietary:not(.is-open) {
+    transition: none;
+  }
+}
+
+/* With less motion asked for, the page goes to a section at once. The page's
+   own smooth scrolling (html.smooth-scroll in app.css) has to be off for
+   that: it outranked the rule meant to switch it off, so the router's scroll
+   to the section still glided, and on an iPhone it carried on past the
+   section to the end of the page once lib/glide.ts had put the page there. */
+@media (prefers-reduced-motion: reduce) {
+  :root.smooth-scroll {
+    scroll-behavior: auto;
+  }
+}
+
+/* While a guest's invitation is being found, the RSVP keeps the room one
+   guest's form takes (RsvpForm.tsx sets --rsvp-hold to what this guest's own
+   form took last time, where it knows), so the sections below it don't drop
+   by a screen when the form arrives. Whatever difference is left eases. */
+.rsvp-swap.is-opening {
+  min-height: var(--rsvp-hold, 47.5rem);
+}
+@media (min-width: 640px) {
+  .rsvp-swap.is-opening {
+    min-height: var(--rsvp-hold, 42.25rem);
+  }
+}
+
+/* The phone's bar (SiteNav.tsx): the word rolls between Menu and Close. The
+   window is one line tall (the button's own line, so the word sits where it
+   always did), with room around it for the word's soft shadow over the
+   photo; the two words sit further apart than that room, so the one not
+   showing stays out of sight. */
+.nav-roll {
+  display: inline-block;
+  vertical-align: top;
+  overflow: hidden;
+  height: 1.625rem;
+  box-sizing: content-box;
+  padding: 0.75rem;
+  margin: -0.75rem;
+  text-align: left;
+}
+.nav-roll-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nav-roll-strip > span {
+  display: block;
+  position: relative;
+  top: 1px; /* where the word sat as plain text in the button's line */
+  height: 1.625rem;
+  line-height: 1.625rem;
+}
+.nav-roll.is-close .nav-roll-strip {
+  transform: translateY(-3.125rem);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-roll-strip {
+    transition: none;
+  }
+}
+
+/* The closing screen's photo (Closing.tsx) pushes in very slowly towards the
+   building in it once the screen is in view, as the opening photo does at the top of
+   the page. It starts from the crop it has always had, and grows from about
+   its roofline, so the part of the photo under the words stays where
+   it is. The screen is in view when the sign-off's block has been revealed. */
+.closing-photo {
+  transform-origin: 52% 40%;
+}
+.closing:has(.reveal-pen.is-visible) .closing-photo {
+  transform: scale(1.07);
+  transition: transform 22s cubic-bezier(0.15, 0.5, 0.3, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .closing:has(.reveal-pen.is-visible) .closing-photo {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* The closing screen on a phone held on its side, or in any window this
+   short: the words, the count and the calendar link fill the screen between
+   them, and the monogram pinned to the foot would land on the count. It is
+   left out there, and the link gets room beneath it, clear of the phone's
+   home bar. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .closing {
+    padding-bottom: max(1.5rem, calc(env(safe-area-inset-bottom) + 0.75rem));
+  }
+  .closing .closing-monogram {
+    display: none;
+  }
+}
+
+/* A number that rolls up into place (Roll.tsx): each digit is a strip of 0–9
+   behind a window one line tall, resting on 0 until the block around it is
+   revealed and then sliding to its digit (--digit), the last digit first and
+   the ones to its left a beat behind (--place). The window is as wide as the
+   digit it ends on; the others pass through it centred, and may overhang its
+   sides a little on the way. On the closing screen it waits for the pen, as
+   the line it sits in does (--closing-after). */
+.roll {
+  display: inline-flex;
+}
+.roll-digit {
+  position: relative;
+  display: block;
+  overflow: hidden; /* for browsers without the two lines below */
+  overflow-x: visible;
+  overflow-y: clip;
+}
+.roll-strip {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  translate: -50% 0;
+}
+.reveal.is-visible .roll-strip {
+  transform: translateY(calc(var(--digit) * -10%));
+  transition: transform 1.5s cubic-bezier(0.22, 1, 0.36, 1)
+    calc(var(--closing-after, 0s) + 0.15s + var(--place) * 0.09s);
+}
+@media (prefers-reduced-motion: reduce) {
+  .roll-strip {
+    transform: translateY(calc(var(--digit) * -10%));
+    transition: none !important;
+  }
+}
+
+/* The line under the desktop links (SiteNav.tsx): one line that marks the
+   section being read and slides to the next link as the page moves on.
+   SiteNav.tsx places it (transform, width); it draws out from the left when
+   a section comes into reading and draws back to the right when none is. The
+   links' own lines (`.nav-link` in app.css) are then for hover and the
+   keyboard only. */
+.nav-marker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 1px;
+  pointer-events: none;
+  transition:
+    transform 0.55s cubic-bezier(0.65, 0, 0.35, 1),
+    width 0.55s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.nav-marker::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.45s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.nav-marker.is-on::after {
+  transform: none;
+  transform-origin: left;
+}
+/* The link for the section being read has the travelling line, so its own
+   stays away, even under a pointer or a finger that has just tapped it. */
+.nav-marked .nav-link[aria-current="true"]::after {
+  transform: scaleX(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-marker,
+  .nav-marker::after {
+    transition: none;
+  }
+}
+
+/* Send RSVP while the reply is on its way (RsvpForm.tsx): the words stay, and
+   a thin line draws out beneath them, quickly at first and ever more slowly,
+   so it is still short of its end however long the reply takes. When the
+   reply is in and the form fades for the thank-you (`data-phase="out"` on
+   `.rsvp-swap`) it runs on to the end. If the reply can't be sent, it is
+   simply gone again. */
+.rsvp-send-words {
+  position: relative;
+  display: inline-block;
+}
+.rsvp-send-words::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0.08em; /* the tracking after the last letter */
+  bottom: -0.3rem;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.rsvp-send.is-sending .rsvp-send-words::after {
+  transform: scaleX(0.86);
+  transition: transform 3.2s cubic-bezier(0.12, 0.7, 0.2, 1);
+}
+.rsvp-swap[data-phase="out"] .rsvp-send.is-sending .rsvp-send-words::after {
+  transform: none;
+  transition: transform 0.3s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rsvp-send.is-sending .rsvp-send-words::after {
+    transition: none;
+  }
+}
+
+/* Signing in (routes/enter.tsx): the home page cross-fades in over the
+   sign-in page. Both open with the same photo at the same size, so the photo
+   holds still and the form dissolves as the names are written in. The form's
+   own fade starts as soon as the email is recognised, but the home page can
+   arrive part-way through it; this carries it to the end. A browser without
+   view transitions changes page as before. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.7s;
+  animation-timing-function: ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

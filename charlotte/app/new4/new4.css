@@ -1,0 +1,708 @@
+/* ──────────────────────────────────────────────────────────────────────────
+   /NEW4: a design to compare with the others. Everything that makes it look
+   the way it does is in this file and in app/new4/Page.tsx (the photograph
+   seen whole and the way words arrive are the home page's, site.css). Every
+   rule is scoped to `.bl`.
+
+   The idea: blush and wine, and more of it moving. A soft blush and a warm
+   white, with lettering the colour of red wine and section names in the
+   script. The names are written in by the pen above one wide photograph,
+   which stands half on the blush and half on the white. The welcome lights
+   word by word as it is read; one line draws down through the two evenings
+   as the page is scrolled, filling each time's mark as it reaches it; Our
+   Story goes a year at a time, its figures rolling round and each
+   photograph sliding up over the last; the photographs pass by in two rows,
+   one each way. One page, read from top to bottom.
+   ────────────────────────────────────────────────────────────────────────── */
+
+@font-face {
+  font-family: "Cormorant BL";
+  src: url("/fonts/cormorant-garamond-latin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cormorant BL";
+  src: url("/fonts/cormorant-garamond-italic-latin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+html:has(.bl),
+html:has(.bl) body {
+  background-color: #faf6f1;
+}
+html:has(.bl) {
+  scroll-padding-top: 4.5rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.bl) {
+    scroll-behavior: smooth;
+  }
+}
+
+.bl {
+  --page: #faf6f1;
+  --blush: #ecd9d0;
+  --ink: #3b1a26;
+  --soft: rgb(59 26 38 / 0.7);
+  --line: rgb(59 26 38 / 0.2);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --pad: clamp(1.25rem, 5vw, 5rem);
+  --bar: 3.75rem;
+  --serif: "Cormorant BL", "Cormorant Garamond", Georgia, serif;
+
+  background: var(--page);
+  color: var(--ink);
+  font-family: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 300;
+  /* The theme's variables, re-pointed, for the shared RSVP form (which
+     stands on the blush). */
+  --color-page: 236 217 208;
+  --color-ink: 59 26 38;
+  --color-muted: 59 26 38;
+  --color-accent: 59 26 38;
+  --color-accent-strong: 40 16 25;
+  --color-accent-soft: 225 198 187;
+  --color-border: 190 160 152;
+}
+.bl ::selection {
+  background: var(--ink);
+  color: var(--page);
+}
+.bl :focus-visible {
+  outline: 1px solid var(--ink);
+  outline-offset: 4px;
+}
+
+/* ── Type ──────────────────────────────────────────────────────────────── */
+.bl-label {
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.24em;
+  line-height: 1.6;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+/* A section's name, in the script. */
+.bl-script {
+  margin-top: 0.35rem;
+  font-size: clamp(2.75rem, 5vw, 4rem);
+  font-weight: 400;
+  line-height: 1.35;
+}
+.bl-title {
+  margin-top: 0.75rem;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(1.9rem, 3vw, 2.75rem);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.bl-fact {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 1.4rem;
+  line-height: 1.25;
+}
+.bl-body {
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+.bl-small {
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.bl-link {
+  padding-block: 0.4rem;
+  border-bottom: 1px solid currentColor;
+  color: var(--ink);
+  transition: opacity 0.3s ease;
+}
+@media (hover: hover) {
+  .bl-link:hover {
+    opacity: 0.55;
+  }
+}
+
+/* ── The bar ───────────────────────────────────────────────────────────── */
+.bl-nav {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  height: calc(var(--bar) + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) var(--pad) 0;
+  background: var(--page);
+  border-bottom: 1px solid var(--line);
+  transition: transform 0.6s var(--ease);
+}
+.bl-nav.is-away {
+  transform: translateY(-100%);
+}
+.bl-mark {
+  font-family: var(--serif);
+  font-size: 1.5rem;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  padding: 0.5rem 0;
+}
+.bl-nav-links {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.25rem, 2.6vw, 2.75rem);
+}
+.bl-nav .bl-label {
+  padding: 0.6rem 0;
+  color: var(--ink);
+  transition: opacity 0.3s ease;
+}
+.bl-nav .bl-nav-rsvp {
+  padding: 0.55rem 1.25rem;
+  border: 1px solid var(--ink);
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+@media (hover: hover) {
+  .bl-nav-links a.bl-label:hover {
+    opacity: 0.55;
+  }
+  .bl-nav .bl-nav-rsvp:hover {
+    opacity: 1;
+    background: var(--ink);
+    color: var(--page);
+  }
+}
+.bl-nav .bl-menu-button {
+  display: none;
+}
+
+/* The sections, over the whole window, where the bar has no room for them. */
+.bl-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  display: none;
+  align-items: center;
+  padding: calc(var(--bar) + 2rem) var(--pad) 2rem;
+  background: var(--page);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.45s ease,
+    visibility 0s 0.45s;
+}
+.bl-menu.is-open {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0.45s ease,
+    visibility 0s;
+}
+.bl-menu nav {
+  display: grid;
+  width: 100%;
+}
+.bl-menu a {
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--serif);
+  font-size: 2.2rem;
+  line-height: 1.2;
+}
+
+/* ── The opening ───────────────────────────────────────────────────────── */
+.bl-open {
+  /* The photograph's width and height: it stands half on the blush and half
+     on the white below it. */
+  --pw: min(100vw - var(--pad) * 2, 76rem);
+  /* On a window without much height it is less tall, so that the two of
+     them (at its foot) are still in the first screen. */
+  --ph: min(var(--pw) / 2.35, max(16rem, 100vh - 22rem));
+  --ph: min(var(--pw) / 2.35, max(16rem, 100svh - 22rem));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(var(--bar) + env(safe-area-inset-top) + clamp(2rem, 6vh, 4.5rem)) var(--pad) 0;
+  background: linear-gradient(
+    to bottom,
+    var(--blush) calc(100% - var(--ph) * 0.5),
+    var(--page) 0
+  );
+  text-align: center;
+}
+.bl-open-line {
+  color: var(--ink);
+  font-size: 0.75rem;
+  animation: bl-fade 1.6s ease 1.6s both;
+}
+.bl-names {
+  margin-block: 0.05em;
+  font-size: clamp(2.4rem, min(13vw, 17vh), 8rem);
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.bl-open-photo {
+  flex: none;
+  width: var(--pw);
+  height: var(--ph);
+  margin-top: clamp(2rem, 5vh, 3.5rem);
+  overflow: hidden;
+  background: var(--blush);
+}
+.bl-open-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 85%;
+  animation: bl-arrive 2.2s var(--ease) 0.2s both;
+}
+@keyframes bl-arrive {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+@keyframes bl-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ── The welcome: each word lights as the page reaches it ──────────────────
+   `--p` is how far the sentence has come up the window (Page.tsx), `--n`
+   how many words it has and `--i` which one this is. */
+.bl-welcome {
+  padding: clamp(4rem, 9vw, 8rem) var(--pad) clamp(1rem, 3vw, 3rem);
+}
+.bl-statement {
+  max-width: 24em;
+  margin-inline: auto;
+  font-family: var(--serif);
+  font-size: clamp(1.6rem, 2.9vw, 2.75rem);
+  line-height: 1.32;
+  text-align: center;
+}
+.bl-statement span {
+  opacity: clamp(0.2, calc(var(--p, 1) * (var(--n) + 3) - var(--i)), 1);
+  transition: opacity 0.4s linear;
+}
+
+/* ── A section ─────────────────────────────────────────────────────────── */
+.bl-section {
+  padding: clamp(4.5rem, 9vw, 8.5rem) var(--pad);
+}
+.bl-panel {
+  background: var(--blush);
+}
+.bl-head {
+  margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
+  text-align: center;
+}
+
+/* ── The evenings: one line down the middle, a name on one side of it and
+   the times on the other ───────────────────────────────────────────────── */
+.bl-weekend {
+  --gap: clamp(3rem, 9vw, 9rem);
+  position: relative;
+  max-width: 70rem;
+  margin-inline: auto;
+}
+/* The line, faint, and over it the part that is drawn so far. */
+.bl-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc((100% - var(--gap)) * 5 / 12 + var(--gap) / 2);
+  width: 1px;
+  background: var(--line);
+}
+.bl-line i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--ink);
+  transform: scaleY(var(--p, 1));
+  transform-origin: top;
+}
+.bl-evening {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  column-gap: var(--gap);
+  padding-block: clamp(0.5rem, 1.5vw, 1.5rem);
+  scroll-margin-top: 5rem;
+}
+.bl-evening + .bl-evening {
+  margin-top: clamp(4rem, 8vw, 7rem);
+}
+.bl-evening-name {
+  text-align: right;
+}
+.bl-evening-name .bl-body {
+  max-width: 34ch;
+  margin-left: auto;
+}
+.bl-times li {
+  position: relative;
+  display: grid;
+  gap: 0.2rem;
+  padding-bottom: 1.75rem;
+}
+/* A time's mark on the line: it fills when the line has reached it. */
+.bl-mark-dot {
+  position: absolute;
+  top: 0.25rem;
+  left: calc(var(--gap) / -2 - 0.3125rem);
+  width: 0.625rem;
+  height: 0.625rem;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  background: var(--page);
+  transition: background-color 0.5s ease;
+}
+.bl-mark-dot.is-on {
+  background: var(--ink);
+}
+.bl-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.5rem, 3vw, 3rem);
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
+}
+
+/* ── RSVP ──────────────────────────────────────────────────────────────── */
+.bl-rsvp {
+  max-width: 44rem;
+  margin-inline: auto;
+}
+
+/* ── Our story: a year at a time ───────────────────────────────────────── */
+.bl-story {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: center;
+  max-width: 68rem;
+  margin-inline: auto;
+}
+/* The year: each figure is a column of 0 to 9 that rolls to its place. */
+.bl-roll {
+  display: flex;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(5rem, 9vw, 8rem);
+  line-height: 1;
+  font-variant-numeric: lining-nums;
+}
+.bl-roll > span {
+  display: block;
+  width: 0.5em;
+  height: 1em;
+  overflow: hidden;
+  text-align: center;
+}
+.bl-roll > span > span {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--digit) * -10%));
+  transition: transform 1s var(--ease);
+}
+.bl-roll > span > span > span {
+  display: block;
+  height: 1em;
+}
+/* The year's words come up afresh each time. The room for them is that of
+   the longest, so nothing under them moves. */
+.bl-story-caption {
+  max-width: 34rem;
+  /* Four lines, the most any year takes beside the photograph. */
+  min-height: 6.9em;
+  margin-top: 1.5rem;
+  animation: bl-caption 0.8s var(--ease) both;
+}
+@keyframes bl-caption {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+.bl-steps {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin-top: 1rem;
+}
+.bl-steps button {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid currentColor;
+  color: var(--ink);
+  transition: opacity 0.3s ease;
+}
+.bl-steps button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+@media (hover: hover) {
+  .bl-steps button:not(:disabled):hover {
+    opacity: 0.55;
+  }
+}
+/* The photographs, each sliding up over the one before. The frame is always
+   4:5, the shape each year's crop was chosen for, and never taller than the
+   window. */
+.bl-story-photos {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 30rem, max(14rem, (100vh - 8rem) * 0.8));
+  width: min(100%, 30rem, max(14rem, (100svh - 8rem) * 0.8));
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--blush);
+}
+.bl-story-photos img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: translate3d(0, 101%, 0);
+  transition: transform 1s var(--ease);
+}
+.bl-story-photos img.is-up {
+  transform: none;
+}
+
+/* ── Photographs: two rows going by, one each way ──────────────────────────
+   Each row is set out twice over (Page.tsx) and moves along by one setting,
+   so it goes round without a gap. It holds still under the pointer. */
+.bl-photos {
+  padding-inline: 0;
+  overflow: hidden;
+}
+.bl-rows {
+  --g: clamp(0.6rem, 1.1vw, 1rem);
+  display: grid;
+  gap: var(--g);
+}
+.bl-row {
+  overflow: hidden;
+}
+.bl-row-track {
+  display: flex;
+  width: max-content;
+  animation: bl-pass 120s linear infinite;
+}
+.bl-row:nth-child(2) .bl-row-track {
+  animation-direction: reverse;
+}
+@keyframes bl-pass {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+.bl-row ul {
+  display: flex;
+  gap: var(--g);
+  padding-right: var(--g);
+}
+.bl-row li {
+  flex: none;
+  width: clamp(9.5rem, 17vw, 15rem);
+  aspect-ratio: 2 / 3;
+}
+.bl-row button {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--blush);
+}
+.bl-row img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (hover: hover) {
+  .bl-rows:hover .bl-row-track {
+    animation-play-state: paused;
+  }
+}
+.bl-rows:focus-within .bl-row-track {
+  animation-play-state: paused;
+}
+
+/* ── Questions ─────────────────────────────────────────────────────────── */
+.bl-questions {
+  max-width: 46rem;
+  margin-inline: auto;
+}
+.bl-q {
+  border-top: 1px solid var(--line);
+}
+.bl-q:last-of-type {
+  border-bottom: 1px solid var(--line);
+}
+.bl-q button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  width: 100%;
+  padding: 1.15rem 0;
+  text-align: left;
+}
+.bl-q-mark {
+  position: relative;
+  flex: none;
+  width: 0.8rem;
+  height: 0.8rem;
+}
+.bl-q-mark::before,
+.bl-q-mark::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto 0;
+  height: 1px;
+  background: currentColor;
+  transition: transform 0.5s var(--ease);
+}
+.bl-q-mark::after {
+  transform: rotate(90deg);
+}
+.bl-q.is-open .bl-q-mark::after {
+  transform: none;
+}
+.bl-q-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.6s var(--ease);
+}
+.bl-q.is-open .bl-q-panel {
+  grid-template-rows: 1fr;
+}
+.bl-q-panel > div {
+  overflow: hidden;
+}
+.bl-q-panel p {
+  padding-bottom: 1.25rem;
+}
+
+/* ── An upright window: the photograph is taller, to keep the two of them
+   a good size ──────────────────────────────────────────────────────────── */
+@media (max-aspect-ratio: 1/1) {
+  .bl-open {
+    --ph: calc(var(--pw) * 0.8);
+  }
+  .bl-open-photo img {
+    object-position: 49% 85%;
+  }
+}
+@media (max-aspect-ratio: 1/1) and (max-width: 560px) {
+  .bl-open {
+    --ph: calc(var(--pw) * 1.1);
+  }
+}
+
+/* A narrow column of words beside the photograph: the longest year takes
+   five lines. */
+@media (max-width: 900px) {
+  .bl-story-caption {
+    min-height: 8.6em;
+  }
+}
+
+/* ── A phone ───────────────────────────────────────────────────────────── */
+@media (max-width: 760px) {
+  .bl {
+    --bar: 3.5rem;
+  }
+  .bl-nav-links {
+    display: none;
+  }
+  .bl-nav .bl-menu-button {
+    display: block;
+  }
+  .bl-menu {
+    display: flex;
+  }
+
+  /* The line runs down the left, and everything stands to its right. */
+  .bl-weekend {
+    --in: 2rem;
+  }
+  .bl-line {
+    left: calc(0.3125rem - 0.5px);
+  }
+  .bl-evening {
+    display: block;
+    padding-left: var(--in);
+  }
+  .bl-evening-name {
+    text-align: left;
+  }
+  .bl-evening-name .bl-body {
+    margin-left: 0;
+  }
+  .bl-times {
+    margin-top: 2rem;
+  }
+  .bl-mark-dot {
+    left: calc(var(--in) * -1);
+  }
+  .bl-pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  .bl-story {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem;
+  }
+  .bl-roll {
+    font-size: clamp(4.5rem, 22vw, 6rem);
+  }
+  .bl-story-caption {
+    min-height: 6.9em;
+    margin-top: 1rem;
+  }
+  .bl-story-photos {
+    justify-self: start;
+    width: min(100%, 30rem);
+  }
+}
+
+/* A small phone: the longest year takes five lines. */
+@media (max-width: 360px) {
+  .bl-story-caption {
+    min-height: 8.6em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bl-open-line,
+  .bl-open-photo img,
+  .bl-story-caption {
+    animation: none;
+  }
+  .bl-roll > span > span,
+  .bl-story-photos img,
+  .bl-statement span {
+    transition: none;
+  }
+  /* The rows hold still, and can be moved along by hand. */
+  .bl-row {
+    overflow-x: auto;
+  }
+  .bl-row-track {
+    animation: none;
+  }
+}

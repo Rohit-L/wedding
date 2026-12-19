@@ -1,0 +1,698 @@
+/* ──────────────────────────────────────────────────────────────────────────
+   /NEW6: a design to compare with the others. Everything that makes it look
+   the way it does is in this file and in app/new6/Page.tsx (the row of
+   photographs, the photograph seen whole and the way words arrive are the
+   home page's, site.css). Every rule is scoped to `.nt`.
+
+   The idea: an evening page. The home page's midnight blue is the ground
+   here instead of the lettering, with ivory words, a little champagne, and
+   section names in italic. It opens on the two of them in silhouette by the
+   lake, their names written under the photograph. The welcome arrives a
+   line at a time; each evening is a row under its day's name, the rule over
+   it drawing across; the RSVP is the one light sheet on the page; a
+   photograph of the lake path goes by a little slower than the page; Our
+   Story is a year at a time, its figures rolling round and the photographs
+   gliding sideways. One page, read from top to bottom.
+   ────────────────────────────────────────────────────────────────────────── */
+
+@font-face {
+  font-family: "Cormorant NT";
+  src: url("/fonts/cormorant-garamond-latin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cormorant NT";
+  src: url("/fonts/cormorant-garamond-italic-latin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+html:has(.nt),
+html:has(.nt) body {
+  background-color: #0e1f33;
+}
+html:has(.nt) {
+  scroll-padding-top: 4.5rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.nt) {
+    scroll-behavior: smooth;
+  }
+}
+
+.nt {
+  --page: #0e1f33;
+  --ivory: #f3ede2;
+  --gilt: #d9c394;
+  --fg: var(--ivory);
+  --soft: rgb(243 237 226 / 0.78);
+  --line: rgb(243 237 226 / 0.18);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --pad: clamp(1.25rem, 5vw, 5rem);
+  --bar: 3.75rem;
+  --serif: "Cormorant NT", "Cormorant Garamond", Georgia, serif;
+  /* What the row of photographs (site.css, `.n3-depth`) takes its
+     surroundings from. */
+  --pale: #172b43;
+  --blue: #d9c394;
+
+  background: var(--page);
+  color: var(--fg);
+  font-family: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 300;
+  /* The theme's variables, for anything shared that stands on the blue. */
+  --color-page: 14 31 51;
+  --color-ink: 243 237 226;
+  --color-muted: 243 237 226;
+  --color-accent: 243 237 226;
+  --color-accent-strong: 255 255 255;
+  --color-accent-soft: 23 43 67;
+  --color-border: 96 112 132;
+}
+.nt ::selection {
+  background: var(--gilt);
+  color: var(--page);
+}
+.nt :focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 4px;
+}
+
+/* ── Type ──────────────────────────────────────────────────────────────── */
+.nt-label {
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.24em;
+  line-height: 1.6;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+.nt-gilt {
+  color: var(--gilt);
+}
+/* A section's name. */
+.nt-heading {
+  margin-top: 0.5rem;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(2.75rem, 5.6vw, 4.5rem);
+  line-height: 1.05;
+}
+/* An evening's name. */
+.nt-title {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(1.9rem, 2.8vw, 2.5rem);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.nt-fact {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 1.4rem;
+  line-height: 1.25;
+}
+.nt-body {
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.nt-small {
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.nt-link {
+  padding-block: 0.4rem;
+  border-bottom: 1px solid currentColor;
+  color: var(--fg);
+  transition: opacity 0.3s ease;
+}
+@media (hover: hover) {
+  .nt-link:hover {
+    opacity: 0.55;
+  }
+}
+
+/* Where something else in it does the arriving (a rule, the lines), the
+   element itself is simply there. */
+.nt .nt-plain.n3-rise {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── The bar ───────────────────────────────────────────────────────────── */
+.nt-nav {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  height: calc(var(--bar) + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) var(--pad) 0;
+  background: var(--page);
+  border-bottom: 1px solid var(--line);
+  transition: transform 0.6s var(--ease);
+}
+.nt-nav.is-away {
+  transform: translateY(-100%);
+}
+.nt-mark {
+  font-family: var(--serif);
+  font-size: 1.5rem;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  padding: 0.5rem 0;
+}
+.nt-nav-links {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.25rem, 2.6vw, 2.75rem);
+}
+.nt-nav .nt-label {
+  padding: 0.6rem 0;
+  color: var(--fg);
+  transition: opacity 0.3s ease;
+}
+.nt-nav .nt-nav-rsvp {
+  padding: 0.55rem 1.25rem;
+  border: 1px solid var(--gilt);
+  color: var(--gilt);
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+@media (hover: hover) {
+  .nt-nav-links a.nt-label:hover {
+    opacity: 0.55;
+  }
+  .nt-nav .nt-nav-rsvp:hover {
+    opacity: 1;
+    background: var(--gilt);
+    color: var(--page);
+  }
+}
+.nt-nav .nt-menu-button {
+  display: none;
+}
+
+/* The sections, over the whole window, where the bar has no room for them. */
+.nt-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  display: none;
+  align-items: center;
+  padding: calc(var(--bar) + 2rem) var(--pad) 2rem;
+  background: var(--page);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.45s ease,
+    visibility 0s 0.45s;
+}
+.nt-menu.is-open {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0.45s ease,
+    visibility 0s;
+}
+.nt-menu nav {
+  display: grid;
+  width: 100%;
+}
+.nt-menu a {
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--serif);
+  font-size: 2.2rem;
+  line-height: 1.2;
+}
+
+/* ── The opening ───────────────────────────────────────────────────────────
+   The date, the photograph, the names under it and the city, all in one
+   screen: the photograph is as tall as the window leaves room for. */
+.nt-open {
+  --ph: min(62vh, max(15rem, 100vh - 22rem), 42rem);
+  --ph: min(62svh, max(15rem, 100svh - 22rem), 42rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: calc(var(--bar) + env(safe-area-inset-top) + 1.5rem) var(--pad) 2rem;
+  text-align: center;
+}
+.nt-open-line {
+  color: var(--gilt);
+  font-size: 0.75rem;
+  animation: nt-fade 1.6s ease 1.8s both;
+}
+.nt-open-photo {
+  flex: none;
+  height: var(--ph);
+  aspect-ratio: 2 / 3;
+  max-width: 100%;
+  margin-top: clamp(1rem, 2.5vh, 1.75rem);
+  overflow: hidden;
+  background: var(--pale);
+}
+.nt-open-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: nt-arrive 2.4s var(--ease) 0.2s both;
+}
+.nt-names {
+  margin-top: 0.12em;
+  font-size: clamp(2.4rem, min(13vw, 14vh), 6.5rem);
+  line-height: 1.35;
+  white-space: nowrap;
+  color: var(--ivory);
+}
+@keyframes nt-arrive {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+@keyframes nt-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ── A section ─────────────────────────────────────────────────────────── */
+.nt-section {
+  padding: clamp(4.5rem, 9vw, 8.5rem) var(--pad);
+}
+.nt-wrap {
+  max-width: 76rem;
+  margin-inline: auto;
+}
+.nt-head {
+  margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
+  text-align: center;
+}
+
+/* ── The welcome: a line at a time ─────────────────────────────────────────
+   `--l` is the line a word has fallen on (Page.tsx); each line waits a
+   little longer than the one above it. */
+.nt-welcome {
+  padding-block: clamp(3rem, 7vw, 6.5rem) clamp(1rem, 3vw, 3rem);
+}
+.nt-statement {
+  max-width: 23em;
+  margin-inline: auto;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(1.6rem, 2.9vw, 2.75rem);
+  line-height: 1.32;
+  text-align: center;
+}
+.nt-word {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.55em);
+  transition:
+    opacity 1.1s ease calc(var(--l, 0) * 0.16s),
+    transform 1.3s var(--ease) calc(var(--l, 0) * 0.16s);
+}
+.n3-in .nt-word {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── The evenings: the day's name, what happens, and where and what to wear,
+   in a row under a rule that draws across ──────────────────────────────── */
+.nt-evening {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 4fr);
+  column-gap: clamp(2rem, 4vw, 4.5rem);
+  scroll-margin-top: 5rem;
+}
+.nt-evening + .nt-evening {
+  margin-top: clamp(3.5rem, 6vw, 5.5rem);
+}
+.nt .nt-rule {
+  grid-column: 1 / -1;
+  height: 1px;
+  margin-bottom: clamp(2rem, 3.5vw, 3rem);
+  background: var(--gilt);
+  opacity: 0.6;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 1.8s var(--ease);
+}
+.nt .nt-rule.n3-in {
+  transform: none;
+}
+.nt-day {
+  margin-bottom: 0.6rem;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(2.75rem, 4.8vw, 4.5rem);
+  line-height: 1;
+  color: var(--gilt);
+}
+.nt-times {
+  margin-top: 2rem;
+}
+.nt-times li {
+  display: grid;
+  grid-template-columns: 10.5rem minmax(0, 1fr);
+  column-gap: 1rem;
+  align-items: baseline;
+  padding-block: 0.95rem;
+  border-top: 1px solid var(--line);
+}
+.nt-times li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.nt-evening-side > div + div {
+  margin-top: 1.75rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--line);
+}
+
+/* ── RSVP: a light sheet, in the home page's ivory and blue ─────────────── */
+.nt-sheet {
+  --fg: #14304a;
+  --soft: rgb(20 48 74 / 0.76);
+  --line: rgb(20 48 74 / 0.18);
+  background: #f6f1e7;
+  color: var(--fg);
+  --color-page: 246 241 231;
+  --color-ink: 20 48 74;
+  --color-muted: 20 48 74;
+  --color-accent: 20 48 74;
+  --color-accent-strong: 12 32 52;
+  --color-accent-soft: 233 227 214;
+  --color-border: 188 194 198;
+}
+.nt-sheet ::selection {
+  background: #14304a;
+  color: #f6f1e7;
+}
+.nt-rsvp {
+  max-width: 44rem;
+  margin-inline: auto;
+}
+
+/* ── A photograph across the page ──────────────────────────────────────────
+   It is a little taller than its window and moves down in it as the window
+   goes up the screen (`--p`, Page.tsx), so it passes slower than the page. */
+.nt-passing {
+  position: relative;
+  height: min(72vh, 52vw);
+  height: min(72svh, 52vw);
+  overflow: hidden;
+  background: var(--pale);
+}
+.nt-passing img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 124%;
+  object-fit: cover;
+  object-position: 60% 72%;
+  transform: translate3d(0, calc((var(--p, 1) - 1) * 19.35%), 0);
+  will-change: transform;
+}
+
+/* ── Our story: the year over its photograph, Previous and Next to either
+   side, the words under it ─────────────────────────────────────────────── */
+.nt-story {
+  --pw: min(100%, 26rem, max(14rem, (100vh - 16rem) * 0.8));
+  --pw: min(100%, 26rem, max(14rem, (100svh - 16rem) * 0.8));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--pw) minmax(0, 1fr);
+  grid-template-areas:
+    "year year year"
+    "back photo on"
+    "count count count"
+    "words words words";
+  align-items: center;
+  justify-items: center;
+  column-gap: clamp(1.5rem, 4vw, 4rem);
+  max-width: 60rem;
+  margin-inline: auto;
+}
+/* The year: each figure is a column of 0 to 9 that rolls to its place. */
+.nt-roll {
+  grid-area: year;
+  display: flex;
+  margin-bottom: 1.5rem;
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: clamp(4.5rem, 8vw, 7rem);
+  line-height: 1;
+  font-variant-numeric: lining-nums;
+  color: var(--gilt);
+}
+.nt-roll > span {
+  display: block;
+  width: 0.5em;
+  height: 1em;
+  overflow: hidden;
+  text-align: center;
+}
+.nt-roll > span > span {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--digit) * -10%));
+  transition: transform 1s var(--ease);
+}
+.nt-roll > span > span > span {
+  display: block;
+  height: 1em;
+}
+/* The photographs: a row, one frame wide, that glides to the year showing.
+   The frame is always 4:5, the shape each year's crop was chosen for. */
+.nt-story-photos {
+  grid-area: photo;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--pale);
+  touch-action: pan-y;
+}
+.nt-story-row {
+  display: flex;
+  height: 100%;
+  transform: translate3d(calc(var(--at) * -100%), 0, 0);
+  transition: transform 1s var(--ease);
+}
+.nt-story-row > div {
+  flex: none;
+  width: 100%;
+  height: 100%;
+}
+.nt-story-row img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.nt-step {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid currentColor;
+  color: var(--fg);
+  transition: opacity 0.3s ease;
+}
+.nt-step-back {
+  grid-area: back;
+  justify-self: end;
+}
+.nt-step-on {
+  grid-area: on;
+  justify-self: start;
+}
+.nt-step:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+@media (hover: hover) {
+  .nt-step:not(:disabled):hover {
+    opacity: 0.55;
+  }
+}
+.nt-count {
+  grid-area: count;
+  margin-top: 1.5rem;
+}
+/* The year's words come up afresh each time. The room for them is that of
+   the longest (three lines), so nothing under them moves. */
+.nt-story-caption {
+  grid-area: words;
+  max-width: 36rem;
+  min-height: 5.1em;
+  margin-top: 0.9rem;
+  text-align: center;
+  animation: nt-caption 0.8s var(--ease) both;
+}
+@keyframes nt-caption {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+/* ── Photographs: the home page's row, which runs the window's width ────── */
+.nt-photos {
+  padding-bottom: clamp(1rem, 3vw, 3rem);
+  overflow: hidden;
+}
+.nt-photos .nt-head {
+  margin-bottom: 0;
+}
+
+/* ── Questions: each beside its answer ─────────────────────────────────── */
+.nt-faqs {
+  max-width: 60rem;
+  margin-inline: auto;
+}
+.nt-faq {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  column-gap: clamp(2rem, 5vw, 5rem);
+  align-items: baseline;
+  padding-block: 1.6rem;
+  border-top: 1px solid var(--line);
+}
+.nt-faq:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.nt-question {
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.6rem;
+  line-height: 1.25;
+}
+.nt-faqs-more {
+  max-width: 60rem;
+  margin: 2rem auto 0;
+}
+
+/* ── An upright window: the passing photograph is taller, to keep the two
+   of them a good size ──────────────────────────────────────────────────── */
+@media (max-aspect-ratio: 1/1) {
+  .nt-passing {
+    height: 100vw;
+  }
+  .nt-passing img {
+    object-position: 67% 72%;
+  }
+}
+
+/* ── Less room across: the day's name stands over its evening ───────────── */
+@media (max-width: 1000px) {
+  .nt-evening {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+  .nt-evening-day {
+    grid-column: 1 / -1;
+    margin-bottom: 1.75rem;
+  }
+  .nt-times li {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.3rem;
+  }
+}
+
+/* ── A phone ───────────────────────────────────────────────────────────── */
+@media (max-width: 760px) {
+  .nt {
+    --bar: 3.5rem;
+  }
+  .nt-nav-links {
+    display: none;
+  }
+  .nt-nav .nt-menu-button {
+    display: block;
+  }
+  .nt-menu {
+    display: flex;
+  }
+
+  .nt-evening {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nt-evening-side {
+    margin-top: 1.75rem;
+  }
+
+  /* Previous and Next go under the photograph, the count between them. */
+  .nt-story {
+    --pw: min(100%, 26rem);
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas:
+      "year year year"
+      "photo photo photo"
+      "back count on"
+      "words words words";
+    column-gap: 1.5rem;
+  }
+  .nt-roll {
+    margin-bottom: 1.25rem;
+    font-size: clamp(4.5rem, 22vw, 6rem);
+  }
+  .nt-story-photos {
+    width: var(--pw);
+  }
+  .nt-step,
+  .nt-count {
+    margin-top: 1.25rem;
+  }
+  /* The longest year takes four lines. */
+  .nt-story-caption {
+    min-height: 6.9em;
+    margin-top: 1.25rem;
+  }
+
+  .nt-faq {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.6rem;
+  }
+}
+
+/* A small phone: the longest year takes five lines. */
+@media (max-width: 360px) {
+  .nt-story-caption {
+    min-height: 8.6em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nt-open-line,
+  .nt-open-photo img,
+  .nt-story-caption {
+    animation: none;
+  }
+  .nt-word,
+  .nt .nt-rule {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .nt .nt-rule {
+    opacity: 0.6;
+  }
+  .nt-roll > span > span,
+  .nt-story-row {
+    transition: none;
+  }
+}

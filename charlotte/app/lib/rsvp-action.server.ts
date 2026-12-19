@@ -1,0 +1,158 @@
+/**
+ * Server-only: the RSVP form's handler. The form lives in the RSVP section of
+ * the home page and posts here through that route's `action` (see
+ * routes/home.tsx), with an `intent` of `lookup` or `submit`.
+ */
+import type { RsvpActionData } from "~/components/RsvpForm";
+import type { Answer, GuestEntry } from "~/lib/rsvp-answers";
+import { events } from "~/data/wedding";
+import { requireGuest } from "~/lib/auth.server";
+import { sendRsvpConfirmation, sendRsvpNotice } from "~/lib/email.server";
+import { inviteLinkSecret, invitePath } from "~/lib/invite-link.server";
+import { lookupInvite, saveInviteRsvp } from "~/lib/rsvp-store.server";
+
+/** Sanity cap on submitted party size — real invites are far smaller. */
+const MAX_GUESTS = 20;
+
+/**
+ * The RSVP always belongs to the signed-in guest: the invitation is found by
+ * the email they entered at the door (in their session), never one posted
+ * with the form — so nobody can open or answer another household's RSVP.
+ */
+export async function handleRsvpAction(request: Request) {
+  // This waits on the sheet, which the page itself doesn't: someone taken
+  // off the list is signed out here.
+  const guest = await requireGuest(request);
+  return answerRsvp(request, guest.email);
+}
+
+async function answerRsvp(
+  request: Request,
+  email: string,
+): Promise<RsvpActionData> {
+  const form = await request.formData();
+  const intent = String(form.get("intent") ?? "");
+
+  if (intent === "lookup") return handleLookup(email);
+  if (intent === "submit") {
+    // The link in the confirmation email: the household's own link to the
+    // RSVP section of this same site, which opens without signing in again
+    // (invite-link.server.ts). Behind the host's proxy the request can read
+    // as plain http, so force https everywhere but local dev.
+    const secret = inviteLinkSecret();
+    const rsvpUrl = new URL(
+      secret ? `${invitePath(email, secret)}#rsvp` : "/#rsvp",
+      request.url,
+    );
+    if (!["localhost", "127.0.0.1", "[::1]"].includes(rsvpUrl.hostname)) {
+      rsvpUrl.protocol = "https:";
+    }
+    return handleSubmit(form, email, rsvpUrl.href);
+  }
+  return { step: "error", error: "Something went wrong — please try again." };
+}
+
+/** Step 1 — open the signed-in guest's invitation. */
+async function handleLookup(email: string): Promise<RsvpActionData> {
+  const result = await lookupInvite(email);
+  if (result.status === "not-found") {
+    return {
+      step: "error",
+      error:
+        "We couldn't find your invitation just now. Please try again, or reach out to us directly.",
+    };
+  }
+  if (result.status === "error") {
+    return {
+      step: "error",
+      error:
+        "Sorry — we couldn't open your RSVP just now. Please try again in a moment.",
+    };
+  }
+
+  return { step: "form", guests: result.guests };
+}
+
+/**
+ * Step 2 — validate the per-guest responses, write them to the sheet, then
+ * email the household a confirmation.
+ * The names posted here are only used to line responses up with the people on
+ * the Invites tab; the store rejects any that aren't on the invitation.
+ */
+async function handleSubmit(
+  form: FormData,
+  email: string,
+  rsvpUrl: string,
+): Promise<RsvpActionData> {
+  const guestCount = Number.parseInt(String(form.get("guestCount") ?? ""), 10);
+  if (
+    !Number.isFinite(guestCount) ||
+    guestCount < 1 ||
+    guestCount > MAX_GUESTS
+  ) {
+    return {
+      step: "error",
+      error: "Something went wrong — please try again.",
+    };
+  }
+
+  const guests: GuestEntry[] = [];
+  const errors: Record<string, string> = {};
+  for (let i = 0; i < guestCount; i++) {
+    const name = String(form.get(`guest-${i}-name`) ?? "").trim().slice(0, 120);
+
+    if (!name) {
+      // Names come from our own hidden fields — a blank one means tampering
+      // or a stale form. Have the guest reopen their invitation.
+      return {
+        step: "error",
+        error: "Something went wrong — please try again.",
+      };
+    }
+
+    // One answer for each evening.
+    const attending: Record<string, Answer> = {};
+    for (const event of events) {
+      const raw = String(form.get(`guest-${i}-${event.id}`) ?? "");
+      const answer: Answer = raw === "yes" || raw === "no" ? raw : "";
+      attending[event.id] = answer;
+      if (answer === "") {
+        errors[`g${i}-${event.id}`] =
+          `Please choose an option for ${name} for ${event.day}.`;
+      }
+    }
+
+    guests.push({ name, attending });
+  }
+
+  if (Object.keys(errors).length > 0) {
+    return { step: "form", guests, errors };
+  }
+
+  const result = await saveInviteRsvp(email, guests);
+  if (result.status === "not-found" || result.status === "mismatch") {
+    return {
+      step: "error",
+      error:
+        "Your invitation looks different than expected — please try again.",
+    };
+  }
+  if (result.status === "error") {
+    return {
+      step: "form",
+      guests,
+      formError:
+        "Sorry — we couldn't save your RSVP just now. Please try again in a moment.",
+    };
+  }
+
+  // Saved — now email the household a copy, and the couple a short notice
+  // that they replied. Awaited so the sends finish before the serverless
+  // function is frozen, and sent together so the guest waits no longer for
+  // two than for one. Neither ever fails the RSVP: both log and swallow
+  // their own errors.
+  const rsvp = { to: email, guests, rsvpUrl };
+  await Promise.all([sendRsvpConfirmation(rsvp), sendRsvpNotice(rsvp)]);
+
+  return { step: "done", guests };
+}
