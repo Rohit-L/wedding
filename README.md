@@ -133,7 +133,9 @@ rows are updated in place. `Friday` and `Saturday` hold that person's `Yes`
 or `No` for each evening (the columns are named for the days of the `events`
 in `app/data/wedding.ts`); `Timestamp` records when the household last
 responded. The site writes this header row itself when the tab's first row
-is empty; if the tab already has a header row, it must include these columns. Someone with no
+is empty. If the tab already has a header row, it must have `Timestamp`,
+`Name` and `Email`; the site adds any event column that is missing after the
+columns already there, and leaves the rest of the row alone. Someone with no
 row on the Guests tab simply hasn't responded yet.
 
 The site also keeps a **Visits** tab, which it adds itself the first time a

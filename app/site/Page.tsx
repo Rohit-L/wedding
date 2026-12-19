@@ -8,8 +8,6 @@ import {
 } from "react";
 import { Link } from "react-router";
 
-import { AddToCalendar } from "~/components/AddToCalendar";
-import { FadeIn } from "~/components/FadeIn";
 import { PenSvg, penTimeline } from "~/components/Pen";
 import { RsvpForm } from "~/components/RsvpForm";
 import { heroPen } from "~/data/heroPen";
@@ -23,14 +21,11 @@ import {
   venmoHandle,
   wedding,
 } from "~/data/wedding";
-import { weddingEntry } from "~/lib/calendar";
-import { closingLine, type ClosingLine } from "~/lib/countdown";
 
 /* The site, whole (site.css has the idea of it).
-   Its photographs are the couple's own, from their engagement
-   (public/images/engagement). */
+   Its photographs are the couple's own (public/images): one from their
+   engagement at the opening, and one for each year of Our Story. */
 
-const PHOTOS = "/images/engagement";
 const outward = { target: "_blank", rel: "noreferrer" } as const;
 const mapOf = (query: string) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
@@ -444,41 +439,6 @@ function Questions() {
   );
 }
 
-/* ── The close ──────────────────────────────────────────────────────────── */
-
-const SIGN_OFF = "See you in Charlotte";
-
-function Close() {
-  // Depends on the guest's own date, so it is worked out in the browser.
-  const [line, setLine] = useState<ClosingLine | null>(null);
-  useEffect(() => {
-    setLine(closingLine(new Date(), weddingEntry.start, weddingEntry.end));
-  }, []);
-  return (
-    <section id="closing" className="n3-close" aria-label={SIGN_OFF}>
-      {/* A tall photograph on a phone, a wide one elsewhere, so the two of
-          them are in the picture either way. */}
-      <picture>
-        <source media="(max-width: 767px)" srcSet={`${PHOTOS}/073.webp`} />
-        <img src={`${PHOTOS}/114.webp`} alt="" loading="lazy" decoding="async" />
-      </picture>
-      <FadeIn className="relative">
-        <p className="font-heroInitial text-[clamp(2.5rem,10.5vw,5.5rem)] leading-[1.2]" aria-hidden>
-          {SIGN_OFF}
-        </p>
-      </FadeIn>
-      <div className="relative mt-8 flex flex-col items-center gap-4">
-        {line && <p className="n3-label">{line.text}</p>}
-        {!line?.over && (
-          <p className="n3-label">
-            <AddToCalendar className="n3-link" />
-          </p>
-        )}
-      </div>
-    </section>
-  );
-}
-
 /* ── The page ───────────────────────────────────────────────────────────── */
 
 export function Page({ showRegistry }: { showRegistry: boolean }) {
@@ -493,7 +453,6 @@ export function Page({ showRegistry }: { showRegistry: boolean }) {
         {showRegistry && <Registry />}
         <Story />
         <Questions />
-        <Close />
       </main>
     </div>
   );

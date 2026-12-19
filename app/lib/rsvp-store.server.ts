@@ -186,6 +186,37 @@ async function ensureHeaders(
   }
 }
 
+/** What the Guests tab must have if it has a header row at all. */
+const GUEST_BASE_HEADERS = ["Timestamp", "Name", "Email"] as const;
+
+/**
+ * Make the Guests tab's header row ready for the events as they are now. A
+ * blank first row is filled in; a row without Timestamp, Name or Email fails
+ * loudly, as above. An event's column that isn't there yet (the tab was set
+ * up before the event was, or copied from another sheet) is ADDED after the
+ * columns already present: the tab is written only by the site, and nothing
+ * already in the row is moved, renamed or removed.
+ */
+export async function ensureGuestHeaders(
+  sheet: GoogleSpreadsheetWorksheet,
+): Promise<void> {
+  await ensureHeaders(sheet, GUEST_HEADERS, GUEST_BASE_HEADERS, "Guests");
+  const missing = GUEST_HEADERS.filter((h) => !sheet.headerValues.includes(h));
+  if (missing.length === 0) return;
+
+  // The row as it stands, without any empty cells after its last heading.
+  const present = [...sheet.headerValues];
+  while (present.length > 0 && !present[present.length - 1]) present.pop();
+  const wanted = [...present, ...missing];
+  if (wanted.length > sheet.columnCount) {
+    await sheet.resize({ rowCount: sheet.rowCount, columnCount: wanted.length });
+  }
+  await sheet.setHeaderRow(wanted);
+  console.warn(
+    `[RSVP] Added column(s) to the Guests tab's header row: ${missing.join(", ")}.`,
+  );
+}
+
 type SheetsConfig = NonNullable<ReturnType<typeof readConfig>>;
 
 /** Open the doc and find both tabs (their header rows are not loaded yet). */
@@ -215,7 +246,7 @@ async function openDoc(config: SheetsConfig) {
 async function openSheets(config: SheetsConfig) {
   const { guestsSheet, invitesSheet } = await openDoc(config);
 
-  await ensureHeaders(guestsSheet, GUEST_HEADERS, GUEST_HEADERS, "Guests");
+  await ensureGuestHeaders(guestsSheet);
   await ensureHeaders(
     invitesSheet,
     INVITE_HEADERS,
@@ -606,14 +637,18 @@ export async function lookupInvite(email: string): Promise<LookupResult> {
     let tab = await readTab(
       config,
       (opened) => opened.guestsSheet,
-      GUEST_HEADERS,
+      GUEST_BASE_HEADERS,
       "Guests",
     );
-    if (!tab) {
-      // A brand-new tab with nothing in row 1: write the header row in.
+    if (!tab || GUEST_HEADERS.some((h) => !tab!.headers.includes(h))) {
+      // A brand-new tab with nothing in row 1, or one whose header row has
+      // no column yet for one of the events: write what is missing in.
       const { guestsSheet } = await openDoc(config);
-      await ensureHeaders(guestsSheet, GUEST_HEADERS, GUEST_HEADERS, "Guests");
-      tab = { headers: [...GUEST_HEADERS], rows: await guestsSheet.getRows() };
+      await ensureGuestHeaders(guestsSheet);
+      tab = {
+        headers: [...guestsSheet.headerValues],
+        rows: await guestsSheet.getRows(),
+      };
     }
     const responseRows = responsesFor(tab.rows, email);
     const paired = pairWithResponses(invitees, responseRows);
