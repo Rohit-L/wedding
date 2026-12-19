@@ -1,241 +1,141 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
 
 import { PenSvg, penTimeline } from "~/components/Pen";
 import { RsvpForm } from "~/components/RsvpForm";
 import { heroPen } from "~/data/heroPen";
-import { couple, events, faqs, rsvpDeadline, story, wedding, type WeddingEvent } from "~/data/wedding";
-import { Lightbox, SHOTS, type Photo } from "~/site/Gallery";
+import { couple, events, faqs, rsvpDeadline, story, wedding } from "~/data/wedding";
+import { Depth, Lightbox, SHOTS } from "~/site/Gallery";
 import { Rise } from "~/site/Rise";
 
-/* A design to compare with the others (new2.css has the idea of it): the
-   whole site as one ribbon that is travelled from left to right. Nothing
-   scrolls down the page. Each chapter is a run of leaves, every leaf the
-   height of the window: columns of words, and photographs that stand the
-   full height between them. A mouse wheel, the arrow keys, a swipe or the
-   two arrows in the corner all move along it. */
+/* A design to compare with the others (new2.css has the idea of it): an
+   evening page. Midnight blue as the ground; ivory words and a little champagne. It opens on the two of
+   them in silhouette by the lake with their names written under it; the
+   welcome arrives a line at a time; each evening is a row under its day's
+   name; the RSVP is the one light sheet on the page; a photograph of the
+   lake path goes by at its own pace; Our Story is a year at a time, the
+   photographs gliding sideways. One page, read from top to bottom. */
 
 const outward = { target: "_blank", rel: "noreferrer" } as const;
 const mapOf = (query: string) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 
-/** One of the engagement photographs (site/Gallery.tsx), by its number. */
-function shot(n: string): Photo {
-  const found = SHOTS.find((photo) => photo.src.endsWith(`/${n}.webp`));
-  if (!found) throw new Error(`No engagement photograph ${n}`);
-  return found;
-}
-
-/** The chapters, in the order they are met, for the menu. */
-const CHAPTERS = [
-  { id: "evenings", label: "The Evenings" },
-  { id: "rsvp", label: "RSVP" },
-  { id: "our-story", label: "Our Story" },
-  { id: "questions", label: "Questions" },
-  { id: "photographs", label: "Photographs" },
+const SECTIONS = [
+  { to: "#evenings", label: "The Evenings" },
+  { to: "#our-story", label: "Our Story" },
+  { to: "#photographs", label: "Photographs" },
+  { to: "#questions", label: "Questions" },
 ];
 
-/* ── Moving along the ribbon ────────────────────────────────────────────── */
-
-/** Can this element, or anything between it and the ribbon, still be scrolled
- * up or down by `dy`? (The RSVP's leaf can be: its form is taller than a
- * phone.) Then the wheel is left to it. */
-function scrollsDown(from: EventTarget | null, ribbon: HTMLElement, dy: number) {
-  let el = from instanceof Element ? from : null;
-  while (el && el !== ribbon) {
-    if (el instanceof HTMLElement && el.scrollHeight > el.clientHeight + 1) {
-      const flow = getComputedStyle(el).overflowY;
-      if (flow === "auto" || flow === "scroll") {
-        if (dy > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - 1) return true;
-        if (dy < 0 && el.scrollTop > 0) return true;
-      }
+/**
+ * How far an element has come up the window, kept on it as `--p` (0 to 1):
+ * 0 when its top reaches the foot of the window, 1 when its foot reaches the
+ * window's top.
+ */
+function usePassage<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      el.style.setProperty("--p", "1");
+      return;
     }
-    el = el.parentElement;
-  }
-  return false;
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const box = el.getBoundingClientRect();
+      const p = (window.innerHeight - box.top) / (window.innerHeight + box.height);
+      el.style.setProperty("--p", Math.min(1, Math.max(0, p)).toFixed(4));
+    };
+    const ask = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
+    measure();
+    window.addEventListener("scroll", ask, { passive: true });
+    window.addEventListener("resize", ask);
+    return () => {
+      window.removeEventListener("scroll", ask);
+      window.removeEventListener("resize", ask);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+  return ref;
 }
 
-/** Typing, or choosing an answer: the arrow keys belong to the field. */
-const inField = (el: Element | null) =>
-  el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement;
+/* ── The bar: plain, and out of the way on the way down the page ────────── */
 
-function useRibbon() {
-  const ribbon = useRef<HTMLDivElement>(null);
-  const [chapter, setChapter] = useState("top");
-  const [ends, setEnds] = useState({ start: true, end: false });
-  // Ends the wheel's glide, so that it doesn't pull against a move made
-  // some other way.
-  const settle = useRef(() => {});
-
-  /** Along by so many widths of the window. */
-  const step = useCallback((by: number) => {
-    const el = ribbon.current;
-    settle.current();
-    if (el) el.scrollBy({ left: by * el.clientWidth * 0.72, behavior: "smooth" });
-  }, []);
-  /** To the start of a chapter. */
-  const go = useCallback((id: string) => {
-    const el = ribbon.current;
-    const to = el?.querySelector<HTMLElement>(`#${CSS.escape(id)}`);
-    settle.current();
-    if (el && to) el.scrollTo({ left: to.offsetLeft, behavior: "smooth" });
-  }, []);
+function Nav() {
+  const [away, setAway] = useState(false);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const el = ribbon.current;
-    if (!el) return;
-    const quiet = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let goal = el.scrollLeft; // where the wheel has asked for
-    let last = el.scrollLeft; // where the glide last left the ribbon
-    let frame = 0;
-    let wheeling = 0;
-    settle.current = () => {
-      cancelAnimationFrame(frame);
-      frame = 0;
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - last) < 6) return;
+      setAway(y > last && y > 160);
+      last = y;
     };
-
-    const look = () => {
-      const max = el.scrollWidth - el.clientWidth;
-      setEnds({ start: el.scrollLeft < 8, end: el.scrollLeft > max - 8 });
-      // How far along, for the line at the foot (new2.css, `--p`).
-      el.parentElement?.style.setProperty("--p", max > 0 ? (el.scrollLeft / max).toFixed(4) : "0");
-      // The chapter whose start has passed the first third of the window.
-      const at = el.scrollLeft + el.clientWidth * 0.34;
-      let now = "top";
-      for (const each of el.querySelectorAll<HTMLElement>("[data-chapter]")) {
-        if (each.offsetLeft <= at) now = each.id;
-      }
-      setChapter(now);
-    };
-    const glide = () => {
-      frame = 0;
-      // Moved by something else since (a drag, a link): the glide gives way.
-      if (Math.abs(el.scrollLeft - last) > 2) return;
-      const left = goal - el.scrollLeft;
-      if (Math.abs(left) < 0.6) {
-        el.scrollLeft = goal;
-        return;
-      }
-      el.scrollLeft += left * 0.2;
-      last = el.scrollLeft;
-      frame = requestAnimationFrame(glide);
-    };
-    const onWheel = (e: WheelEvent) => {
-      // Sideways already (a trackpad): the browser moves the ribbon itself.
-      if (Math.abs(e.deltaX) >= Math.abs(e.deltaY) || e.ctrlKey) return;
-      if (scrollsDown(e.target, el, e.deltaY)) return;
-      e.preventDefault();
-      const unit = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? el.clientWidth : 1;
-      const max = el.scrollWidth - el.clientWidth;
-      if (!frame && Date.now() - wheeling > 200) goal = el.scrollLeft;
-      wheeling = Date.now();
-      goal = Math.min(max, Math.max(0, goal + e.deltaY * unit));
-      if (quiet) el.scrollLeft = goal;
-      else if (!frame) {
-        last = el.scrollLeft;
-        frame = requestAnimationFrame(glide);
-      }
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey) return;
-      if (inField(document.activeElement) || document.querySelector("[aria-modal='true']")) return;
-      const max = el.scrollWidth - el.clientWidth;
-      const by =
-        e.key === "ArrowRight" || e.key === "ArrowDown" || e.key === "PageDown" || (e.key === " " && !e.shiftKey)
-          ? 1
-          : e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "PageUp" || (e.key === " " && e.shiftKey)
-            ? -1
-            : 0;
-      if (by) {
-        // Space on a button presses it; it doesn't move the ribbon.
-        if (e.key === " " && document.activeElement instanceof HTMLButtonElement) return;
-        e.preventDefault();
-        settle.current();
-        el.scrollBy({ left: by * el.clientWidth * 0.72, behavior: quiet ? "auto" : "smooth" });
-      } else if (e.key === "Home" || e.key === "End") {
-        e.preventDefault();
-        settle.current();
-        el.scrollTo({ left: e.key === "Home" ? 0 : max, behavior: quiet ? "auto" : "smooth" });
-      }
-    };
-
-    look();
-    // A link to a chapter (…/new2#rsvp) opens on it.
-    const wanted = window.location.hash.slice(1);
-    const first = wanted ? el.querySelector<HTMLElement>(`#${CSS.escape(wanted)}`) : null;
-    if (first) el.scrollLeft = first.offsetLeft;
-    el.addEventListener("scroll", look, { passive: true });
-    el.addEventListener("wheel", onWheel, { passive: false });
-    window.addEventListener("resize", look);
-    window.addEventListener("keydown", onKey);
-    return () => {
-      el.removeEventListener("scroll", look);
-      el.removeEventListener("wheel", onWheel);
-      window.removeEventListener("resize", look);
-      window.removeEventListener("keydown", onKey);
-      cancelAnimationFrame(frame);
-    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
-
-  return { ribbon, chapter, ends, step, go };
-}
-
-/* ── The bar, and the menu a phone has in its place ─────────────────────── */
-
-function Nav({ chapter, go }: { chapter: string; go: (id: string) => void }) {
-  const [open, setOpen] = useState(false);
-  const choose = (id: string) => {
-    setOpen(false);
-    go(id);
-  };
+  // The menu open: the page behind it holds still, and Escape closes it.
   useEffect(() => {
     if (!open) return;
+    const root = document.documentElement;
+    const before = root.style.overflow;
+    root.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      root.style.overflow = before;
+      window.removeEventListener("keydown", onKey);
+    };
   }, [open]);
+
   return (
     <>
-      <header className="hz-nav">
-        <button type="button" className="hz-mark" aria-label="Back to the start" onClick={() => choose("top")}>
+      <header className={`nt-nav ${away && !open ? "is-away" : ""}`}>
+        <a href="#top" className="nt-mark" aria-label="Back to the top" onClick={() => setOpen(false)}>
           S <span className="text-[0.8em]">&amp;</span> R
-        </button>
-        <nav aria-label="Chapters" className="hz-nav-links">
-          {CHAPTERS.map((each) => (
-            <button
-              key={each.id}
-              type="button"
-              className={`hz-label ${chapter === each.id ? "is-here" : ""}`}
-              aria-current={chapter === each.id ? "true" : undefined}
-              onClick={() => choose(each.id)}
-            >
+        </a>
+        <nav aria-label="Sections" className="nt-nav-links">
+          {SECTIONS.map((each) => (
+            <a key={each.to} href={each.to} className="nt-label">
               {each.label}
-            </button>
+            </a>
           ))}
+          <a href="#rsvp" className="nt-label nt-nav-rsvp">
+            RSVP
+          </a>
         </nav>
         <button
           type="button"
-          className="hz-label hz-menu-button"
+          className="nt-label nt-menu-button"
           aria-expanded={open}
-          aria-controls="hz-menu"
+          aria-controls="nt-menu"
           onClick={() => setOpen(!open)}
         >
           {open ? "Close" : "Menu"}
         </button>
       </header>
-      <div id="hz-menu" className={`hz-menu ${open ? "is-open" : ""}`} aria-hidden={!open}>
-        <nav aria-label="Chapters">
-          {CHAPTERS.map((each) => (
-            <button
-              key={each.id}
-              type="button"
-              tabIndex={open ? 0 : -1}
-              aria-current={chapter === each.id ? "true" : undefined}
-              onClick={() => choose(each.id)}
-            >
+      <div id="nt-menu" className={`nt-menu ${open ? "is-open" : ""}`} aria-hidden={!open}>
+        <nav aria-label="Sections">
+          {[...SECTIONS, { to: "#rsvp", label: "RSVP" }].map((each) => (
+            <a key={each.to} href={each.to} tabIndex={open ? 0 : -1} onClick={() => setOpen(false)}>
               {each.label}
-            </button>
+            </a>
           ))}
         </nav>
       </div>
@@ -243,35 +143,17 @@ function Nav({ chapter, go }: { chapter: string; go: (id: string) => void }) {
   );
 }
 
-/* ── Leaves ─────────────────────────────────────────────────────────────── */
-
-/** The name of a chapter, set up its side like the spine of a book, at the
- * head of its run of leaves. (A phone has no room for it: there each
- * chapter's first leaf says its name at its head instead.) */
-function Spine({ children }: { children: string }) {
+/** A section's small label and its name. */
+function Head({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="hz-spine" aria-hidden>
-      <span>{children}</span>
-    </div>
+    <Rise as="header" className="nt-head">
+      <p className="nt-label nt-gilt">{label}</p>
+      <h2 className="nt-heading">{children}</h2>
+    </Rise>
   );
 }
 
-/** A photograph standing the full height of the window. */
-function Tall({ photo }: { photo: Photo }) {
-  return (
-    <figure className="hz-tall">
-      <img
-        src={photo.src}
-        alt={photo.alt}
-        loading="lazy"
-        decoding="async"
-        style={photo.at ? { objectPosition: photo.at } : undefined}
-      />
-    </figure>
-  );
-}
-
-/* ── The opening ────────────────────────────────────────────────────────── */
+/* ── The opening: the two of them by the lake, and their names under it ─── */
 
 // The names are written in by the pen, as on the home page (Pen.tsx).
 const NAMES_PEN = penTimeline(heroPen, { start: 900, msPerUnit: 0.65, pauseScale: 0.3 });
@@ -280,257 +162,280 @@ const PEN_FITS = heroPen.names === NAMES;
 
 function Opening() {
   return (
-    <section id="top" className="hz-open">
-      <figure className="hz-open-photo">
+    <section id="top" className="nt-open">
+      <p className="nt-open-line nt-label">{wedding.dateLong}</p>
+      <figure className="nt-open-photo">
         <img
-          src="/images/opening-new.webp"
-          alt={`${couple.partnerTwo}'s arms around ${couple.partnerOne} beside the lake, the two of them looking at each other`}
+          src="/images/engagement/105.webp"
+          alt="The two of them in silhouette by the lake, the towers of the San Remo above the trees"
           decoding="async"
           fetchPriority="high"
         />
       </figure>
-      <div className="hz-open-words">
-        <h1 aria-label={NAMES} className="hz-names">
-          <span className="relative flex items-center justify-center gap-[0.25em] font-heroInitial font-normal">
-            <span aria-hidden className={PEN_FITS ? "invisible" : undefined}>
-              {couple.partnerOne}
-            </span>
-            <span aria-hidden className={`text-[0.7em] ${PEN_FITS ? "invisible" : ""}`}>
-              &amp;
-            </span>
-            <span aria-hidden className={PEN_FITS ? "invisible" : undefined}>
-              {couple.partnerTwo}
-            </span>
-            {PEN_FITS && <PenSvg id="hz-names-pen" pen={heroPen} timeline={NAMES_PEN} />}
+      <h1 aria-label={NAMES} className="nt-names">
+        <span className="relative flex items-center justify-center gap-[0.25em] font-heroInitial font-normal">
+          <span aria-hidden className={PEN_FITS ? "invisible" : undefined}>
+            {couple.partnerOne}
           </span>
-        </h1>
-        <p className="hz-open-date hz-label">
-          <span>{wedding.dateLong}</span>
-          <span>{wedding.city}</span>
-        </p>
-        <p className="hz-open-welcome">
-          We can't wait to see you in Charlotte! Join us for two evenings of celebration with our
-          families and friends.
-        </p>
-        <p className="hz-hint hz-label" aria-hidden>
-          <span className="when-wheel">Scroll</span>
-          <span className="when-touch">Swipe</span>
-          <svg viewBox="0 0 36 10">
-            <path d="M1 5h34M30 1l5 4-5 4" />
-          </svg>
-        </p>
-      </div>
+          <span aria-hidden className={`text-[0.7em] ${PEN_FITS ? "invisible" : ""}`}>
+            &amp;
+          </span>
+          <span aria-hidden className={PEN_FITS ? "invisible" : undefined}>
+            {couple.partnerTwo}
+          </span>
+          {PEN_FITS && <PenSvg id="nt-names-pen" pen={heroPen} timeline={NAMES_PEN} />}
+        </span>
+      </h1>
+      <p className="nt-open-line nt-label">{wedding.city}</p>
     </section>
   );
 }
 
-/* ── The two evenings ───────────────────────────────────────────────────── */
+/* ── The welcome: it arrives a line at a time ───────────────────────────── */
 
-function Evening({ event, head }: { event: WeddingEvent; head?: string }) {
+const WELCOME =
+  "We can't wait to see you in Charlotte! Join us for two evenings of celebration with our families and friends: devotional music and prayer on Friday, followed by cocktails, dinner and dancing on Saturday.".split(
+    " ",
+  );
+
+function Welcome() {
+  const ref = useRef<HTMLParagraphElement>(null);
+  // Which line each word has fallen on, as the sentence is set at this width
+  // (`--l`, for new2.css to bring the lines in one after another).
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const number = () => {
+      let line = -1;
+      let top = Number.NaN;
+      for (const word of el.querySelectorAll<HTMLElement>(".nt-word")) {
+        if (word.offsetTop !== top) {
+          top = word.offsetTop;
+          line += 1;
+        }
+        word.style.setProperty("--l", String(line));
+      }
+    };
+    number();
+    document.fonts?.ready.then(number).catch(() => {});
+    window.addEventListener("resize", number);
+    return () => window.removeEventListener("resize", number);
+  }, []);
   return (
-    <>
-      <article id={event.id} className="hz-leaf hz-leaf-wide">
-        <Rise>
-          {head && <p className="hz-label hz-chapter-head">{head}</p>}
-          <p className="hz-label">
-            {event.day} · {event.date}
-          </p>
-          <h3 className="hz-display">{event.name}</h3>
-          <p className="hz-body mt-5">{event.description}</p>
-          <p className="hz-fact mt-7">{event.time}</p>
-        </Rise>
-      </article>
-      <div className="hz-leaf">
-        <Rise>
-          <p className="hz-label">Where</p>
-          <p className="hz-fact mt-2">{event.venue}</p>
-          <p className="hz-small mt-1">{event.address}</p>
-          {event.parking && <p className="hz-small mt-2">{event.parking}</p>}
-          <a href={event.mapsUrl ?? mapOf(event.mapsQuery)} {...outward} className="hz-label hz-link mt-4 inline-block">
-            Get Directions
-          </a>
-        </Rise>
-        <Rise className="mt-10" delay={0.08}>
-          <p className="hz-label">Attire</p>
-          <p className="hz-fact mt-2">{event.dressCode}</p>
-          {event.dressNote && <p className="hz-small mt-2">{event.dressNote}</p>}
-        </Rise>
-      </div>
-      <div className="hz-leaf">
-        <Rise>
-          <p className="hz-label">Schedule</p>
-          <ol className="hz-times">
-            {event.schedule.map((item) => (
-              <li key={item.time}>
-                <span className="hz-label">{item.time}</span>
-                <span className="hz-fact">{item.what}</span>
-              </li>
-            ))}
-          </ol>
-        </Rise>
-      </div>
-    </>
+    <section className="nt-section nt-welcome">
+      <Rise className="nt-plain">
+        <p ref={ref} className="nt-statement">
+          <span className="sr-only">{WELCOME.join(" ")}</span>
+          {WELCOME.map((word, i) => (
+            <Fragment key={i}>
+              <span aria-hidden className="nt-word">
+                {word}
+              </span>{" "}
+            </Fragment>
+          ))}
+        </p>
+      </Rise>
+    </section>
   );
 }
 
-/** The photograph that stands after each evening. */
-const AFTER = [shot("030"), shot("082")];
+/* ── The two evenings: each a row under its day's name ──────────────────── */
 
 function Evenings() {
   return (
-    <section id="evenings" data-chapter className="hz-chapter">
-      <Spine>The Evenings</Spine>
-      {events.map((event, i) => (
-        <div key={event.id} className="hz-run">
-          <Evening event={event} head={i === 0 ? "The Evenings" : undefined} />
-          {AFTER[i] && <Tall photo={AFTER[i]} />}
-        </div>
-      ))}
+    <section id="evenings" className="nt-section">
+      <Head label={wedding.dateLong}>The Evenings</Head>
+      <div className="nt-wrap">
+        {events.map((event) => (
+          <article key={event.id} id={event.id} className="nt-evening">
+            {/* The rule over it draws across as it arrives (new2.css). */}
+            <Rise className="nt-rule nt-plain" />
+            <Rise className="nt-evening-day">
+              <p className="nt-day">{event.day}</p>
+              <p className="nt-label nt-gilt">{event.date}</p>
+            </Rise>
+            <Rise className="nt-evening-main" delay={0.08}>
+              <h3 className="nt-title">{event.name}</h3>
+              <p className="nt-body mt-4">{event.description}</p>
+              <ol className="nt-times">
+                {event.schedule.map((item) => (
+                  <li key={item.time}>
+                    <span className="nt-label">{item.time}</span>
+                    <span className="nt-fact">{item.what}</span>
+                  </li>
+                ))}
+              </ol>
+            </Rise>
+            <Rise className="nt-evening-side" delay={0.16}>
+              <div>
+                <p className="nt-label">Where</p>
+                <p className="nt-fact mt-2">{event.venue}</p>
+                <p className="nt-small mt-1">{event.address}</p>
+                {event.parking && <p className="nt-small mt-3">{event.parking}</p>}
+                <a
+                  href={event.mapsUrl ?? mapOf(event.mapsQuery)}
+                  {...outward}
+                  className="nt-label nt-link mt-4 inline-block"
+                >
+                  Get Directions
+                </a>
+              </div>
+              <div>
+                <p className="nt-label">Attire</p>
+                <p className="nt-fact mt-2">{event.dressCode}</p>
+                {event.dressNote && <p className="nt-small mt-2">{event.dressNote}</p>}
+              </div>
+            </Rise>
+          </article>
+        ))}
+      </div>
     </section>
   );
 }
 
-/* ── RSVP ───────────────────────────────────────────────────────────────── */
+/* ── RSVP: the one light sheet on the page ──────────────────────────────── */
 
 function Rsvp() {
   return (
-    <section id="rsvp" data-chapter className="hz-chapter">
-      <Spine>RSVP</Spine>
-      {/* The one leaf that scrolls down within itself: the form is as long
-          as the party is large. */}
-      <div className="hz-leaf hz-leaf-rsvp">
-        <div className="text-center">
-          <p className="hz-label">Kindly reply</p>
-          <h2 className="hz-display">RSVP</h2>
-          <p className="hz-body mx-auto mt-5 max-w-[40ch]">
+    <section id="rsvp" className="nt-section nt-sheet">
+      <div className="nt-rsvp">
+        <Rise as="header" className="text-center">
+          <p className="nt-label">RSVP</p>
+          <h2 className="nt-heading">Kindly Reply</h2>
+          <p className="nt-body mx-auto mt-5 max-w-[40ch]">
             We'd be honored to have you celebrate with us. Please respond for each guest in your
             party{rsvpDeadline ? ` by ${rsvpDeadline}` : ""}.
           </p>
-        </div>
-        {/* The shared RSVP form (components/RsvpForm.tsx): it takes this
-            page's colours (new2.css re-points the theme's variables). */}
-        <div className="mt-10 text-ink">
+        </Rise>
+        {/* The shared RSVP form (components/RsvpForm.tsx): it takes the
+            sheet's colours (new2.css re-points the theme's variables). */}
+        <Rise className="mt-12 text-ink" delay={0.1}>
           <RsvpForm />
-        </div>
+        </Rise>
       </div>
     </section>
   );
 }
 
-/* ── Our story: a year to a leaf ────────────────────────────────────────── */
+/* ── A photograph across the page, going by a little slower than it ─────── */
+
+function Passing() {
+  const ref = usePassage<HTMLElement>();
+  return (
+    <figure ref={ref} className="nt-passing">
+      <img
+        src="/images/band-new2.webp"
+        alt="Walking the path beside the lake hand in hand, Bow Bridge behind them"
+        loading="lazy"
+        decoding="async"
+      />
+    </figure>
+  );
+}
+
+/* ── Our story: a year at a time ────────────────────────────────────────── */
+
+const DIGITS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
+
+/** A year whose figures roll round to the next year's, like a counter. */
+function RollYear({ year }: { year: string }) {
+  return (
+    <p className="nt-roll" aria-hidden>
+      {year.split("").map((digit, i) => (
+        <span key={i} style={{ "--digit": digit } as CSSProperties}>
+          <span>
+            {DIGITS.map((d) => (
+              <span key={d}>{d}</span>
+            ))}
+          </span>
+        </span>
+      ))}
+    </p>
+  );
+}
 
 function Story() {
-  return (
-    <section id="our-story" data-chapter className="hz-chapter">
-      <Spine>Our Story</Spine>
-      <div className="hz-leaf hz-leaf-title">
-        <Rise>
-          <p className="hz-label">Our story</p>
-          <h2 className="hz-display">Twelve years</h2>
-        </Rise>
-      </div>
-      {story.map((moment) => (
-        <article key={moment.year} className="hz-year">
-          <Rise>
-            <div className="hz-year-photo">
-              {moment.photo && (
-                <img
-                  src={moment.photo}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  style={moment.focus ? { objectPosition: moment.focus } : undefined}
-                />
-              )}
-            </div>
-            <p className="hz-year-figure">{moment.year}</p>
-            <p className="hz-small mt-2">{moment.caption}</p>
-          </Rise>
-        </article>
-      ))}
-    </section>
-  );
-}
+  const [index, setIndex] = useState(0);
+  // How far the story has been followed, for which photographs to fetch.
+  const [reached, setReached] = useState(0);
+  const end = story.length - 1;
+  useEffect(() => setReached((now) => Math.max(now, index)), [index]);
+  const showing = story[index];
+  const step = (by: number) => setIndex((now) => Math.min(end, Math.max(0, now + by)));
 
-/* ── Questions ──────────────────────────────────────────────────────────── */
+  // On a touch screen the photograph can be pushed aside for the next year.
+  const press = useRef<{ x: number; y: number } | null>(null);
+  const onDown = (e: PointerEvent) => {
+    press.current = e.pointerType === "mouse" ? null : { x: e.clientX, y: e.clientY };
+  };
+  const onUp = (e: PointerEvent) => {
+    const from = press.current;
+    press.current = null;
+    if (!from) return;
+    const dx = e.clientX - from.x;
+    const dy = e.clientY - from.y;
+    if (Math.abs(dx) < 44 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    step(dx < 0 ? 1 : -1);
+  };
 
-function Question({ question, answer }: { question: string; answer: string }) {
-  const [open, setOpen] = useState(false);
   return (
-    <div className={`hz-q ${open ? "is-open" : ""}`}>
-      <h3>
-        <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
-          <span className="hz-fact">{question}</span>
-          <span aria-hidden className="hz-q-mark" />
+    <section id="our-story" className="nt-section">
+      <Head label="Twelve years together">Our Story</Head>
+      <Rise className="nt-story" delay={0.1}>
+        <RollYear year={showing.year} />
+        <button
+          type="button"
+          className="nt-label nt-step nt-step-back"
+          disabled={index === 0}
+          onClick={() => step(-1)}
+        >
+          Previous
         </button>
-      </h3>
-      <div className="hz-q-panel">
-        <div>
-          <p className="hz-body">{answer}</p>
+        {/* The years' photographs stand in a row, and the row glides along
+            to the one that is showing. */}
+        <div className="nt-story-photos" onPointerDown={onDown} onPointerUp={onUp}>
+          <div className="nt-story-row" style={{ "--at": index } as CSSProperties}>
+            {story.map((moment, i) => (
+              <div key={moment.year} aria-hidden={i !== index}>
+                {moment.photo && i <= reached + 1 && (
+                  <img
+                    src={moment.photo}
+                    alt=""
+                    decoding="async"
+                    draggable={false}
+                    style={moment.focus ? { objectPosition: moment.focus } : undefined}
+                  />
+                )}
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
-    </div>
-  );
-}
-
-function Questions() {
-  return (
-    <section id="questions" data-chapter className="hz-chapter">
-      <Spine>Questions</Spine>
-      <div className="hz-leaf hz-leaf-wide">
-        <Rise>
-          <p className="hz-label">FAQ</p>
-          <h2 className="hz-display">Questions</h2>
-        </Rise>
-        <Rise className="mt-8" delay={0.08}>
-          {faqs.map((faq) => (
-            <Question key={faq.question} {...faq} />
-          ))}
-        </Rise>
-        <Rise as="p" className="hz-small mt-8" delay={0.14}>
-          Still have a question? Reach out to us any time — we're happy to help.
-        </Rise>
-      </div>
+        <button
+          type="button"
+          className="nt-label nt-step nt-step-on"
+          disabled={index === end}
+          onClick={() => step(1)}
+        >
+          Next
+        </button>
+        <p className="nt-label nt-count" aria-hidden>
+          {index + 1} / {story.length}
+        </p>
+        {/* Afresh each year, so it comes up again (new2.css). */}
+        <p key={showing.year} className="nt-story-caption nt-body">
+          {showing.caption}
+        </p>
+      </Rise>
+      <p className="sr-only" aria-live="polite">
+        {showing.year}: {showing.caption}
+      </p>
     </section>
   );
 }
 
-/* ── Photographs: the last stretch of the ribbon ────────────────────────── */
+/* ── Photographs: the home page's row ───────────────────────────────────── */
 
-function Photographs({ onOpen }: { onOpen: (index: number) => void }) {
-  return (
-    <section id="photographs" data-chapter className="hz-chapter">
-      <Spine>Photographs</Spine>
-      <div className="hz-leaf hz-leaf-title">
-        <Rise>
-          <p className="hz-label">Gallery</p>
-          <h2 className="hz-display">Photographs</h2>
-          <p className="hz-small mt-4">Choose any of them to see it whole.</p>
-        </Rise>
-      </div>
-      <ul className="hz-wall">
-        {SHOTS.map((photo, i) => (
-          <li key={photo.src}>
-            <button type="button" aria-label={`See whole: ${photo.alt}`} onClick={() => onOpen(i)}>
-              <img
-                src={photo.small}
-                alt=""
-                loading="lazy"
-                decoding="async"
-                style={photo.at ? { objectPosition: photo.at } : undefined}
-              />
-            </button>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-/* ── The page ───────────────────────────────────────────────────────────── */
-
-export function New2Page() {
-  const { ribbon, chapter, ends, step, go } = useRibbon();
+function Photographs() {
   const [open, setOpen] = useState<number | null>(null);
   const move = useCallback(
     (by: number) =>
@@ -538,41 +443,56 @@ export function New2Page() {
     [],
   );
   const close = useCallback(() => setOpen(null), []);
-
   return (
-    <div className="hz">
-      <Nav chapter={chapter} go={go} />
-      <main id="main" ref={ribbon} className="hz-ribbon" tabIndex={-1}>
+    <section id="photographs" className="nt-section nt-photos">
+      <Head label="Central Park, New York">Photographs</Head>
+      <Rise delay={0.1}>
+        <Depth photos={SHOTS} label="Engagement photographs" onOpen={setOpen} />
+      </Rise>
+      {open !== null && <Lightbox index={open} onMove={move} onClose={close} />}
+    </section>
+  );
+}
+
+/* ── Questions: each beside its answer ──────────────────────────────────── */
+
+function Questions() {
+  return (
+    <section id="questions" className="nt-section">
+      <Head label="FAQ">Questions</Head>
+      <div className="nt-wrap">
+        <dl className="nt-faqs">
+          {faqs.map((faq) => (
+            <Rise key={faq.question} className="nt-faq">
+              <dt className="nt-question">{faq.question}</dt>
+              <dd className="nt-body">{faq.answer}</dd>
+            </Rise>
+          ))}
+        </dl>
+        <Rise as="p" className="nt-small nt-faqs-more">
+          Still have a question? Reach out to us any time — we're happy to help.
+        </Rise>
+      </div>
+    </section>
+  );
+}
+
+/* ── The page ───────────────────────────────────────────────────────────── */
+
+export function New2Page() {
+  return (
+    <div className="nt">
+      <Nav />
+      <main id="main">
         <Opening />
+        <Welcome />
         <Evenings />
         <Rsvp />
+        <Passing />
         <Story />
+        <Photographs />
         <Questions />
-        <Photographs onOpen={setOpen} />
       </main>
-      {/* Along the foot: the chapter you are in, how far along the ribbon,
-          and the two arrows, for anyone without a wheel or a swipe. */}
-      <footer className="hz-foot">
-        <p className="hz-label" aria-live="polite">
-          {CHAPTERS.find((each) => each.id === chapter)?.label ?? "Welcome"}
-        </p>
-        <div className="hz-along" aria-hidden>
-          <i />
-        </div>
-        <div className="hz-arrows">
-          <button type="button" aria-label="Back along the page" disabled={ends.start} onClick={() => step(-1)}>
-            <svg aria-hidden viewBox="0 0 28 10">
-              <path d="M27 5H1M6 1 1 5l5 4" />
-            </svg>
-          </button>
-          <button type="button" aria-label="On along the page" disabled={ends.end} onClick={() => step(1)}>
-            <svg aria-hidden viewBox="0 0 28 10">
-              <path d="M1 5h26M22 1l5 4-5 4" />
-            </svg>
-          </button>
-        </div>
-      </footer>
-      {open !== null && <Lightbox index={open} onMove={move} onClose={close} />}
     </div>
   );
 }

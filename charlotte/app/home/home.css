@@ -1,0 +1,701 @@
+/* ──────────────────────────────────────────────────────────────────────────
+   THE HOME PAGE. Everything that makes it look the way it does is in this
+   file and in app/home/Page.tsx, but for three things that are in
+   site.css: its opening (one photograph filling the screen, as on the
+   sign-in page), the row of photographs and the photograph seen whole.
+   Every rule is scoped to `.nw`.
+
+   The idea: a page of pairs. Its colours are greens, on a paper white: the
+   deep green of the water behind the two of them in the engagement
+   photographs, and a pale sage. The two evenings face each other as two
+   panels, one on the sage and one on the deep green, and the
+   sections between are set in the middle of the page like a printed
+   invitation.
+   ────────────────────────────────────────────────────────────────────────── */
+
+@font-face {
+  font-family: "Cormorant NW";
+  src: url("/fonts/cormorant-garamond-latin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cormorant NW";
+  src: url("/fonts/cormorant-garamond-italic-latin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+html:has(.nw),
+html:has(.nw) body {
+  background-color: #f6f1e6;
+}
+/* A section a link leads to comes to rest just under the bar. */
+html:has(.nw) {
+  scroll-padding-top: calc(4rem + env(safe-area-inset-top));
+}
+
+.nw {
+  --paper: #f6f1e6;
+  --ink: #16291f;
+  --green: #14342a;
+  --sage: #c9d2bd;
+  --rule: rgb(22 41 31 / 0.2);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --pad: clamp(1.25rem, 5vw, 5rem);
+  --serif: "Cormorant NW", "Cormorant Garamond", Georgia, serif;
+
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 300;
+  /* The theme's variables, re-pointed, for the shared RSVP form. */
+  --color-page: 246 241 230;
+  --color-ink: 22 41 31;
+  --color-muted: 22 41 31;
+  --color-accent: 22 41 31;
+  --color-accent-strong: 14 31 24;
+  --color-accent-soft: 232 224 206;
+  --color-border: 176 180 166;
+}
+.nw ::selection {
+  background: var(--green);
+  color: var(--paper);
+}
+
+/* ── Type ──────────────────────────────────────────────────────────────────
+   Section titles in spaced capitals, as on an engraved card; names of things
+   in the italic; small capitals for labels. */
+.nw-title {
+  margin-top: 1rem;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(1.9rem, 4.2vw, 3.4rem);
+  line-height: 1.1;
+  letter-spacing: 0.16em;
+  /* The last letter's spacing would otherwise push the word off centre. */
+  margin-right: -0.16em;
+  text-transform: uppercase;
+}
+.nw-label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  line-height: 1.6;
+  text-transform: uppercase;
+  opacity: 0.74;
+}
+.nw-body {
+  font-size: 1.0625rem;
+  line-height: 1.8;
+}
+.nw-small {
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  opacity: 0.82;
+}
+.nw-fact {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(1.35rem, 1.9vw, 1.7rem);
+  line-height: 1.2;
+}
+.nw-link {
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 0.2em;
+  opacity: 1;
+  transition: opacity 0.3s ease;
+}
+.nw-link:disabled {
+  border-bottom-color: transparent;
+  opacity: 0.35;
+}
+@media (hover: hover) {
+  .nw-link:not(:disabled):hover {
+    opacity: 0.55;
+  }
+}
+.nw :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* ── The bar ───────────────────────────────────────────────────────────────
+   One plain bar along the top of the window, over the top of the opening
+   photograph from the start. While the page is at its top it is clear, its
+   lettering white with a shadow close behind it and a little shade above
+   (as the opening's own words have); once the page is scrolled it takes
+   the page's white. It slips away on the way down the page and returns on
+   the way up. */
+.nw-nav {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: calc(env(safe-area-inset-top) + 0.9rem) var(--pad) 0.9rem;
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+  transition:
+    transform 0.6s var(--ease),
+    background-color 0.45s ease,
+    border-color 0.45s ease,
+    color 0.45s ease;
+}
+.nw-nav.is-away {
+  transform: translateY(-110%);
+}
+.nw-nav::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -2rem 0;
+  z-index: -1;
+  background: linear-gradient(to bottom, rgb(8 12 8 / 0.5), rgb(8 12 8 / 0));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+}
+.nw-nav.is-clear {
+  background-color: transparent;
+  border-bottom-color: transparent;
+  color: #fff;
+  text-shadow:
+    0 1px 2px rgb(0 0 0 / 0.55),
+    0 2px 14px rgb(0 0 0 / 0.55);
+}
+.nw-nav.is-clear::before {
+  opacity: 1;
+}
+/* Until it has been set for where the page is (Page.tsx), nothing about it
+   fades: a page that opens already scrolled gets the solid bar at once. */
+.nw-nav.is-still,
+.nw-nav.is-still::before {
+  transition: none;
+}
+.nw-nav .nw-label {
+  opacity: 1;
+}
+.nw-nav-links {
+  display: none;
+  gap: 2.25rem;
+}
+@media (min-width: 900px) {
+  .nw-nav-links {
+    display: flex;
+  }
+}
+/* A link: a thin line draws under it from the left when it is pointed at
+   and leaves to the right, and stays under the section being read
+   (aria-current, Page.tsx). */
+.nw-nav-links a {
+  position: relative;
+  padding-block: 0.35rem;
+}
+.nw-nav-links a::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.45s var(--ease);
+}
+.nw-nav-links a[aria-current]::after {
+  transform: none;
+  transform-origin: left;
+}
+.nw-nav-end {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+.nw-nav-rsvp {
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 0.5rem 1.1rem;
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease;
+}
+@media (hover: hover) {
+  .nw-nav-links a:hover::after {
+    transform: none;
+    transform-origin: left;
+  }
+  .nw-nav-rsvp:hover {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .nw-nav.is-clear .nw-nav-rsvp:hover {
+    border-color: #fff;
+    background: #fff;
+    color: var(--ink);
+    text-shadow: none;
+  }
+}
+/* "Menu", where there is no room for the links: the word rolls to "Close"
+   while they are open. */
+.nw-menu-button {
+  padding: 0.5rem 0;
+}
+.nw-word {
+  display: inline-grid;
+  justify-items: end;
+  height: 1.6em;
+  overflow: hidden;
+  vertical-align: top;
+}
+.nw-word > span {
+  grid-area: 1 / 1;
+  transition: transform 0.5s var(--ease);
+}
+.nw-word > span:last-child {
+  transform: translateY(100%);
+}
+.nw-word.is-open > span:first-child {
+  transform: translateY(-100%);
+}
+.nw-word.is-open > span:last-child {
+  transform: none;
+}
+/* The links over the whole window, under the bar. */
+.nw-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  padding: 5rem var(--pad) 2rem;
+  background: var(--paper);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.45s ease,
+    visibility 0s 0.45s;
+}
+.nw-menu.is-open {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0.45s ease,
+    visibility 0s;
+}
+.nw-menu nav {
+  display: grid;
+  width: 100%;
+}
+.nw-menu a {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--serif);
+  font-size: 2.1rem;
+  line-height: 1.2;
+}
+@media (min-width: 900px) {
+  .nw-menu-button,
+  .nw-menu {
+    display: none;
+  }
+}
+.nw-mark {
+  font-family: var(--serif);
+  font-size: 1.4rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+/* ── Sections ──────────────────────────────────────────────────────────── */
+.nw-sec {
+  padding: clamp(4.5rem, 9vw, 8rem) var(--pad);
+}
+.nw-head {
+  text-align: center;
+}
+
+/* ── Welcome ───────────────────────────────────────────────────────────── */
+.nw-welcome {
+  text-align: center;
+}
+.nw-lede {
+  max-width: 34ch;
+  margin: 1.5rem auto 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 2.6vw, 2.2rem);
+  line-height: 1.4;
+  text-wrap: balance;
+}
+/* Each word lights as the page reaches it: `--p` is how far the sentence
+   has come up the window (Page.tsx), `--n` how many words it has and `--i`
+   which one this is. */
+.nw-lede-word {
+  opacity: clamp(0.22, calc(var(--p, 1) * (var(--n) + 3) - var(--i)), 1);
+  transition: opacity 0.4s linear;
+}
+
+/* Figures that roll: each is a column of 0 to 9 that rolls to its place. */
+.nw-figures {
+  display: flex;
+  justify-content: center;
+  font-family: var(--serif);
+  line-height: 1;
+  font-variant-numeric: lining-nums;
+}
+.nw-figures > span {
+  display: block;
+  width: 0.52em;
+  height: 1em;
+  overflow: hidden;
+  text-align: center;
+}
+.nw-figures > span > span {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--digit) * -10%));
+  transition: transform 1s var(--ease);
+}
+.nw-figures > span > span > span {
+  display: block;
+  height: 1em;
+}
+
+/* The days to go, under the welcome: the count rolls up from nought, one
+   figure after another, when it comes into view (Rise.tsx marks it
+   `n3-in`). The room for it is kept while the count is worked out. */
+.nw-days {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.4rem;
+  min-height: 5.5rem;
+  margin-top: clamp(2.5rem, 5vw, 3.5rem);
+}
+.nw-days-figures {
+  font-weight: 400;
+  font-size: clamp(2.6rem, 4.6vw, 3.6rem);
+}
+.nw-days-figures > span > span {
+  transition: transform 1.8s var(--ease) calc(0.3s + var(--nth) * 0.14s);
+}
+.nw-days:not(.n3-in) .nw-days-figures > span > span {
+  transform: none;
+}
+
+/* ── The two evenings ──────────────────────────────────────────────────────
+   Facing each other on a wide screen, each the full height of the taller;
+   one after the other on a narrow one. */
+#evenings > .nw-head {
+  padding-top: 0;
+  padding-bottom: clamp(2.75rem, 5vw, 4rem);
+}
+.nw-eves {
+  display: grid;
+}
+@media (min-width: 900px) {
+  .nw-eves {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.nw-eve {
+  padding: clamp(3.5rem, 7vw, 6.5rem) var(--pad);
+}
+.nw-eve.is-sage {
+  background: var(--sage);
+  color: var(--ink);
+  --rule: rgb(22 41 31 / 0.28);
+}
+.nw-eve.is-green {
+  background: var(--green);
+  color: #f3ecdd;
+  --rule: rgb(243 236 221 / 0.24);
+}
+.nw-eve-in {
+  max-width: 31rem;
+  margin-inline: auto;
+}
+.nw-eve-name {
+  margin-top: 1.1rem;
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(2.2rem, 3.6vw, 3.25rem);
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.nw-facts {
+  margin-top: 2.75rem;
+}
+/* The rule over each fact (and under the last) draws across from the left
+   as the fact arrives (Rise.tsx marks it `n3-in`, and gives its wait as
+   `--d`). */
+.nw-facts > div {
+  position: relative;
+  display: grid;
+  gap: 0.5rem 1.5rem;
+  padding-block: 1.5rem;
+}
+.nw-facts > div::before,
+.nw-facts > div:last-child::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: 1px;
+  background: var(--rule);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 1.5s var(--ease) calc(var(--d, 0s) + 0.1s);
+}
+.nw-facts > div::before {
+  top: 0;
+}
+.nw-facts > div:last-child::after {
+  bottom: 0;
+}
+.nw-facts > div.n3-in::before,
+.nw-facts > div.n3-in:last-child::after {
+  transform: none;
+}
+@media (min-width: 480px) {
+  .nw-facts > div {
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+  }
+  .nw-facts dt {
+    padding-top: 0.55em;
+  }
+}
+.nw-times {
+  display: grid;
+  gap: 1.1rem;
+}
+.nw-times > li {
+  display: grid;
+  gap: 0.2rem;
+}
+
+/* ── Our story: a year at a time ───────────────────────────────────────────
+   The year over its photograph, Previous and Next to either side, the count
+   and the year's words under it. The figures roll round from one year to
+   the next, and the photographs stand in a row that glides along to the
+   one showing. */
+.nw-story {
+  border-top: 1px solid var(--rule);
+}
+.nw-story-stage {
+  /* The photograph: always 4:5, the shape each year's crop was chosen for,
+     and never taller than the window leaves room for. */
+  --pw: min(100%, 24rem, max(14rem, (100vh - 17rem) * 0.8));
+  --pw: min(100%, 24rem, max(14rem, (100svh - 17rem) * 0.8));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--pw) minmax(0, 1fr);
+  grid-template-areas:
+    "year year year"
+    "back photo on"
+    "count count count"
+    "words words words";
+  align-items: center;
+  justify-items: center;
+  column-gap: clamp(1.5rem, 4vw, 4rem);
+  max-width: 60rem;
+  margin: clamp(2.25rem, 4vw, 3.5rem) auto 0;
+}
+.nw-story-year {
+  grid-area: year;
+  margin-bottom: 1.25rem;
+  font-weight: 400;
+  font-size: clamp(4rem, 7vw, 6rem);
+}
+.nw-story-photos {
+  grid-area: photo;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: rgb(22 41 31 / 0.08);
+  touch-action: pan-y;
+}
+.nw-story-row {
+  display: flex;
+  height: 100%;
+  transform: translate3d(calc(var(--at) * -100%), 0, 0);
+  transition: transform 1s var(--ease);
+}
+.nw-story-row > div {
+  flex: none;
+  width: 100%;
+  height: 100%;
+}
+.nw-story-row img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.nw-step-back {
+  grid-area: back;
+  justify-self: end;
+}
+.nw-step-on {
+  grid-area: on;
+  justify-self: start;
+}
+.nw-count {
+  grid-area: count;
+  margin-top: 1.4rem;
+}
+/* The year's words come up afresh each time. The room for them is that of
+   the longest (three lines), so nothing under them moves. */
+.nw-story-caption {
+  grid-area: words;
+  max-width: 36rem;
+  min-height: 5.4em;
+  margin-top: 0.8rem;
+  text-align: center;
+  animation: nw-caption 0.8s var(--ease) both;
+}
+@keyframes nw-caption {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+/* A phone: Previous and Next go under the photograph, the count between
+   them, and the longest year takes four lines (five on a small phone). */
+@media (max-width: 760px) {
+  .nw-story-stage {
+    --pw: min(100%, 24rem);
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-areas:
+      "year year year"
+      "photo photo photo"
+      "back count on"
+      "words words words";
+    column-gap: 1.5rem;
+  }
+  .nw-story-photos {
+    width: var(--pw);
+  }
+  .nw-step-back,
+  .nw-step-on,
+  .nw-count {
+    margin-top: 1.25rem;
+  }
+  .nw-story-caption {
+    min-height: 7.2em;
+    margin-top: 1.1rem;
+  }
+}
+@media (max-width: 360px) {
+  .nw-story-caption {
+    min-height: 9em;
+  }
+}
+
+/* ── Photographs: the home page's row, on the dark green ───────────────── */
+.nw-photos {
+  background: var(--green);
+  color: #f3ecdd;
+  /* What the row (site.css, `.n3-depth`) takes its surroundings from. */
+  --page: var(--green);
+  --pale: #1d4638;
+  --blue: #f3ecdd;
+}
+
+/* ── Questions ─────────────────────────────────────────────────────────────
+   The last section: at least as tall as the window under the bar, so that a
+   link to it brings its top up to the bar as with the others, instead of
+   stopping short where the page ends. */
+.nw #questions {
+  min-height: calc(100vh - 4rem - env(safe-area-inset-top));
+  min-height: calc(100svh - 4rem - env(safe-area-inset-top));
+}
+.nw-qs {
+  max-width: 44rem;
+  margin: clamp(2.25rem, 4vw, 3.5rem) auto 0;
+}
+.nw-q {
+  border-top: 1px solid var(--rule);
+}
+.nw-q:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+.nw-q button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding-block: 1.35rem;
+  text-align: left;
+}
+/* A plus that turns to a minus as the answer opens. */
+.nw-q-mark {
+  position: relative;
+  flex: none;
+  width: 0.9rem;
+  height: 0.9rem;
+}
+.nw-q-mark::before,
+.nw-q-mark::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: currentColor;
+  transition: transform 0.5s var(--ease);
+}
+.nw-q-mark::after {
+  transform: rotate(90deg);
+}
+.nw-q.is-open .nw-q-mark::after {
+  transform: rotate(0deg);
+}
+.nw-q-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.6s var(--ease),
+    opacity 0.5s ease;
+}
+.nw-q-panel > div {
+  min-height: 0;
+  overflow: hidden;
+}
+.nw-q-panel p {
+  max-width: 56ch;
+  padding-bottom: 1.6rem;
+}
+.nw-q.is-open .nw-q-panel {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nw-nav,
+  .nw-q-mark::after,
+  .nw-q-panel,
+  .nw-nav-links a::after,
+  .nw-word > span,
+  .nw-menu,
+  .nw-lede-word,
+  .nw-figures > span > span,
+  .nw-facts > div::before,
+  .nw-facts > div:last-child::after,
+  .nw-story-row {
+    transition: none;
+  }
+  .nw-facts > div::before,
+  .nw-facts > div:last-child::after {
+    transform: none;
+  }
+  .nw-story-caption {
+    animation: none;
+  }
+}

@@ -1,14 +1,12 @@
 /* ──────────────────────────────────────────────────────────────────────────
-   Three things the home page (app/new) has from here: its opening
-   (`.n3-open`, shared with the sign-in page), the row of photographs and
-   the photograph seen whole. The rest is the home page as it was before,
-   kept at /old (app/site/Page.tsx). Every rule is scoped to `.n3`.
+   What the pages share. The home page (app/home) has three things from
+   here: its opening (`.n3-open`, shared with the sign-in page), the row of
+   photographs and the photograph seen whole; the designs to compare with it
+   use the last two as well. The sign-in page (routes/enter.tsx) is here
+   whole, in `.n3`.
 
-   The idea: daylight. A warm white page with lettering in deep green, the
-   RSVP on a panel of that green with white lettering, and the couple's
-   engagement photographs. It opens on one of them filling the
-   screen, with their names written over it. The sections after it are
-   words on the plain page.
+   The opening is one of the engagement photographs filling the screen, with
+   the couple's names written over it.
    ────────────────────────────────────────────────────────────────────────── */
 
 @font-face {
@@ -30,15 +28,10 @@ html:has(.n3),
 html:has(.n3) body {
   background-color: #fbfaf6;
 }
-html:has(.n3) {
-  scroll-padding-top: 4rem;
-}
-
 .n3 {
   --page: #fbfaf6;
-  /* The lettering, and the RSVP's panel: the deep green of /new. (It keeps
-     the name it had when it was blue, which the shared row of photographs
-     asks for it by.) */
+  /* The lettering: the home page's deep green. (It keeps the name it had
+     when it was blue, which the shared row of photographs asks for it by.) */
   --blue: #14342a;
   --pale: #e8eee5;
   --line: rgb(20 52 42 / 0.16);
@@ -49,7 +42,7 @@ html:has(.n3) {
   color: var(--blue);
   font-family: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
   font-weight: 300;
-  /* The home page's theme, re-pointed, for its RSVP form used here. */
+  /* The theme's colours, re-pointed to this page's. */
   --color-page: 251 250 246;
   --color-ink: 20 52 42;
   --color-muted: 20 52 42;
@@ -64,28 +57,6 @@ html:has(.n3) {
 }
 
 /* ── Type ──────────────────────────────────────────────────────────────── */
-.n3-display {
-  font-family: "Cormorant New", "Cormorant Garamond", Georgia, serif;
-  font-weight: 400;
-  font-size: clamp(2.5rem, 5.6vw, 4.75rem);
-  line-height: 1.02;
-  letter-spacing: -0.015em;
-}
-/* An evening's name: several words, so smaller than a section's heading. */
-.n3-event {
-  font-family: "Cormorant New", "Cormorant Garamond", Georgia, serif;
-  font-weight: 400;
-  font-size: clamp(2.1rem, 3.9vw, 3.4rem);
-  line-height: 1.06;
-  letter-spacing: -0.01em;
-  text-wrap: balance;
-}
-.n3-title {
-  font-family: "Cormorant New", "Cormorant Garamond", Georgia, serif;
-  font-weight: 500;
-  font-size: clamp(1.55rem, 2.4vw, 2.1rem);
-  line-height: 1.15;
-}
 .n3-label {
   font-size: 0.6875rem;
   font-weight: 300;
@@ -93,20 +64,6 @@ html:has(.n3) {
   line-height: 1.6;
   text-transform: uppercase;
   opacity: 0.72;
-}
-.n3-body {
-  font-size: 1.0625rem;
-  line-height: 1.8;
-}
-.n3-link {
-  border-bottom: 1px solid currentColor;
-  padding-bottom: 0.2em;
-  transition: opacity 0.3s ease;
-}
-@media (hover: hover) {
-  .n3-link:hover {
-    opacity: 0.55;
-  }
 }
 
 /* Arriving: `n3-in` is added when an element comes into view. */
@@ -121,49 +78,6 @@ html:has(.n3) {
 .n3-rise.n3-in {
   opacity: 1;
   transform: none;
-}
-
-/* ── The bar ───────────────────────────────────────────────────────────────
-   One plain bar in the page's own white. It slips away on the way down the
-   page and returns on the way up. */
-.n3-nav {
-  position: fixed;
-  inset: 0 0 auto 0;
-  z-index: 50;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 2rem;
-  padding: calc(env(safe-area-inset-top) + 0.9rem) var(--pad) 0.9rem;
-  background: var(--page);
-  transition: transform 0.6s var(--ease);
-}
-.n3-nav.is-away {
-  transform: translateY(-110%);
-}
-.n3-nav .n3-label {
-  opacity: 1;
-}
-.n3-nav-links {
-  display: none;
-  gap: 2rem;
-  margin-left: auto;
-}
-@media (min-width: 900px) {
-  .n3-nav-links {
-    display: flex;
-  }
-}
-.n3-nav-rsvp {
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  padding: 0.5rem 1.1rem;
-}
-.n3-mark {
-  font-family: "Cormorant New", Georgia, serif;
-  font-size: 1.4rem;
-  font-weight: 500;
-  line-height: 1;
 }
 
 /* ── The opening ───────────────────────────────────────────────────────────
@@ -465,104 +379,6 @@ html:has(.n3-gate) body {
   }
 }
 
-/* ── Sections ──────────────────────────────────────────────────────────── */
-.n3-sec {
-  padding: clamp(4.5rem, 10vw, 9rem) var(--pad);
-}
-.n3-wrap {
-  max-width: 80rem;
-  margin-inline: auto;
-}
-.n3-photo {
-  position: relative;
-  overflow: hidden;
-  background: var(--pale);
-}
-.n3-photo img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* ── An evening ────────────────────────────────────────────────────────────
-   No photograph: the day, the place and the attire on the left, and the
-   evening's name, what it is and its running order beside them. A rule
-   stands between one evening and the next. */
-.n3-evening {
-  margin-top: clamp(3rem, 5vw, 4.5rem);
-  padding-top: clamp(3rem, 5vw, 4.5rem);
-  border-top: 1px solid var(--line);
-}
-.n3-events > li {
-  padding-block: 1.4rem;
-  border-top: 1px solid var(--line);
-}
-.n3-events > li:last-child {
-  border-bottom: 1px solid var(--line);
-}
-/* ── Rows (the venues) ─────────────────────────────────────────────────── */
-.n3-rows > li {
-  display: grid;
-  gap: 0.5rem 2rem;
-  align-items: baseline;
-  padding-block: 1.5rem;
-  border-top: 1px solid var(--line);
-}
-.n3-rows > li:last-child {
-  border-bottom: 1px solid var(--line);
-}
-@media (min-width: 720px) {
-  .n3-rows > li {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-}
-
-/* ── RSVP: a panel of the deep green, its lettering white ──────────────────
-   The shared form takes the panel's colours from the theme's variables: its
-   words, lines and outlines are white, a chosen answer is a white card with
-   green words, and a button under the pointer fills white. */
-.n3-green {
-  --line: rgb(255 255 255 / 0.22);
-  background: var(--blue);
-  color: #fff;
-  --color-page: 20 52 42;
-  --color-ink: 255 255 255;
-  --color-muted: 255 255 255;
-  --color-accent: 255 255 255;
-  --color-accent-strong: 255 255 255;
-  --color-accent-soft: 42 82 68;
-  --color-border: 132 156 147;
-  --btn-hover-bg: 255 255 255;
-  --btn-hover-text: 20 52 42;
-}
-.n3-green ::selection {
-  background: #fff;
-  color: var(--blue);
-}
-
-/* ── Our story: prints in rows, year by year ───────────────────────────── */
-.n3-years {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2.25rem 1rem;
-  align-items: start;
-  margin-top: clamp(2.5rem, 5vw, 4rem);
-}
-@media (min-width: 700px) {
-  .n3-years {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 2.75rem 1.5rem;
-  }
-}
-@media (min-width: 1100px) {
-  .n3-years {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 3rem 2rem;
-  }
-}
-
 /* ── The engagement photographs: a row passing by (Gallery.tsx) ────────────
    Upright photographs in a row, every one facing the front: the one in the
    middle stands forward and the rest stand back, smaller and a little
@@ -756,30 +572,6 @@ html:has(.n3-gate) body {
     opacity: 0;
     transform: translateX(calc(var(--way, 0) * -7%));
   }
-}
-
-/* ── Questions ─────────────────────────────────────────────────────────── */
-.n3-q {
-  border-top: 1px solid var(--line);
-}
-.n3-q:last-child {
-  border-bottom: 1px solid var(--line);
-}
-.n3-q-panel {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  transition:
-    grid-template-rows 0.6s var(--ease),
-    opacity 0.5s ease;
-}
-.n3-q-panel > div {
-  min-height: 0;
-  overflow: hidden;
-}
-.n3-q.is-open .n3-q-panel {
-  grid-template-rows: 1fr;
-  opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {

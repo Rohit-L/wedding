@@ -1,835 +1,635 @@
 /* ──────────────────────────────────────────────────────────────────────────
-   THE HOME PAGE, and /new. Everything that makes it look the way it does
-   is in this file and in app/new/Page.tsx, but for three things that are in
-   site.css: the home page's opening (one photograph filling the screen, as
-   on the sign-in page), the row of photographs and the photograph seen
-   whole. Every rule is scoped to `.nw`.
+   /NEW: a design to compare with the others. Everything that makes it look
+   the way it does is in this file and in app/new/Page.tsx (the row of
+   photographs and the photograph seen whole are the home page's, site.css).
+   Every rule is scoped to `.bt`.
 
-   The idea: a page of pairs. Its colours are greens, on a paper white: the
-   deep green of the water behind the two of them in the engagement
-   photographs, and a pale sage. The two evenings face each other as two
-   panels, one on the sage and one on the deep green, and the
-   sections between are set in the middle of the page like a printed
-   invitation. /new opens as it was first drawn, as a spread: a photograph
-   of the two of them on one side and their names on the other.
+   The idea: black tie. A plain white page with black lettering, and all of
+   its colour in the photographs. It opens like the cover of a magazine: a
+   photograph of the two of them standing between their two names, one a
+   little above and one a little below. Each evening is headed by its date in
+   very large figures, with a rule that draws across the page above it. One
+   page, read from top to bottom.
    ────────────────────────────────────────────────────────────────────────── */
 
 @font-face {
-  font-family: "Cormorant NW";
+  font-family: "Cormorant BT";
   src: url("/fonts/cormorant-garamond-latin.woff2") format("woff2");
   font-weight: 300 700;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: "Cormorant NW";
+  font-family: "Cormorant BT";
   src: url("/fonts/cormorant-garamond-italic-latin.woff2") format("woff2");
   font-weight: 300 700;
   font-style: italic;
   font-display: swap;
 }
 
-html:has(.nw),
-html:has(.nw) body {
-  background-color: #f6f1e6;
+html:has(.bt),
+html:has(.bt) body {
+  background-color: #fff;
 }
-/* A section a link leads to comes to rest just under the bar. */
-html:has(.nw) {
-  scroll-padding-top: calc(4rem + env(safe-area-inset-top));
+html:has(.bt) {
+  scroll-padding-top: 4.5rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.bt) {
+    scroll-behavior: smooth;
+  }
 }
 
-.nw {
-  --paper: #f6f1e6;
-  --ink: #16291f;
-  --green: #14342a;
-  --sage: #c9d2bd;
-  --rule: rgb(22 41 31 / 0.2);
+.bt {
+  --page: #fff;
+  --ink: #111;
+  --soft: rgb(17 17 17 / 0.64);
+  --line: rgb(17 17 17 / 0.16);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --pad: clamp(1.25rem, 5vw, 5rem);
-  --serif: "Cormorant NW", "Cormorant Garamond", Georgia, serif;
+  --bar: 3.75rem;
+  --serif: "Cormorant BT", "Cormorant Garamond", Georgia, serif;
+  /* What the row of photographs (site.css, `.n3-depth`) takes its
+     surroundings from. */
+  --pale: #f1f1ef;
+  --blue: #111;
 
-  background: var(--paper);
+  background: var(--page);
   color: var(--ink);
   font-family: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
   font-weight: 300;
   /* The theme's variables, re-pointed, for the shared RSVP form. */
-  --color-page: 246 241 230;
-  --color-ink: 22 41 31;
-  --color-muted: 22 41 31;
-  --color-accent: 22 41 31;
-  --color-accent-strong: 14 31 24;
-  --color-accent-soft: 232 224 206;
-  --color-border: 176 180 166;
+  --color-page: 255 255 255;
+  --color-ink: 17 17 17;
+  --color-muted: 17 17 17;
+  --color-accent: 17 17 17;
+  --color-accent-strong: 0 0 0;
+  --color-accent-soft: 238 238 235;
+  --color-border: 186 186 182;
 }
-.nw ::selection {
-  background: var(--green);
-  color: var(--paper);
+.bt ::selection {
+  background: var(--ink);
+  color: var(--page);
+}
+.bt :focus-visible {
+  outline: 1px solid var(--ink);
+  outline-offset: 4px;
 }
 
-/* ── Type ──────────────────────────────────────────────────────────────────
-   Section titles in spaced capitals, as on an engraved card; names of things
-   in the italic; small capitals for labels. */
-.nw-title {
-  margin-top: 1rem;
-  font-family: var(--serif);
-  font-weight: 500;
-  font-size: clamp(1.9rem, 4.2vw, 3.4rem);
-  line-height: 1.1;
-  letter-spacing: 0.16em;
-  /* The last letter's spacing would otherwise push the word off centre. */
-  margin-right: -0.16em;
-  text-transform: uppercase;
-}
-.nw-label {
+/* ── Type ──────────────────────────────────────────────────────────────── */
+.bt-label {
   font-size: 0.6875rem;
-  font-weight: 600;
+  font-weight: 400;
   letter-spacing: 0.24em;
   line-height: 1.6;
   text-transform: uppercase;
-  opacity: 0.74;
+  color: var(--soft);
 }
-.nw-body {
-  font-size: 1.0625rem;
-  line-height: 1.8;
+.bt-heading {
+  margin-top: 0.75rem;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 5.4vw, 5rem);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
 }
-.nw-small {
-  font-size: 0.9375rem;
-  line-height: 1.65;
-  opacity: 0.82;
+.bt-title {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(2rem, 3.6vw, 3.4rem);
+  line-height: 1.05;
+  text-wrap: balance;
 }
-.nw-fact {
+.bt-fact {
   font-family: var(--serif);
   font-weight: 500;
-  font-size: clamp(1.35rem, 1.9vw, 1.7rem);
-  line-height: 1.2;
+  font-size: 1.4rem;
+  line-height: 1.25;
 }
-.nw-link {
+.bt-body {
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+.bt-small {
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.bt-link {
+  padding-block: 0.4rem;
   border-bottom: 1px solid currentColor;
-  padding-bottom: 0.2em;
-  opacity: 1;
+  color: var(--ink);
   transition: opacity 0.3s ease;
 }
-.nw-link:disabled {
-  border-bottom-color: transparent;
-  opacity: 0.35;
-}
 @media (hover: hover) {
-  .nw-link:not(:disabled):hover {
+  .bt-link:hover {
     opacity: 0.55;
   }
 }
-.nw :focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 3px;
-}
 
-/* ── /new's opening ────────────────────────────────────────────────────────
-   One photograph of the two of them. A screen held upright is filled by it,
-   with their names written low on it where it is darkened for them. A wide
-   screen is a spread: the photograph, whole, on the left, and the names on
-   the dark green beside it. */
-.nw-open {
-  position: relative;
-  height: 100vh;
-  height: 100lvh;
-  min-height: 34rem;
-  overflow: hidden;
-  background: var(--green);
-  color: #f6f0e2;
-}
-.nw-open-photo {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  animation: nw-arrive 1.6s var(--ease) both;
-}
-@keyframes nw-arrive {
-  from { opacity: 0; }
-}
-.nw-open-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 18%;
-  animation: nw-near 22s ease-out both;
-}
-@keyframes nw-near {
-  from { transform: scale(1.07); }
-}
-/* Darker towards the foot, where the names are. */
-.nw-open::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to bottom, rgb(9 20 15 / 0) 54%, rgb(9 20 15 / 0.62) 80%, rgb(9 20 15 / 0.9));
-  pointer-events: none;
-}
-.nw-open-words {
-  position: absolute;
-  inset: auto 0 0 0;
-  z-index: 1;
-  padding: 0 1.25rem calc(env(safe-area-inset-bottom) + clamp(2.25rem, 7vh, 4.5rem));
-  text-align: center;
-}
-.nw-names {
-  display: flex;
-  justify-content: center;
-  white-space: nowrap;
-  font-size: clamp(2.6rem, 12.5vw, 7.5rem);
-  line-height: 1.2;
-  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.45)) drop-shadow(0 3px 16px rgb(0 0 0 / 0.5));
-}
-.nw-open-date {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.25rem;
-  margin-top: 0.9rem;
-  font-size: 0.875rem;
-  letter-spacing: 0.2em;
-  opacity: 1;
-  text-shadow:
-    0 1px 2px rgb(0 0 0 / 0.55),
-    0 2px 18px rgb(0 0 0 / 0.6);
-  animation: nw-fade 1.8s ease 3.2s both;
-}
-@keyframes nw-fade {
-  from { opacity: 0; }
-}
-@media (min-aspect-ratio: 1/1) {
-  .nw-open {
-    display: grid;
-    grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
-    min-height: 26rem;
-  }
-  .nw-open-photo {
-    position: relative;
-    inset: auto;
-    animation-name: nw-arrive-side;
-  }
-  @keyframes nw-arrive-side {
-    from {
-      opacity: 0;
-      transform: translateX(-4%);
-    }
-  }
-  .nw-open::after {
-    display: none;
-  }
-  /* On the plain green the words need no shadow behind them. */
-  .nw-open-words {
-    position: relative;
-    inset: auto;
-    align-self: center;
-    padding: 2rem clamp(1.25rem, 3vw, 3rem) 4vh;
-  }
-  .nw-names {
-    font-size: clamp(2.2rem, 6.3vw, 7.25rem);
-    filter: none;
-  }
-  .nw-open-date {
-    margin-top: 1.25rem;
-    text-shadow: none;
-  }
-}
-@media (min-aspect-ratio: 1/1) and (min-width: 1000px) {
-  .nw-open-date {
-    font-size: 1.0625rem;
-    margin-top: 1.75rem;
-  }
-}
-
-/* ── The bar ───────────────────────────────────────────────────────────────
-   One plain bar in the page's own white: under the opening at first, then
-   along the top of the window. It slips away on the way down the page and
-   returns on the way up. */
-.nw-nav {
-  position: sticky;
-  top: 0;
-  z-index: 50;
+/* ── The bar ───────────────────────────────────────────────────────────── */
+.bt-nav {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 40;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 2rem;
-  padding: calc(env(safe-area-inset-top) + 0.9rem) var(--pad) 0.9rem;
-  background: var(--paper);
-  border-bottom: 1px solid var(--rule);
+  height: calc(var(--bar) + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) var(--pad) 0;
+  background: var(--page);
+  border-bottom: 1px solid var(--line);
   transition: transform 0.6s var(--ease);
 }
-.nw-nav.is-away {
-  transform: translateY(-110%);
+.bt-nav.is-away {
+  transform: translateY(-100%);
 }
-/* The home page's: over the top of the opening photograph from the start.
-   While the page is at its top it is clear, its lettering white with a
-   shadow close behind it and a little shade above (as the opening's own
-   words have); once the page is scrolled it takes the page's white. */
-.nw-nav.is-over {
-  position: fixed;
-  inset: 0 0 auto 0;
-  transition:
-    transform 0.6s var(--ease),
-    background-color 0.45s ease,
-    border-color 0.45s ease,
-    color 0.45s ease;
+.bt-mark {
+  font-family: var(--serif);
+  font-size: 1.5rem;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  padding: 0.5rem 0;
 }
-.nw-nav.is-over::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 -2rem 0;
-  z-index: -1;
-  background: linear-gradient(to bottom, rgb(8 12 8 / 0.5), rgb(8 12 8 / 0));
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.45s ease;
-}
-.nw-nav.is-clear {
-  background-color: transparent;
-  border-bottom-color: transparent;
-  color: #fff;
-  text-shadow:
-    0 1px 2px rgb(0 0 0 / 0.55),
-    0 2px 14px rgb(0 0 0 / 0.55);
-}
-.nw-nav.is-clear::before {
-  opacity: 1;
-}
-/* Until it has been set for where the page is (Page.tsx), nothing about it
-   fades: a page that opens already scrolled gets the solid bar at once. */
-.nw-nav.is-still,
-.nw-nav.is-still::before {
-  transition: none;
-}
-.nw-nav .nw-label {
-  opacity: 1;
-}
-.nw-nav-links {
-  display: none;
-  gap: 2.25rem;
-}
-@media (min-width: 900px) {
-  .nw-nav-links {
-    display: flex;
-  }
-}
-/* A link: a thin line draws under it from the left when it is pointed at
-   and leaves to the right, and stays under the section being read
-   (aria-current, Page.tsx). */
-.nw-nav-links a {
-  position: relative;
-  padding-block: 0.35rem;
-}
-.nw-nav-links a::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0 0;
-  height: 1px;
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: right;
-  transition: transform 0.45s var(--ease);
-}
-.nw-nav-links a[aria-current]::after {
-  transform: none;
-  transform-origin: left;
-}
-.nw-nav-end {
+.bt-nav-links {
   display: flex;
   align-items: center;
-  gap: 1.25rem;
+  gap: clamp(1.25rem, 2.6vw, 2.75rem);
 }
-.nw-nav-rsvp {
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  padding: 0.5rem 1.1rem;
+.bt-nav .bt-label {
+  padding: 0.6rem 0;
+  color: var(--ink);
+  transition: opacity 0.3s ease;
+}
+.bt-nav .bt-nav-rsvp {
+  padding: 0.55rem 1.25rem;
+  border: 1px solid var(--ink);
   transition:
     background-color 0.3s ease,
-    border-color 0.3s ease,
     color 0.3s ease;
 }
 @media (hover: hover) {
-  .nw-nav-links a:hover::after {
-    transform: none;
-    transform-origin: left;
+  .bt-nav-links a.bt-label:hover {
+    opacity: 0.55;
   }
-  .nw-nav-rsvp:hover {
-    border-color: var(--ink);
+  .bt-nav .bt-nav-rsvp:hover {
+    opacity: 1;
     background: var(--ink);
-    color: var(--paper);
-  }
-  .nw-nav.is-clear .nw-nav-rsvp:hover {
-    border-color: #fff;
-    background: #fff;
-    color: var(--ink);
-    text-shadow: none;
+    color: var(--page);
   }
 }
-/* "Menu", where there is no room for the links: the word rolls to "Close"
-   while they are open. */
-.nw-menu-button {
-  padding: 0.5rem 0;
+.bt-nav .bt-menu-button {
+  display: none;
 }
-.nw-word {
-  display: inline-grid;
-  justify-items: end;
-  height: 1.6em;
-  overflow: hidden;
-  vertical-align: top;
-}
-.nw-word > span {
-  grid-area: 1 / 1;
-  transition: transform 0.5s var(--ease);
-}
-.nw-word > span:last-child {
-  transform: translateY(100%);
-}
-.nw-word.is-open > span:first-child {
-  transform: translateY(-100%);
-}
-.nw-word.is-open > span:last-child {
-  transform: none;
-}
-/* The links over the whole window, under the bar. */
-.nw-menu {
+
+/* The sections, over the whole window, where the bar has no room for them. */
+.bt-menu {
   position: fixed;
   inset: 0;
-  z-index: 45;
-  display: flex;
+  z-index: 35;
+  display: none;
   align-items: center;
-  padding: 5rem var(--pad) 2rem;
-  background: var(--paper);
+  padding: calc(var(--bar) + 2rem) var(--pad) 2rem;
+  background: var(--page);
   opacity: 0;
   visibility: hidden;
   transition:
     opacity 0.45s ease,
     visibility 0s 0.45s;
 }
-.nw-menu.is-open {
+.bt-menu.is-open {
   opacity: 1;
   visibility: visible;
   transition:
     opacity 0.45s ease,
     visibility 0s;
 }
-.nw-menu nav {
+.bt-menu nav {
   display: grid;
   width: 100%;
 }
-.nw-menu a {
-  padding: 0.75rem 0;
-  border-bottom: 1px solid var(--rule);
+.bt-menu a {
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--line);
   font-family: var(--serif);
-  font-size: 2.1rem;
+  font-size: 2.2rem;
   line-height: 1.2;
 }
-/* /new's bar is under its opening until the page is scrolled; with the menu
-   open it comes to the top, where its "Close" can be reached. */
-.nw-nav:has(.nw-word.is-open) {
-  position: fixed;
-  inset: 0 0 auto 0;
-}
-@media (min-width: 900px) {
-  .nw-menu-button,
-  .nw-menu {
-    display: none;
-  }
-}
-.nw-mark {
-  font-family: var(--serif);
-  font-size: 1.4rem;
-  font-weight: 500;
-  line-height: 1;
-}
 
-/* ── Sections ──────────────────────────────────────────────────────────── */
-.nw-sec {
-  padding: clamp(4.5rem, 9vw, 8rem) var(--pad);
-}
-.nw-head {
-  text-align: center;
-}
-
-/* ── Welcome ───────────────────────────────────────────────────────────── */
-.nw-welcome {
-  text-align: center;
-}
-.nw-lede {
-  max-width: 34ch;
-  margin: 1.5rem auto 0;
-  font-family: var(--serif);
-  font-weight: 400;
-  font-size: clamp(1.5rem, 2.6vw, 2.2rem);
-  line-height: 1.4;
-  text-wrap: balance;
-}
-/* Each word lights as the page reaches it: `--p` is how far the sentence
-   has come up the window (Page.tsx), `--n` how many words it has and `--i`
-   which one this is. */
-.nw-lede-word {
-  opacity: clamp(0.22, calc(var(--p, 1) * (var(--n) + 3) - var(--i)), 1);
-  transition: opacity 0.4s linear;
-}
-
-/* Figures that roll: each is a column of 0 to 9 that rolls to its place. */
-.nw-figures {
-  display: flex;
-  justify-content: center;
-  font-family: var(--serif);
-  line-height: 1;
-  font-variant-numeric: lining-nums;
-}
-.nw-figures > span {
-  display: block;
-  width: 0.52em;
-  height: 1em;
-  overflow: hidden;
-  text-align: center;
-}
-.nw-figures > span > span {
+/* ── The opening ───────────────────────────────────────────────────────── */
+.bt-open {
   display: flex;
   flex-direction: column;
-  transform: translateY(calc(var(--digit) * -10%));
-  transition: transform 1s var(--ease);
+  align-items: center;
+  justify-content: center;
+  min-height: 100svh;
+  padding: calc(var(--bar) + 1.5rem) 0 2rem;
+  overflow: hidden;
 }
-.nw-figures > span > span > span {
-  display: block;
-  height: 1em;
-}
-
-/* The days to go, under the welcome: the count rolls up from nought, one
-   figure after another, when it comes into view (Rise.tsx marks it
-   `n3-in`). The room for it is kept while the count is worked out. */
-.nw-days {
+.bt-cover {
   display: grid;
-  justify-items: center;
-  align-content: start;
-  gap: 0.4rem;
-  min-height: 5.5rem;
-  margin-top: clamp(2.5rem, 5vw, 3.5rem);
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  column-gap: clamp(1.25rem, 3.2vw, 4rem);
+  width: 100%;
+  padding-inline: var(--pad);
 }
-.nw-days-figures {
+.bt-name {
+  position: relative;
+  font-size: clamp(3.25rem, 7.4vw, 8.5rem);
   font-weight: 400;
-  font-size: clamp(2.6rem, 4.6vw, 3.6rem);
+  line-height: 1.3;
+  white-space: nowrap;
 }
-.nw-days-figures > span > span {
-  transition: transform 1.8s var(--ease) calc(0.3s + var(--nth) * 0.14s);
+/* One name a little above the middle of the photograph, one a little
+   below. */
+.bt-name-one {
+  justify-self: end;
+  top: -0.85em;
+  animation: bt-from-right 2s var(--ease) 0.5s both;
 }
-.nw-days:not(.n3-in) .nw-days-figures > span > span {
-  transform: none;
+.bt-name-two {
+  justify-self: start;
+  top: 0.85em;
+  animation: bt-from-left 2s var(--ease) 0.5s both;
 }
-
-/* ── The two evenings ──────────────────────────────────────────────────────
-   Facing each other on a wide screen, each the full height of the taller;
-   one after the other on a narrow one. */
-#evenings > .nw-head {
-  padding-top: 0;
-  padding-bottom: clamp(2.75rem, 5vw, 4rem);
+.bt-cover-photo {
+  position: relative;
+  display: block;
+  /* Never so tall that the opening outgrows the window, nor so wide that
+     the names beside it run out of room. */
+  height: min(68svh, 100svh - 13rem, 46rem, 44vw);
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  background: var(--pale);
 }
-.nw-eves {
-  display: grid;
+.bt-cover-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: bt-arrive 2s var(--ease) both;
 }
-@media (min-width: 900px) {
-  .nw-eves {
-    grid-template-columns: 1fr 1fr;
+.bt-open-date {
+  display: flex;
+  gap: 0.9rem;
+  margin-top: clamp(1.5rem, 4vh, 2.75rem);
+  color: var(--ink);
+  font-size: 0.75rem;
+  animation: bt-fade 1.6s ease 1.5s both;
+}
+.bt-open-date span + span::before {
+  content: "·";
+  margin-right: 0.9rem;
+}
+@keyframes bt-arrive {
+  from {
+    opacity: 0;
+    transform: scale(1.05);
   }
 }
-.nw-eve {
-  padding: clamp(3.5rem, 7vw, 6.5rem) var(--pad);
+/* The names come out from beside the photograph to where they stand. */
+@keyframes bt-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(0.5em);
+  }
 }
-.nw-eve.is-sage {
-  background: var(--sage);
-  color: var(--ink);
-  --rule: rgb(22 41 31 / 0.28);
+@keyframes bt-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-0.5em);
+  }
 }
-.nw-eve.is-green {
-  background: var(--green);
-  color: #f3ecdd;
-  --rule: rgb(243 236 221 / 0.24);
+@keyframes bt-from-below {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em);
+  }
 }
-.nw-eve-in {
-  max-width: 31rem;
+@keyframes bt-from-above {
+  from {
+    opacity: 0;
+    transform: translateY(-0.35em);
+  }
+}
+@keyframes bt-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ── The welcome ───────────────────────────────────────────────────────── */
+.bt-welcome {
+  padding: clamp(3.5rem, 8vw, 7.5rem) var(--pad) clamp(1rem, 3vw, 3rem);
+}
+.bt-statement {
+  max-width: 27em;
   margin-inline: auto;
-}
-.nw-eve-name {
-  margin-top: 1.1rem;
   font-family: var(--serif);
-  font-style: italic;
-  font-weight: 400;
-  font-size: clamp(2.2rem, 3.6vw, 3.25rem);
-  line-height: 1.08;
+  font-size: clamp(1.55rem, 2.7vw, 2.6rem);
+  line-height: 1.32;
+  text-align: center;
   text-wrap: balance;
 }
-.nw-facts {
-  margin-top: 2.75rem;
+
+/* ── A section ─────────────────────────────────────────────────────────── */
+.bt-section {
+  padding: clamp(4rem, 8vw, 8rem) var(--pad);
 }
-/* The rule over each fact (and under the last) draws across from the left
-   as the fact arrives (Rise.tsx marks it `n3-in`, and gives its wait as
-   `--d`). */
-.nw-facts > div {
-  position: relative;
-  display: grid;
-  gap: 0.5rem 1.5rem;
-  padding-block: 1.5rem;
-}
-.nw-facts > div::before,
-.nw-facts > div:last-child::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  height: 1px;
-  background: var(--rule);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 1.5s var(--ease) calc(var(--d, 0s) + 0.1s);
-}
-.nw-facts > div::before {
-  top: 0;
-}
-.nw-facts > div:last-child::after {
-  bottom: 0;
-}
-.nw-facts > div.n3-in::before,
-.nw-facts > div.n3-in:last-child::after {
-  transform: none;
-}
-@media (min-width: 480px) {
-  .nw-facts > div {
-    grid-template-columns: 6.5rem minmax(0, 1fr);
-  }
-  .nw-facts dt {
-    padding-top: 0.55em;
-  }
-}
-.nw-times {
-  display: grid;
-  gap: 1.1rem;
-}
-.nw-times > li {
-  display: grid;
-  gap: 0.2rem;
+.bt-section > :not(.n3-light, .bt-full) {
+  max-width: 82rem;
+  margin-inline: auto;
 }
 
-/* ── Our story: a year at a time ───────────────────────────────────────────
-   The year over its photograph, Previous and Next to either side, the count
-   and the year's words under it. The figures roll round from one year to
-   the next, and the photographs stand in a row that glides along to the
-   one showing. */
-.nw-story {
-  border-top: 1px solid var(--rule);
+/* ── The evenings ──────────────────────────────────────────────────────── */
+.bt-evening {
+  margin-top: clamp(3rem, 6vw, 5.5rem);
+  scroll-margin-top: 5rem;
 }
-.nw-story-stage {
-  /* The photograph: always 4:5, the shape each year's crop was chosen for,
-     and never taller than the window leaves room for. */
-  --pw: min(100%, 24rem, max(14rem, (100vh - 17rem) * 0.8));
-  --pw: min(100%, 24rem, max(14rem, (100svh - 17rem) * 0.8));
+/* The rule above each evening draws across the page as it comes into view
+   (Rise.tsx marks it `n3-in`). */
+.bt .n3-rise.bt-rule {
+  height: 1px;
+  background: var(--ink);
+  opacity: 1;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 1.6s var(--ease);
+}
+.bt .n3-rise.bt-rule.n3-in {
+  transform: none;
+}
+.bt-evening-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--pw) minmax(0, 1fr);
-  grid-template-areas:
-    "year year year"
-    "back photo on"
-    "count count count"
-    "words words words";
-  align-items: center;
-  justify-items: center;
-  column-gap: clamp(1.5rem, 4vw, 4rem);
-  max-width: 60rem;
-  margin: clamp(2.25rem, 4vw, 3.5rem) auto 0;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  padding-top: clamp(1.75rem, 3vw, 2.75rem);
 }
-.nw-story-year {
-  grid-area: year;
-  margin-bottom: 1.25rem;
-  font-weight: 400;
-  font-size: clamp(4rem, 7vw, 6rem);
+.bt-figure {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: clamp(6.5rem, 15vw, 14rem);
+  line-height: 0.74;
+  letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums;
 }
-.nw-story-photos {
-  grid-area: photo;
+.bt-date .bt-label {
+  margin-top: 1.5rem;
+  color: var(--ink);
+}
+.bt-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.5rem, 3vw, 3rem);
+  margin-top: clamp(2rem, 3.5vw, 3rem);
+  padding-top: clamp(1.75rem, 3vw, 2.5rem);
+  border-top: 1px solid var(--line);
+}
+.bt-times {
+  margin-top: 1.1rem;
+}
+.bt-times li {
+  display: grid;
+  gap: 0.1rem;
+  padding-block: 0.7rem;
+  border-top: 1px solid var(--line);
+}
+.bt-times li span:first-child {
+  color: var(--soft);
+}
+.bt-times li span:last-child {
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  line-height: 1.3;
+}
+
+/* ── A wide photograph across the page ─────────────────────────────────── */
+.bt-band {
+  max-width: calc(82rem + var(--pad) * 2);
+  margin-inline: auto;
+  padding-inline: var(--pad);
+}
+.bt-band img {
   width: 100%;
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+  background: var(--pale);
+}
+
+/* ── RSVP ──────────────────────────────────────────────────────────────── */
+.bt-rsvp > :not(.n3-light, .bt-full) {
+  max-width: 44rem;
+}
+
+/* ── Our story: an index of the years ──────────────────────────────────── */
+.bt-years {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(2rem, 5vw, 5rem);
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+}
+.bt-year {
+  display: grid;
+  grid-template-columns: clamp(6.5rem, 10.5vw, 9.5rem) minmax(0, 1fr);
+  gap: clamp(1.25rem, 2.4vw, 2rem);
+  align-items: start;
+  padding-block: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+.bt-year-photo {
   aspect-ratio: 4 / 5;
   overflow: hidden;
-  background: rgb(22 41 31 / 0.08);
-  touch-action: pan-y;
+  background: var(--pale);
 }
-.nw-story-row {
-  display: flex;
-  height: 100%;
-  transform: translate3d(calc(var(--at) * -100%), 0, 0);
-  transition: transform 1s var(--ease);
-}
-.nw-story-row > div {
-  flex: none;
-  width: 100%;
-  height: 100%;
-}
-.nw-story-row img {
+.bt-year-photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.nw-step-back {
-  grid-area: back;
-  justify-self: end;
-}
-.nw-step-on {
-  grid-area: on;
-  justify-self: start;
-}
-.nw-count {
-  grid-area: count;
-  margin-top: 1.4rem;
-}
-/* The year's words come up afresh each time. The room for them is that of
-   the longest (three lines), so nothing under them moves. */
-.nw-story-caption {
-  grid-area: words;
-  max-width: 36rem;
-  min-height: 5.4em;
-  margin-top: 0.8rem;
-  text-align: center;
-  animation: nw-caption 0.8s var(--ease) both;
-}
-@keyframes nw-caption {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-}
-/* A phone: Previous and Next go under the photograph, the count between
-   them, and the longest year takes four lines (five on a small phone). */
-@media (max-width: 760px) {
-  .nw-story-stage {
-    --pw: min(100%, 24rem);
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    grid-template-areas:
-      "year year year"
-      "photo photo photo"
-      "back count on"
-      "words words words";
-    column-gap: 1.5rem;
-  }
-  .nw-story-photos {
-    width: var(--pw);
-  }
-  .nw-step-back,
-  .nw-step-on,
-  .nw-count {
-    margin-top: 1.25rem;
-  }
-  .nw-story-caption {
-    min-height: 7.2em;
-    margin-top: 1.1rem;
-  }
-}
-@media (max-width: 360px) {
-  .nw-story-caption {
-    min-height: 9em;
-  }
+.bt-year-figure {
+  font-family: var(--serif);
+  font-size: 2.4rem;
+  line-height: 0.9;
+  font-variant-numeric: lining-nums;
 }
 
-/* ── Photographs: the home page's row, on the dark green ───────────────── */
-.nw-photos {
-  background: var(--green);
-  color: #f3ecdd;
-  /* What the row (site.css, `.n3-depth`) takes its surroundings from. */
-  --page: var(--green);
-  --pale: #1d4638;
-  --blue: #f3ecdd;
+/* ── Photographs ───────────────────────────────────────────────────────── */
+.bt-photos {
+  overflow: hidden;
 }
 
-/* ── Questions ─────────────────────────────────────────────────────────────
-   The last section: at least as tall as the window under the bar, so that a
-   link to it brings its top up to the bar as with the others, instead of
-   stopping short where the page ends. */
-.nw #questions {
-  min-height: calc(100vh - 4rem - env(safe-area-inset-top));
-  min-height: calc(100svh - 4rem - env(safe-area-inset-top));
+/* ── Questions: the heading on one side, the questions on the other ────── */
+.bt-split {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: start;
 }
-.nw-qs {
-  max-width: 44rem;
-  margin: clamp(2.25rem, 4vw, 3.5rem) auto 0;
+.bt-q {
+  border-top: 1px solid var(--line);
 }
-.nw-q {
-  border-top: 1px solid var(--rule);
+.bt-q:first-child {
+  border-top-color: var(--ink);
 }
-.nw-q:last-child {
-  border-bottom: 1px solid var(--rule);
+.bt-q:last-of-type {
+  border-bottom: 1px solid var(--line);
 }
-.nw-q button {
+.bt-q button {
   display: flex;
-  width: 100%;
   align-items: center;
   justify-content: space-between;
-  gap: 2rem;
-  padding-block: 1.35rem;
+  gap: 1.5rem;
+  width: 100%;
+  padding: 1.15rem 0;
   text-align: left;
 }
-/* A plus that turns to a minus as the answer opens. */
-.nw-q-mark {
+.bt-q-mark {
   position: relative;
   flex: none;
-  width: 0.9rem;
-  height: 0.9rem;
+  width: 0.8rem;
+  height: 0.8rem;
 }
-.nw-q-mark::before,
-.nw-q-mark::after {
+.bt-q-mark::before,
+.bt-q-mark::after {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
+  inset: 50% 0 auto 0;
   height: 1px;
   background: currentColor;
   transition: transform 0.5s var(--ease);
 }
-.nw-q-mark::after {
+.bt-q-mark::after {
   transform: rotate(90deg);
 }
-.nw-q.is-open .nw-q-mark::after {
-  transform: rotate(0deg);
+.bt-q.is-open .bt-q-mark::after {
+  transform: none;
 }
-.nw-q-panel {
+.bt-q-panel {
   display: grid;
   grid-template-rows: 0fr;
-  opacity: 0;
-  transition:
-    grid-template-rows 0.6s var(--ease),
-    opacity 0.5s ease;
+  transition: grid-template-rows 0.6s var(--ease);
 }
-.nw-q-panel > div {
-  min-height: 0;
+.bt-q.is-open .bt-q-panel {
+  grid-template-rows: 1fr;
+}
+.bt-q-panel > div {
   overflow: hidden;
 }
-.nw-q-panel p {
-  max-width: 56ch;
-  padding-bottom: 1.6rem;
+.bt-q-panel p {
+  max-width: 52ch;
+  padding-bottom: 1.25rem;
 }
-.nw-q.is-open .nw-q-panel {
-  grid-template-rows: 1fr;
-  opacity: 1;
+
+/* ── A narrower window: each evening's date sits above it ──────────────── */
+@media (max-width: 1000px) {
+  .bt-evening-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bt-date {
+    display: flex;
+    align-items: flex-end;
+    gap: 1.25rem;
+  }
+  .bt-date .bt-label {
+    margin-top: 0;
+    padding-bottom: 0.15rem;
+  }
+  .bt-figure {
+    font-size: clamp(6rem, 22vw, 10rem);
+  }
+}
+
+/* ── An upright window (a phone, a tablet held upright): the photograph
+   between the names, one above it and one below ────────────────────────── */
+@media (max-aspect-ratio: 1/1) {
+  .bt-open {
+    height: 100svh;
+    min-height: 34rem;
+    padding: calc(var(--bar) + env(safe-area-inset-top) + 0.75rem) var(--pad) 1.5rem;
+  }
+  .bt-cover {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    max-width: 34rem;
+    padding-inline: 0;
+  }
+  .bt-name {
+    top: 0;
+    font-size: clamp(3rem, 15vw, 5.5rem);
+    line-height: 1.25;
+  }
+  .bt-name-one {
+    align-self: flex-start;
+    animation-name: bt-from-below;
+  }
+  .bt-name-two {
+    align-self: flex-end;
+    animation-name: bt-from-above;
+  }
+  .bt-cover-photo {
+    flex: 1 1 0;
+    min-height: 0;
+    width: 100%;
+    height: auto;
+    aspect-ratio: auto;
+  }
+  .bt-open-date {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    margin-top: 1rem;
+  }
+  .bt-open-date span + span::before {
+    content: none;
+  }
+}
+
+/* ── A phone ───────────────────────────────────────────────────────────── */
+@media (max-width: 760px) {
+  .bt {
+    --bar: 3.5rem;
+  }
+  .bt-nav-links {
+    display: none;
+  }
+  .bt-nav .bt-menu-button {
+    display: block;
+  }
+  .bt-menu {
+    display: flex;
+  }
+  .bt-facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.25rem;
+  }
+  .bt-band {
+    padding-inline: 0;
+  }
+  .bt-band img {
+    aspect-ratio: 3 / 2;
+  }
+  .bt-years {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bt-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nw-open-photo,
-  .nw-open-photo img,
-  .nw-open-date {
+  .bt-name,
+  .bt-cover-photo img,
+  .bt-open-date {
     animation: none;
   }
-  .nw-nav,
-  .nw-q-mark::after,
-  .nw-q-panel,
-  .nw-nav-links a::after,
-  .nw-word > span,
-  .nw-menu,
-  .nw-lede-word,
-  .nw-figures > span > span,
-  .nw-facts > div::before,
-  .nw-facts > div:last-child::after,
-  .nw-story-row {
-    transition: none;
-  }
-  .nw-facts > div::before,
-  .nw-facts > div:last-child::after {
+  .bt .n3-rise.bt-rule {
     transform: none;
-  }
-  .nw-story-caption {
-    animation: none;
   }
 }

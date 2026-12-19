@@ -7,8 +7,6 @@ import {
   type CSSProperties,
 } from "react";
 
-import { Rise } from "~/site/Rise";
-
 /* The engagement photographs: a row of them passing slowly by, any of which
    opens whole (site.css, `.n3-depth` and `.n3-light`). The files are in
    public/images/engagement: `014.webp` is the photograph and `014-s.webp` a
@@ -631,32 +629,5 @@ export function Depth({
         </div>
       </div>
     </>
-  );
-}
-
-/* ── The section ────────────────────────────────────────────────────────── */
-
-export function Gallery() {
-  const [open, setOpen] = useState<number | null>(null);
-  const move = useCallback(
-    (by: number) =>
-      setOpen((now) => (now === null ? now : (now + by + SHOTS.length) % SHOTS.length)),
-    [],
-  );
-  const close = useCallback(() => setOpen(null), []);
-
-  return (
-    <section id="photos" className="n3-sec border-t border-[color:var(--line)]">
-      <div className="n3-wrap">
-        <Rise>
-          <p className="n3-label">Gallery</p>
-          <h2 className="n3-display mt-4">Photographs</h2>
-        </Rise>
-      </div>
-      <Rise delay={0.12}>
-        <Depth photos={SHOTS} label="Engagement photographs" onOpen={setOpen} />
-      </Rise>
-      {open !== null && <Lightbox index={open} onMove={move} onClose={close} />}
-    </section>
   );
 }
