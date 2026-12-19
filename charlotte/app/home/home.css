@@ -32,6 +32,19 @@ html:has(.nw),
 html:has(.nw) body {
   background-color: #f6f1e6;
 }
+/* iPhone Safari paints the strip behind the clock, and whatever it does not
+   draw the page into, with this background. The page opens on the dark
+   photograph, so while that is in view it is the photograph's dark
+   (site.css, `.n3-edge`, has the whole of it); the page's own paper white
+   comes from `.nw`. Once the opening has scrolled out of sight
+   (`n3-past`, Opening.tsx) it is the paper white again, as at the foot of
+   the page, under Safari's toolbar. */
+@supports (-webkit-touch-callout: none) {
+  html:has(.nw .n3-open):not(.n3-past),
+  html:has(.nw .n3-open):not(.n3-past) body {
+    background-color: #141a13;
+  }
+}
 /* A section a link leads to comes to rest just under the bar. */
 html:has(.nw) {
   scroll-padding-top: calc(4rem + env(safe-area-inset-top));

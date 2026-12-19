@@ -14,9 +14,16 @@ export const OPENING_PHOTO = {
 
 export function OpeningPhoto() {
   return (
-    <picture>
-      <source media={OPENING_PHOTO.tallWhen} srcSet={OPENING_PHOTO.tall} />
-      <img src={OPENING_PHOTO.wide} alt="" decoding="async" fetchPriority="high" />
-    </picture>
+    <>
+      <picture>
+        <source media={OPENING_PHOTO.tallWhen} srcSet={OPENING_PHOTO.tall} />
+        <img src={OPENING_PHOTO.wide} alt="" decoding="async" fetchPriority="high" />
+      </picture>
+      {/* iPhone only (see `.n3-edge` in site.css): the photograph's top and
+          bottom edges fade into the dark Safari paints behind the clock and
+          under its toolbar, so the photograph seems to fill the screen. */}
+      <span aria-hidden className="n3-edge n3-edge-top" />
+      <span aria-hidden className="n3-edge n3-edge-bottom" />
+    </>
   );
 }

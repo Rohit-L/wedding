@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Link } from "react-router";
 
 import { PenSvg, penTimeline } from "~/components/Pen";
@@ -26,8 +27,28 @@ export function Opening({
    * the words go up ahead of it and fade (`.is-moving` in site.css). */
   moving?: boolean;
 }) {
+  // Once the opening has scrolled out of sight the page is marked
+  // (`n3-past` on <html>), and the dark an iPhone paints around the page
+  // while the photograph is in view gives way to the page's own paper white
+  // (home.css): otherwise it would show as a dark band under Safari's
+  // toolbar at the very end of the page.
+  const section = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = section.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const root = document.documentElement;
+    const seen = new IntersectionObserver(([entry]) => {
+      root.classList.toggle("n3-past", !entry.isIntersecting);
+    });
+    seen.observe(el);
+    return () => {
+      seen.disconnect();
+      root.classList.remove("n3-past");
+    };
+  }, []);
+
   return (
-    <section id="top" className={`n3-open ${moving ? "is-moving" : ""}`}>
+    <section ref={section} id="top" className={`n3-open ${moving ? "is-moving" : ""}`}>
       {/* The same photograph, placed the same way, as the sign-in page. */}
       <OpeningPhoto />
       <div className="n3-open-words">

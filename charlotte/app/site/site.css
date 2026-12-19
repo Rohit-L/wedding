@@ -193,6 +193,76 @@ html:has(.n3) body {
   }
 }
 
+/* iPhone Safari (nothing here applies to any other browser), as the couple's
+   other site does it (`.ios-edge` in its app.css). Safari fills what it does
+   not draw the page into with the page's flat background: the strip behind
+   the clock while a page sits at its very top, and the space under its
+   floating toolbar, which reaches about 60px further down than 100lvh. So
+   while a page opens on the photograph that background is the photograph's
+   own dark (the sign-in page's below, the home page's in home.css), and
+   the photograph's top and bottom edges fade into it (`.n3-edge`), so that
+   it reads as the photograph's shadow and not as a bar. On the home page the opening also carries that dark on under the
+   toolbar (`--under`), where the next section's paper white would otherwise
+   show as a band; the photograph itself stays the size and in the place it
+   has on the sign-in page. The rest of the home page has its paper white
+   from `.nw`. */
+.n3-open {
+  --under: 0px;
+}
+.n3-edge {
+  display: none;
+}
+@supports (-webkit-touch-callout: none) {
+  .n3-open {
+    background: #141a13;
+  }
+  .n3-edge-top {
+    position: absolute;
+    inset: 0 0 auto 0;
+    display: block;
+    height: 6rem;
+    background: linear-gradient(#141a13, rgb(20 26 19 / 0));
+    pointer-events: none;
+  }
+  /* A phone held upright, which is where the toolbar floats over the foot
+     of the page. */
+  @media (max-width: 500px) and (max-aspect-ratio: 1/1) {
+    .n3-open:not(.n3-gate) {
+      --under: 84px;
+      height: calc(100lvh + var(--under));
+    }
+    .n3-open > picture > img {
+      bottom: auto;
+      height: calc(100% - var(--under));
+    }
+    .n3-open::after {
+      bottom: var(--under);
+    }
+    /* Short, so that it starts below their feet. */
+    .n3-edge-bottom {
+      position: absolute;
+      inset: auto 0 var(--under) 0;
+      display: block;
+      height: 2.75rem;
+      background: linear-gradient(rgb(20 26 19 / 0), #141a13);
+      pointer-events: none;
+    }
+  }
+}
+/* The foot's shading goes down with the photograph as it falls behind. */
+@keyframes n3-behind-edge {
+  to { translate: 0 25lvh; }
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .n3-open.is-moving > .n3-edge-bottom {
+      animation: n3-behind-edge linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 100lvh;
+    }
+  }
+}
+
 /* The mark at the foot of the home page's opening (Opening.tsx): an arrow
    head pointing down, floating gently, that leads on to the rest of the
    page. It stands at the foot of the screen as it is first seen, which on a
