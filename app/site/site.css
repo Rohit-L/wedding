@@ -246,9 +246,8 @@ html:has(.n3) {
    page. It stands at the foot of the screen as it is first seen, which on a
    phone is above the browser's own bar. It is the arrow head alone, white,
    with a shadow close behind it (as the names have) so that it shows over
-   whatever part of the photograph is behind it. A wide screen has it in the
-   middle, where the bridge's boards are; a screen held upright has the two
-   of them in the middle, so there it is in the corner beside them. */
+   whatever part of the photograph is behind it. It is in the middle of the
+   screen's width, whatever the screen's shape. */
 .n3-open-more {
   position: absolute;
   top: calc(100vh - 4.75rem - env(safe-area-inset-bottom));
@@ -291,13 +290,6 @@ html:has(.n3) {
 @media (hover: hover) {
   .n3-open-more:hover {
     opacity: 0.7;
-  }
-}
-@media (max-aspect-ratio: 1/1) {
-  .n3-open-more {
-    right: 1rem;
-    left: auto;
-    margin-left: 0;
   }
 }
 /* A short upright screen (a small phone): everything a little closer. */
