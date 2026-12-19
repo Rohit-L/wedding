@@ -1,0 +1,818 @@
+/* ──────────────────────────────────────────────────────────────────────────
+   /NEW2: a design to compare with the others. Everything that makes it look
+   the way it does is in this file and in app/new2/Page.tsx (the photograph
+   seen whole is the home page's, site.css). Every rule is scoped to `.hz`.
+
+   The idea: one long ribbon, travelled from left to right. The page never
+   scrolls down. Each chapter is a run of leaves the height of the window:
+   columns of words on a warm paper, and photographs that stand the full
+   height between them. A chapter begins with its name set up its side, like
+   the spine of a book. A fine line along the foot shows how far along the
+   ribbon you are.
+   ────────────────────────────────────────────────────────────────────────── */
+
+@font-face {
+  font-family: "Cormorant HZ";
+  src: url("/fonts/cormorant-garamond-latin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cormorant HZ";
+  src: url("/fonts/cormorant-garamond-italic-latin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+html:has(.hz),
+html:has(.hz) body {
+  background-color: #f5f0e8;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.hz {
+  --paper: #f5f0e8;
+  --sand: #ebe3d5;
+  --ink: #2b211b;
+  --clay: #9a5231;
+  --rule: rgb(43 33 27 / 0.18);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --serif: "Cormorant HZ", "Cormorant Garamond", Georgia, serif;
+  /* The bar above the ribbon, the strip below it, and what is left. */
+  --top: 3.75rem;
+  --foot: 3.25rem;
+  --h: calc(100dvh - var(--top) - var(--foot));
+  /* How far along the ribbon: 0 to 1 (Page.tsx keeps it). */
+  --p: 0;
+
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-rows: var(--top) minmax(0, 1fr) var(--foot);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 300;
+  /* The theme's variables, re-pointed, for the shared RSVP form. */
+  --color-page: 235 227 213;
+  --color-ink: 43 33 27;
+  --color-muted: 43 33 27;
+  --color-accent: 43 33 27;
+  --color-accent-strong: 26 19 15;
+  --color-accent-soft: 222 211 193;
+  --color-border: 178 166 150;
+}
+.hz ::selection {
+  background: var(--ink);
+  color: var(--paper);
+}
+.hz :focus-visible {
+  outline: 1px solid var(--ink);
+  outline-offset: 4px;
+}
+
+/* ── Type ──────────────────────────────────────────────────────────────── */
+.hz-label {
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.24em;
+  line-height: 1.6;
+  text-transform: uppercase;
+  color: var(--clay);
+}
+.hz-display {
+  margin-top: 0.9rem;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(2.1rem, 2.2vw + 2.6vh, 3.5rem);
+  line-height: 1.04;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+.hz-fact {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 1.4rem;
+  line-height: 1.25;
+}
+.hz-body {
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+.hz-small {
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.hz-link {
+  padding-block: 0.4rem;
+  border-bottom: 1px solid currentColor;
+  transition: opacity 0.3s ease;
+}
+@media (hover: hover) {
+  .hz-link:hover {
+    opacity: 0.55;
+  }
+}
+
+/* Arriving: words drift in from the way you are heading (Rise.tsx). */
+.hz .n3-rise {
+  transform: translateX(2.25rem);
+}
+.hz .n3-rise.n3-in {
+  transform: none;
+}
+
+/* ── The bar ───────────────────────────────────────────────────────────── */
+.hz-nav {
+  position: relative;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: env(safe-area-inset-top) clamp(1.25rem, 3vw, 2.5rem) 0;
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule);
+}
+.hz-mark {
+  font-family: var(--serif);
+  font-size: 1.5rem;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  padding: 0.5rem 0;
+}
+.hz-nav-links {
+  display: flex;
+  gap: clamp(1.25rem, 2.6vw, 2.75rem);
+}
+.hz-nav button.hz-label {
+  position: relative;
+  padding: 0.6rem 0;
+  color: var(--ink);
+  opacity: 0.62;
+  transition: opacity 0.3s ease;
+}
+.hz-nav button.hz-label::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0.3rem 0;
+  height: 1px;
+  background: var(--clay);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.6s var(--ease);
+}
+.hz-nav button.hz-label.is-here {
+  opacity: 1;
+}
+.hz-nav button.hz-label.is-here::after {
+  transform: scaleX(1);
+}
+@media (hover: hover) {
+  .hz-nav button.hz-label:hover {
+    opacity: 1;
+  }
+}
+.hz-nav .hz-menu-button {
+  display: none;
+  opacity: 1;
+}
+
+/* The chapters, over the whole window, where the bar has no room for them. */
+.hz-menu {
+  position: fixed;
+  inset: var(--top) 0 0 0;
+  z-index: 25;
+  display: none;
+  align-items: center;
+  padding: 2rem clamp(1.5rem, 8vw, 3rem);
+  background: var(--paper);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.45s ease,
+    visibility 0s 0.45s;
+}
+.hz-menu.is-open {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0.45s ease,
+    visibility 0s;
+}
+.hz-menu nav {
+  display: grid;
+  gap: 0.35rem;
+  width: 100%;
+}
+.hz-menu button {
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  font-family: var(--serif);
+  font-size: 2.1rem;
+  line-height: 1.2;
+}
+.hz-menu button[aria-current="true"] {
+  font-style: italic;
+  color: var(--clay);
+}
+
+/* ── The ribbon ────────────────────────────────────────────────────────── */
+.hz-ribbon {
+  display: flex;
+  min-height: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  outline: none;
+}
+.hz-ribbon::-webkit-scrollbar {
+  display: none;
+}
+.hz-ribbon > * {
+  flex: none;
+  height: 100%;
+}
+.hz-chapter,
+.hz-run {
+  display: flex;
+}
+.hz-chapter > *,
+.hz-run > * {
+  flex: none;
+  height: 100%;
+}
+
+/* A leaf: one column of words, set in the middle of its height. (The auto
+   margins give way when a small window leaves the words no room, and the
+   leaf then scrolls within itself.) */
+.hz-leaf {
+  display: flex;
+  flex-direction: column;
+  width: clamp(19rem, 27vw, 25rem);
+  padding: 2rem clamp(1.75rem, 2.6vw, 3rem);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.hz-leaf::-webkit-scrollbar {
+  display: none;
+}
+.hz-leaf > :first-child {
+  margin-top: auto;
+}
+.hz-leaf > :last-child {
+  margin-bottom: auto;
+}
+.hz-leaf-wide {
+  width: clamp(22rem, 36vw, 34rem);
+  padding-inline: clamp(1.75rem, 4vw, 4.5rem);
+}
+.hz-leaf-title {
+  width: clamp(17rem, 24vw, 23rem);
+}
+/* Only a phone names the chapter at the head of its first leaf. */
+.hz-chapter-head {
+  display: none;
+}
+
+/* The name of a chapter, up its side. */
+.hz-spine {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 5.5rem;
+  border-inline: 1px solid var(--rule);
+}
+.hz-spine span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.75rem;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+/* A photograph the full height of the ribbon. */
+.hz-tall {
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  background: var(--sand);
+}
+.hz-tall img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ── The opening ───────────────────────────────────────────────────────── */
+.hz-open {
+  display: flex;
+}
+.hz-open-photo {
+  flex: none;
+  height: 100%;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  background: var(--sand);
+}
+.hz-open-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: hz-arrive 1.8s var(--ease) both;
+}
+@keyframes hz-arrive {
+  from {
+    opacity: 0;
+    transform: scale(1.05);
+  }
+}
+.hz-open-words {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: clamp(26rem, 52vw, 50rem);
+  /* Never narrower than the names, which stay on one line. */
+  min-width: min-content;
+  padding: 2rem clamp(2rem, 5vw, 5rem);
+  text-align: center;
+}
+.hz-names {
+  font-size: clamp(3.4rem, 4.6vw + 3vh, 7rem);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.hz-open-date {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: clamp(1.25rem, 3.5vh, 2.25rem);
+  font-size: 0.8125rem;
+  animation: hz-fade 1.6s ease 2.6s both;
+}
+.hz-open-welcome {
+  max-width: 30ch;
+  margin-top: clamp(1.5rem, 5vh, 3rem);
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(1.25rem, 1vw + 1.2vh, 1.6rem);
+  line-height: 1.4;
+  text-wrap: balance;
+  animation: hz-fade 1.6s ease 3s both;
+}
+.hz-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: clamp(1.75rem, 6vh, 3.5rem);
+  color: var(--ink);
+  animation: hz-fade 1.6s ease 3.6s both;
+}
+.hz-hint svg {
+  width: 2.25rem;
+  height: 0.7rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  animation: hz-nudge 2.4s ease-in-out 4.6s infinite;
+}
+.hz-hint .when-touch {
+  display: none;
+}
+@keyframes hz-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes hz-nudge {
+  50% {
+    transform: translateX(0.5rem);
+  }
+}
+
+/* ── The evenings ──────────────────────────────────────────────────────── */
+.hz-times {
+  margin-top: 0.75rem;
+}
+.hz-times li {
+  display: grid;
+  gap: 0.2rem;
+  padding-block: 1rem;
+  border-top: 1px solid var(--rule);
+}
+.hz-times li:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+.hz-times .hz-label {
+  color: var(--ink);
+  opacity: 0.7;
+}
+
+/* ── RSVP: the one leaf on a deeper paper, and the one that scrolls down ── */
+.hz-leaf-rsvp {
+  width: min(100vw, 42rem);
+  padding: 3rem clamp(1.5rem, 4vw, 4rem);
+  background: var(--sand);
+}
+
+/* ── Our story: a year to a leaf ───────────────────────────────────────── */
+.hz-year {
+  display: flex;
+  flex-direction: column;
+  width: max(15.5rem, calc(var(--h) * 0.37));
+  padding: calc(var(--h) * 0.1) 0 1rem clamp(1.5rem, 2.2vw, 2.5rem);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.hz-year::-webkit-scrollbar {
+  display: none;
+}
+/* The years step up and down along the ribbon. */
+.hz-year:nth-of-type(even) {
+  padding-top: calc(var(--h) * 0.17);
+}
+.hz-year:last-child {
+  margin-right: clamp(1.5rem, 2.2vw, 2.5rem);
+}
+.hz-year-photo {
+  aspect-ratio: 4 / 5;
+  max-height: calc(var(--h) * 0.46);
+  overflow: hidden;
+  background: var(--sand);
+}
+.hz-year-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.hz-year-figure {
+  margin-top: 1rem;
+  font-family: var(--serif);
+  font-size: 2.1rem;
+  line-height: 1;
+  font-variant-numeric: lining-nums;
+}
+
+/* ── Questions ─────────────────────────────────────────────────────────── */
+.hz-q {
+  border-top: 1px solid var(--rule);
+}
+.hz-q:last-child {
+  border-bottom: 1px solid var(--rule);
+}
+.hz-q button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  width: 100%;
+  padding: 1rem 0;
+  text-align: left;
+}
+.hz-q-mark {
+  position: relative;
+  flex: none;
+  width: 0.8rem;
+  height: 0.8rem;
+}
+.hz-q-mark::before,
+.hz-q-mark::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto 0;
+  height: 1px;
+  background: currentColor;
+  transition: transform 0.5s var(--ease);
+}
+.hz-q-mark::after {
+  transform: rotate(90deg);
+}
+.hz-q.is-open .hz-q-mark::after {
+  transform: none;
+}
+.hz-q-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.6s var(--ease);
+}
+.hz-q.is-open .hz-q-panel {
+  grid-template-rows: 1fr;
+}
+.hz-q-panel > div {
+  overflow: hidden;
+}
+.hz-q-panel p {
+  padding-bottom: 1.1rem;
+}
+
+/* ── Photographs: two rows to the end of the ribbon ────────────────────── */
+.hz-wall {
+  --gap: 0.75rem;
+  --pad: clamp(1.5rem, 5vh, 3rem);
+  --tile: calc((var(--h) - var(--pad) * 2 - var(--gap)) / 2);
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(2, var(--tile));
+  grid-auto-columns: calc(var(--tile) * 2 / 3);
+  gap: var(--gap);
+  align-content: center;
+  padding: 0 clamp(1.5rem, 3vw, 3rem) 0 0.5rem;
+}
+.hz-wall button {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--sand);
+}
+.hz-wall img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1.2s var(--ease);
+}
+@media (hover: hover) {
+  .hz-wall button:hover img {
+    transform: scale(1.04);
+  }
+}
+
+/* ── The strip along the foot: how far along, and the two arrows ───────── */
+.hz-foot {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  padding: 0 clamp(1.25rem, 3vw, 2.5rem) env(safe-area-inset-bottom);
+  background: var(--paper);
+  border-top: 1px solid var(--rule);
+}
+.hz-foot .hz-label {
+  flex: none;
+  min-width: 9rem;
+  color: var(--ink);
+}
+.hz-along {
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+}
+.hz-along i {
+  display: block;
+  height: 100%;
+  background: var(--clay);
+  transform: scaleX(var(--p));
+  transform-origin: left;
+}
+.hz-arrows {
+  flex: none;
+  display: flex;
+  gap: 0.25rem;
+}
+.hz-arrows button {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 2.25rem;
+  transition: opacity 0.3s ease;
+}
+.hz-arrows button:disabled {
+  opacity: 0.25;
+}
+.hz-arrows svg {
+  width: 1.75rem;
+  height: 0.625rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+}
+@media (hover: hover) {
+  .hz-arrows button:not(:disabled):hover {
+    opacity: 0.55;
+  }
+}
+
+/* ── By touch: the ribbon is swiped, and its leaves come to rest ───────── */
+@media (hover: none) {
+  .hz-ribbon {
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+  }
+  .hz-leaf,
+  .hz-tall,
+  .hz-year,
+  .hz-open,
+  .hz-wall li:nth-child(odd) {
+    scroll-snap-align: start;
+  }
+  .hz-hint .when-touch {
+    display: inline;
+  }
+  .hz-hint .when-wheel {
+    display: none;
+  }
+  .hz-arrows {
+    display: none;
+  }
+}
+
+/* ── An upright window (a phone, a tablet held upright): the opening is the
+   photograph above and the names beneath it ─────────────────────────────── */
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .hz-open {
+    flex-direction: column;
+    width: 100vw;
+  }
+  .hz-open-photo {
+    flex: 1 1 0;
+    min-height: 0;
+    width: 100%;
+    height: auto;
+    aspect-ratio: auto;
+  }
+  .hz-open-photo img {
+    object-position: 50% 30%;
+  }
+  .hz-open-words {
+    width: 100%;
+    min-width: 0;
+    padding: 1.5rem 1.5rem 1.25rem;
+  }
+  .hz-names {
+    font-size: clamp(2.6rem, 13vw, 5.25rem);
+    line-height: 1.2;
+  }
+  .hz-open-date {
+    margin-top: 0.75rem;
+  }
+  .hz-open-welcome {
+    margin-top: 1.5rem;
+  }
+  .hz-hint {
+    margin-top: 1.25rem;
+  }
+}
+
+/* ── A phone held upright ──────────────────────────────────────────────── */
+@media (max-width: 760px) {
+  .hz {
+    --top: 3.5rem;
+    --foot: 1.5rem;
+  }
+  .hz-nav-links {
+    display: none;
+  }
+  .hz-nav .hz-menu-button {
+    display: block;
+  }
+  .hz-menu {
+    display: flex;
+  }
+  .hz-foot .hz-label,
+  .hz-arrows {
+    display: none;
+  }
+  .hz-foot {
+    padding-inline: 1.5rem;
+    border-top: 0;
+  }
+
+  .hz-open-welcome {
+    display: none;
+  }
+
+  .hz-spine {
+    display: none;
+  }
+  .hz-chapter-head {
+    display: block;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink);
+  }
+  .hz-leaf,
+  .hz-leaf-wide,
+  .hz-leaf-title {
+    width: 86vw;
+    padding: 1.5rem 1.75rem;
+  }
+  .hz-leaf-title {
+    width: 70vw;
+  }
+  /* A fine line where one leaf ends and the next begins, so the edge of the
+     next one shows at the side of the screen. */
+  .hz-leaf + .hz-leaf {
+    border-left: 1px solid var(--rule);
+  }
+  .hz-leaf-rsvp {
+    width: 100vw;
+    padding: 2.5rem 1.5rem;
+  }
+  .hz-tall {
+    aspect-ratio: auto;
+    width: min(86vw, calc(var(--h) * 2 / 3));
+  }
+  .hz-year {
+    width: 72vw;
+    padding-top: calc(var(--h) * 0.05);
+    padding-left: 1.75rem;
+  }
+  .hz-year:nth-of-type(even) {
+    padding-top: calc(var(--h) * 0.11);
+  }
+  .hz-year:last-child {
+    margin-right: 1.75rem;
+  }
+  .hz-wall {
+    padding-left: 1.75rem;
+    padding-right: 1.75rem;
+  }
+}
+
+/* A window without much height: the years step less, so each still fits. */
+@media (max-height: 700px) {
+  .hz-year {
+    padding-top: calc(var(--h) * 0.04);
+  }
+  .hz-year:nth-of-type(even) {
+    padding-top: calc(var(--h) * 0.09);
+  }
+  .hz-year-photo {
+    max-height: calc(var(--h) * 0.4);
+  }
+}
+
+/* A window with little height (a phone on its side): smaller type, and each
+   year is set with its photograph beside its words. */
+@media (max-height: 560px) {
+  .hz {
+    --top: 3rem;
+    --foot: 1.5rem;
+  }
+  .hz-foot .hz-label,
+  .hz-arrows {
+    display: none;
+  }
+  .hz-foot {
+    border-top: 0;
+  }
+  .hz-leaf {
+    padding-block: 1rem;
+  }
+  .hz-display {
+    font-size: 1.9rem;
+  }
+  .hz-open-welcome {
+    display: none;
+  }
+  .hz-year {
+    flex-direction: row;
+    align-items: center;
+    gap: 1.25rem;
+    width: 30rem;
+    padding-block: 1rem !important;
+  }
+  .hz-year > .n3-rise {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 1.25rem;
+    align-items: center;
+  }
+  .hz-year-photo {
+    grid-row: span 2;
+    height: calc(var(--h) - 2rem);
+    max-height: none;
+  }
+  .hz-year-figure {
+    align-self: end;
+    margin-top: 0;
+  }
+  .hz-year .hz-small {
+    align-self: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hz .n3-rise {
+    transform: none;
+  }
+  .hz-open-photo img,
+  .hz-open-date,
+  .hz-open-welcome,
+  .hz-hint,
+  .hz-hint svg {
+    animation: none;
+  }
+}
