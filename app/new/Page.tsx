@@ -222,9 +222,9 @@ function Evening({ event, field }: { event: WeddingEvent; field: string }) {
   );
 }
 
-/** The colour each evening is set on: the gold of the photograph's leaves
- * for the evening of prayer, the dark of its water for the black-tie one. */
-const FIELDS = ["is-stone", "is-night"];
+/** The colour each evening is set on: a pale sage for the evening of
+ * prayer, the page's deep green for the black-tie one. */
+const FIELDS = ["is-sage", "is-green"];
 
 function Evenings() {
   return (

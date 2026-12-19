@@ -5,10 +5,10 @@
    on the sign-in page), the row of photographs and the photograph seen
    whole. Every rule is scoped to `.nw`.
 
-   The idea: a page of pairs. Its colours are taken from the engagement
-   photographs: the dark green of the water behind the two of them and the
-   gold of the autumn leaves, on a paper white. The two evenings face each
-   other as two panels, one on the gold and one on the dark, and the
+   The idea: a page of pairs. Its colours are greens, on a paper white: the
+   deep green of the water behind the two of them in the engagement
+   photographs, and a pale sage. The two evenings face each other as two
+   panels, one on the sage and one on the deep green, and the
    sections between are set in the middle of the page like a printed
    invitation. /new opens as it was first drawn, as a spread: a photograph
    of the two of them on one side and their names on the other.
@@ -42,8 +42,7 @@ html:has(.nw) {
   --paper: #f6f1e6;
   --ink: #16291f;
   --green: #14342a;
-  --night: #0e1f18;
-  --stone: #d2a45c;
+  --sage: #c9d2bd;
   --rule: rgb(22 41 31 / 0.2);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --pad: clamp(1.25rem, 5vw, 5rem);
@@ -358,13 +357,13 @@ html:has(.nw) {
 .nw-eve {
   padding: clamp(3.5rem, 7vw, 6.5rem) var(--pad);
 }
-.nw-eve.is-stone {
-  background: var(--stone);
+.nw-eve.is-sage {
+  background: var(--sage);
   color: var(--ink);
   --rule: rgb(22 41 31 / 0.28);
 }
-.nw-eve.is-night {
-  background: var(--night);
+.nw-eve.is-green {
+  background: var(--green);
   color: #f3ecdd;
   --rule: rgb(243 236 221 / 0.24);
 }
