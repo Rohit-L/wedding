@@ -202,13 +202,9 @@ html:has(.n3) body {
    own dark (the sign-in page's below, the home page's in home.css), and
    the photograph's top and bottom edges fade into it (`.n3-edge`), so that
    it reads as the photograph's shadow and not as a bar. On the home page the opening also carries that dark on under the
-   toolbar (`--under`), where the next section's paper white would otherwise
-   show as a band; the photograph itself stays the size and in the place it
-   has on the sign-in page. The rest of the home page has its paper white
+   toolbar (further down), where the next section's paper white would
+   otherwise show as a band. The rest of the home page has its paper white
    from `.nw`. */
-.n3-open {
-  --under: 0px;
-}
 .n3-edge {
   display: none;
 }
@@ -224,24 +220,48 @@ html:has(.n3) body {
     background: linear-gradient(#141a13, rgb(20 26 19 / 0));
     pointer-events: none;
   }
-  /* A phone held upright, which is where the toolbar floats over the foot
-     of the page. */
+  /* A phone held upright. The sign-in page's photograph ends where the page
+     does; short, so that it starts below their feet. */
+  @media (max-width: 500px) and (max-aspect-ratio: 1/1) {
+    .n3-gate > .n3-edge-bottom {
+      position: absolute;
+      inset: auto 0 0 0;
+      display: block;
+      height: 2.75rem;
+      background: linear-gradient(rgb(20 26 19 / 0), #141a13);
+      pointer-events: none;
+    }
+  }
+}
+/* The home page, on a phone held upright whose Safari has the floating
+   toolbar (the ones that can also move things by the scroll, which is how
+   they are told apart): the opening is 84px taller than the photograph, and
+   that much dark lies under the toolbar while the page sits at its top. It
+   closes up over the first 84px of scrolling, so that the page's paper
+   white meets the photograph as it does everywhere else. The photograph,
+   its shade and its foot keep their own size and place throughout. */
+@keyframes n3-under-close {
+  to { height: max(100lvh, 34rem); }
+}
+@supports (-webkit-touch-callout: none) and (animation-timeline: scroll()) {
   @media (max-width: 500px) and (max-aspect-ratio: 1/1) {
     .n3-open:not(.n3-gate) {
-      --under: 84px;
-      height: calc(100lvh + var(--under));
+      height: calc(max(100lvh, 34rem) + 84px);
+      animation-name: n3-under-close;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 84px;
     }
-    .n3-open > picture > img {
+    .n3-open:not(.n3-gate) > picture > img,
+    .n3-open:not(.n3-gate)::after {
       bottom: auto;
-      height: calc(100% - var(--under));
+      height: max(100lvh, 34rem);
     }
-    .n3-open::after {
-      bottom: var(--under);
-    }
-    /* Short, so that it starts below their feet. */
-    .n3-edge-bottom {
+    .n3-open:not(.n3-gate) > .n3-edge-bottom {
       position: absolute;
-      inset: auto 0 var(--under) 0;
+      inset: calc(max(100lvh, 34rem) - 2.75rem) 0 auto 0;
       display: block;
       height: 2.75rem;
       background: linear-gradient(rgb(20 26 19 / 0), #141a13);
@@ -256,7 +276,11 @@ html:has(.n3) body {
 @supports (animation-timeline: scroll()) {
   @media (prefers-reduced-motion: no-preference) {
     .n3-open.is-moving > .n3-edge-bottom {
-      animation: n3-behind-edge linear both;
+      animation-name: n3-behind-edge;
+      /* Said outright: Safari does not move it by the scroll without. */
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
       animation-timeline: scroll(root block);
       animation-range: 0px 100lvh;
     }

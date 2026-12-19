@@ -317,11 +317,18 @@ html:has(.nw) {
     display: none;
   }
 }
+/* The couple's monogram (Monogram.tsx), which leads back to the top. It is
+   drawn, so over the photograph its shadow is a filter, as the names' is. */
 .nw-mark {
-  font-family: var(--serif);
-  font-size: 1.4rem;
-  font-weight: 500;
+  display: flex;
+  /* A little taller than the bar's other things, without making the bar
+     taller: it reaches into the bar's own padding. */
+  margin-block: -0.4rem;
+  font-size: 1.5rem;
   line-height: 1;
+}
+.nw-nav.is-clear .nw-mark {
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.45)) drop-shadow(0 2px 12px rgb(0 0 0 / 0.5));
 }
 
 /* ── Sections ──────────────────────────────────────────────────────────── */

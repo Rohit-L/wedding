@@ -46,3 +46,34 @@ export function Monogram({
     </span>
   );
 }
+
+/**
+ * The monogram simply there, not written in: for a small mark that is on
+ * the page all the time (the home page's bar). The same two letters in the
+ * same places, sized by its font size like the written one. It is only a
+ * picture; whatever it sits in says what it is.
+ */
+export function MonogramMark({ className = "" }: { className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={`relative inline-block font-heroInitial font-normal ${className}`}
+      style={{
+        width: `${monogramS.width / 100}em`,
+        height: `${monogramS.height / 100}em`,
+      }}
+    >
+      <svg
+        viewBox={`0 0 ${monogramS.width} ${monogramS.height}`}
+        className="absolute inset-0 h-full w-full overflow-visible"
+        fill="currentColor"
+      >
+        {[...monogramS.text, ...monogramR.text].map(([text, x, y, size]) => (
+          <text key={text} x={x} y={y} fontSize={size}>
+            {text}
+          </text>
+        ))}
+      </svg>
+    </span>
+  );
+}

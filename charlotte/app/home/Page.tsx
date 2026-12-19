@@ -8,6 +8,7 @@ import {
 } from "react";
 import { Link } from "react-router";
 
+import { MonogramMark } from "~/components/Monogram";
 import { RsvpForm } from "~/components/RsvpForm";
 import { events, faqs, rsvpDeadline, story, wedding, type WeddingEvent } from "~/data/wedding";
 import { PLACING } from "~/lib/glide";
@@ -143,7 +144,8 @@ function Nav() {
         className={`nw-nav ${clear && !open ? "is-clear" : ""} ${away && !open ? "is-away" : ""} ${settled ? "" : "is-still"}`}
       >
         <Link to="#top" aria-label="Back to the top" className="nw-mark" onClick={() => setOpen(false)}>
-          S <span className="text-[0.8em]">&amp;</span> R
+          {/* The couple's monogram, as on the sign-in page and the tab. */}
+          <MonogramMark />
         </Link>
         <nav aria-label="Sections" className="nw-nav-links">
           {LINKS.map((link) => (
