@@ -195,22 +195,30 @@ html:has(.n3) {
   from { transform: scale(1.1); }
   to { transform: scale(1); }
 }
-/* Darker where the words are; the two of them are left as they were taken. */
+/* Well darkened where the words are, so white lettering reads against the
+   leaves; the two of them are left as they were taken. */
 .n3-open::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, rgb(10 16 10 / 0.55), rgb(10 16 10 / 0.42) 40%, rgb(10 16 10 / 0) 62%);
+  background: linear-gradient(to bottom, rgb(8 12 8 / 0.74), rgb(8 12 8 / 0.62) 38%, rgb(8 12 8 / 0) 64%);
 }
 .n3-open-words {
   position: relative;
   z-index: 1;
-  text-shadow: 0 1px 18px rgb(0 0 0 / 0.45);
 }
+/* The dates and the city: larger and heavier than the page's other small
+   capitals, with a shadow close behind them. */
 .n3-open-words .n3-label {
-  font-weight: 400;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
   opacity: 1;
+  text-shadow:
+    0 1px 2px rgb(0 0 0 / 0.55),
+    0 2px 18px rgb(0 0 0 / 0.6);
 }
+/* The names are drawn (Pen.tsx), so their shadow is a filter. */
 .n3-names {
   display: flex;
   justify-content: center;
@@ -218,9 +226,10 @@ html:has(.n3) {
   white-space: nowrap;
   font-size: clamp(2.6rem, 12.5vw, 6.5rem);
   line-height: 1.2;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.45)) drop-shadow(0 3px 16px rgb(0 0 0 / 0.5));
 }
 .n3-open-rest {
-  margin-top: 0.75rem;
+  margin-top: 1rem;
   animation: n3-fade 1.8s ease 2.8s both;
 }
 @keyframes n3-fade {
@@ -247,22 +256,22 @@ html:has(.n3) {
     object-position: 50% 100%;
   }
   .n3-open::after {
-    background: linear-gradient(to right, rgb(10 16 10 / 0.62), rgb(10 16 10 / 0.45) 34%, rgb(10 16 10 / 0) 60%);
+    background: linear-gradient(to right, rgb(8 12 8 / 0.8), rgb(8 12 8 / 0.64) 36%, rgb(8 12 8 / 0) 64%);
   }
   .n3-open-words {
     width: 50%;
     padding-inline: 1.25rem;
   }
   .n3-names {
-    font-size: clamp(2.2rem, 5.9vw, 6.75rem);
+    font-size: clamp(2.2rem, 6.2vw, 7rem);
   }
 }
 @media (min-aspect-ratio: 1/1) and (min-width: 1000px) {
   .n3-open-words .n3-label {
-    font-size: 0.8125rem;
+    font-size: 1.0625rem;
   }
   .n3-open-rest {
-    margin-top: 1.25rem;
+    margin-top: 1.5rem;
   }
 }
 
