@@ -1,0 +1,741 @@
+/* ──────────────────────────────────────────────────────────────────────────
+   /NEW5: a design to compare with the others. Everything that makes it look
+   the way it does is in this file and in app/new5/Page.tsx (the row of
+   photographs, the photograph seen whole and the way words arrive are the
+   home page's, site.css). Every rule is scoped to `.mg`.
+
+   The idea: marigold and black tie, one colour for each evening, on a warm
+   white. It opens on a title page in marigold with nothing on it but the
+   names, written by the pen, the date and the city. That page holds still
+   and the rest comes up over it, a photograph first, edge to edge. Section
+   names are large and plain, each over a rule that draws across the page.
+   The two evenings stand side by side, the same parts of each level with
+   each other; the RSVP is on the marigold; Our Story is on black, a list of
+   the years with the chosen year's photograph beside it. One page, read from
+   top to bottom.
+   ────────────────────────────────────────────────────────────────────────── */
+
+@font-face {
+  font-family: "Cormorant MG";
+  src: url("/fonts/cormorant-garamond-latin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Cormorant MG";
+  src: url("/fonts/cormorant-garamond-italic-latin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+html:has(.mg),
+html:has(.mg) body {
+  background-color: #fbf7ee;
+}
+html:has(.mg) {
+  scroll-padding-top: 4.5rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.mg) {
+    scroll-behavior: smooth;
+  }
+}
+
+.mg {
+  --page: #fbf7ee;
+  --gold: #e7a92f;
+  --ink: #1c1815;
+  --soft: rgb(28 24 21 / 0.72);
+  --line: rgb(28 24 21 / 0.18);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --pad: clamp(1.25rem, 5vw, 5rem);
+  --bar: 3.75rem;
+  --serif: "Cormorant MG", "Cormorant Garamond", Georgia, serif;
+  /* What the row of photographs (site.css, `.n3-depth`) takes its
+     surroundings from. */
+  --pale: #efe8d9;
+  --blue: #1c1815;
+
+  background: var(--page);
+  color: var(--ink);
+  font-family: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 300;
+  /* The theme's variables, re-pointed, for the shared RSVP form (which
+     stands on the marigold). */
+  --color-page: 231 169 47;
+  --color-ink: 28 24 21;
+  --color-muted: 28 24 21;
+  --color-accent: 28 24 21;
+  --color-accent-strong: 0 0 0;
+  --color-accent-soft: 219 155 34;
+  --color-border: 150 104 22;
+}
+.mg ::selection {
+  background: var(--ink);
+  color: var(--page);
+}
+.mg :focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 4px;
+}
+
+/* ── Type ──────────────────────────────────────────────────────────────── */
+.mg-label {
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.24em;
+  line-height: 1.6;
+  text-transform: uppercase;
+  color: var(--soft);
+}
+/* A section's name. */
+.mg-heading {
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: clamp(2.75rem, 6.2vw, 5.25rem);
+  line-height: 1;
+  letter-spacing: -0.012em;
+}
+/* An evening's name. */
+.mg-title-2 {
+  margin-top: 0.75rem;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(1.9rem, 2.8vw, 2.6rem);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.mg-fact {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 1.4rem;
+  line-height: 1.25;
+}
+.mg-body {
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+.mg-small {
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.mg-link {
+  padding-block: 0.4rem;
+  border-bottom: 1px solid currentColor;
+  color: var(--ink);
+  transition: opacity 0.3s ease;
+}
+@media (hover: hover) {
+  .mg-link:hover {
+    opacity: 0.55;
+  }
+}
+
+/* Where something else in it does the arriving (a rule, the words), the
+   element itself is simply there. */
+.mg .mg-plain.n3-rise {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── The bar ───────────────────────────────────────────────────────────── */
+.mg-nav {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  height: calc(var(--bar) + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) var(--pad) 0;
+  background: var(--page);
+  border-bottom: 1px solid var(--line);
+  transition:
+    transform 0.6s var(--ease),
+    background-color 0.5s ease,
+    border-color 0.5s ease;
+}
+/* Over the title page it is only its words. */
+.mg-nav.is-top {
+  background-color: transparent;
+  border-bottom-color: transparent;
+}
+.mg-nav.is-away {
+  transform: translateY(-100%);
+}
+.mg-mark {
+  font-family: var(--serif);
+  font-size: 1.5rem;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  padding: 0.5rem 0;
+}
+.mg-nav-links {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.25rem, 2.6vw, 2.75rem);
+}
+.mg-nav .mg-label {
+  padding: 0.6rem 0;
+  color: var(--ink);
+  transition: opacity 0.3s ease;
+}
+.mg-nav .mg-nav-rsvp {
+  padding: 0.55rem 1.25rem;
+  border: 1px solid var(--ink);
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
+}
+@media (hover: hover) {
+  .mg-nav-links a.mg-label:hover {
+    opacity: 0.55;
+  }
+  .mg-nav .mg-nav-rsvp:hover {
+    opacity: 1;
+    background: var(--ink);
+    color: var(--page);
+  }
+}
+.mg-nav .mg-menu-button {
+  display: none;
+}
+
+/* The sections, over the whole window, where the bar has no room for them. */
+.mg-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  display: none;
+  align-items: center;
+  padding: calc(var(--bar) + 2rem) var(--pad) 2rem;
+  background: var(--page);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.45s ease,
+    visibility 0s 0.45s;
+}
+.mg-menu.is-open {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0.45s ease,
+    visibility 0s;
+}
+.mg-menu nav {
+  display: grid;
+  width: 100%;
+}
+.mg-menu a {
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--serif);
+  font-size: 2.2rem;
+  line-height: 1.2;
+}
+
+/* ── The title page ────────────────────────────────────────────────────────
+   One screen of marigold. It stays where it is, and the rest of the page
+   (`.mg-rest`) comes up over it. */
+.mg-title {
+  position: sticky;
+  top: 0;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  height: 100svh;
+  padding: calc(var(--bar) + env(safe-area-inset-top)) var(--pad) var(--bar);
+  background: var(--gold);
+  text-align: center;
+}
+.mg-title-line {
+  color: var(--ink);
+  font-size: 0.8125rem;
+  animation: mg-fade 1.6s ease 1.5s both;
+}
+.mg-names {
+  margin-block: 0.12em;
+  font-size: clamp(2.4rem, min(13vw, 24vh), 10.5rem);
+  line-height: 1.35;
+  white-space: nowrap;
+}
+@keyframes mg-fade {
+  from {
+    opacity: 0;
+  }
+}
+.mg-rest {
+  position: relative;
+  z-index: 1;
+  background: var(--page);
+}
+
+/* ── The first photograph: edge to edge, and no taller than the window ──── */
+.mg-first {
+  height: min(100vh, 66.667vw);
+  height: min(100svh, 66.667vw);
+  overflow: hidden;
+  background: var(--pale);
+}
+.mg-first img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* On a wide, short window its foot is kept: the two of them stand low. */
+  object-position: 50% 78%;
+}
+
+/* ── A section ─────────────────────────────────────────────────────────── */
+.mg-section {
+  padding: clamp(4.5rem, 9vw, 8.5rem) var(--pad);
+}
+.mg-wrap {
+  max-width: 78rem;
+  margin-inline: auto;
+}
+/* Its name, a few words at the other end of the line, and a rule under
+   both that draws across when they come into view (Rise.tsx marks the
+   header `n3-in`). */
+.mg-head {
+  margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
+}
+.mg-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  opacity: 0;
+  transform: translateY(1.5rem);
+  transition:
+    opacity 1s ease,
+    transform 1.2s var(--ease);
+}
+.mg-rule {
+  display: block;
+  height: 1px;
+  margin-top: clamp(1rem, 2vw, 1.75rem);
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 1.8s var(--ease) 0.15s;
+}
+.mg-head.n3-in .mg-head-row {
+  opacity: 1;
+  transform: none;
+}
+.mg-head.n3-in .mg-rule {
+  transform: none;
+}
+
+/* ── The welcome: each word comes up from under its own line ────────────── */
+.mg-welcome {
+  padding-bottom: clamp(1rem, 3vw, 3rem);
+}
+.mg-statement {
+  max-width: 21em;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(1.65rem, 3.3vw, 3.1rem);
+  line-height: 1.25;
+}
+.mg-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  /* Room for the tails of the letters, which the line would cut. */
+  padding-bottom: 0.16em;
+  margin-bottom: -0.16em;
+}
+.mg-word > span {
+  display: inline-block;
+  transform: translateY(115%);
+  transition: transform 1.1s var(--ease) calc(var(--i) * 28ms);
+}
+.mg-statement.n3-in .mg-word > span {
+  transform: none;
+}
+
+/* ── The evenings: two columns and a rule between them ─────────────────────
+   Each evening's four parts (its name, its times, where, what to wear) are
+   rows shared by both columns, so the same part of each is level with the
+   other's. */
+.mg-evenings {
+  --label: 11rem;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(3rem, 8vw, 8rem);
+}
+.mg-evenings::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: var(--ink);
+  opacity: 0.35;
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 2.4s var(--ease) 0.2s;
+}
+.mg-evenings.n3-in::before {
+  transform: none;
+}
+.mg-evening {
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  scroll-margin-top: 5rem;
+}
+.mg-evening > :first-child {
+  padding-bottom: 2.25rem;
+}
+.mg-evening > :first-child .mg-body {
+  max-width: 38ch;
+}
+.mg-times li,
+.mg-part {
+  display: grid;
+  grid-template-columns: var(--label) minmax(0, 1fr);
+  column-gap: 1rem;
+  align-items: baseline;
+  /* Where one evening's part is taller, the other's stays at its top. */
+  align-content: start;
+  border-top: 1px solid var(--line);
+}
+.mg-times li {
+  padding-block: 0.95rem;
+}
+.mg-part {
+  padding-block: 1.35rem;
+}
+
+/* ── RSVP, on the marigold ─────────────────────────────────────────────── */
+.mg-gold {
+  background: var(--gold);
+}
+.mg-gold .mg-label {
+  color: var(--ink);
+}
+.mg-rsvp {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: start;
+}
+.mg-rsvp > :last-child {
+  width: 100%;
+  max-width: 44rem;
+  justify-self: end;
+}
+
+/* ── Our story, on black: the years in a list, the chosen one's photograph
+   beside it, and its words beside that ─────────────────────────────────── */
+.mg-night {
+  --soft: rgb(251 247 238 / 0.74);
+  --line: rgb(251 247 238 / 0.2);
+  background: var(--ink);
+  color: var(--page);
+}
+.mg-night .mg-rule {
+  opacity: 0.6;
+}
+.mg-story {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 5fr) minmax(0, 4fr);
+  gap: clamp(1.5rem, 4vw, 4.5rem);
+  align-items: start;
+}
+/* The list. One short line stands before the chosen year, and travels to
+   the next one chosen (`--at` is which). */
+.mg-years {
+  --row: 2.85rem;
+  position: relative;
+  padding-left: 3rem;
+}
+.mg-years::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: calc(var(--row) / 2);
+  width: 2rem;
+  height: 1px;
+  background: var(--gold);
+  transform: translateY(calc(var(--at) * var(--row)));
+  transition: transform 0.9s var(--ease);
+}
+.mg-years button {
+  display: block;
+  height: var(--row);
+  font-family: var(--serif);
+  font-size: 1.9rem;
+  line-height: var(--row);
+  font-variant-numeric: lining-nums;
+  color: var(--page);
+  opacity: 0.4;
+  transition:
+    opacity 0.4s ease,
+    color 0.4s ease;
+}
+.mg-years button[aria-current] {
+  color: var(--gold);
+  opacity: 1;
+}
+@media (hover: hover) {
+  .mg-years button:hover {
+    opacity: 1;
+  }
+}
+/* The photographs: the chosen year's comes in over the one before it. The
+   frame is always 4:5, the shape each year's crop was chosen for, and never
+   taller than the window. */
+.mg-story-photos {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 30rem, max(14rem, (100vh - 8rem) * 0.8));
+  width: min(100%, 30rem, max(14rem, (100svh - 8rem) * 0.8));
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #2a2521;
+  touch-action: pan-y;
+}
+.mg-story-photos img {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  /* It stays until the next has come in over it. */
+  transition: opacity 0s linear 0.9s;
+}
+.mg-story-photos img.is-on {
+  z-index: 2;
+  opacity: 1;
+  transition: opacity 0.9s ease;
+}
+/* The year: each figure is a column of 0 to 9 that rolls to its place. */
+.mg-roll {
+  display: flex;
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: clamp(4.5rem, 8vw, 7.5rem);
+  line-height: 1;
+  font-variant-numeric: lining-nums;
+  color: var(--gold);
+}
+.mg-roll > span {
+  display: block;
+  width: 0.5em;
+  height: 1em;
+  overflow: hidden;
+  text-align: center;
+}
+.mg-roll > span > span {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--digit) * -10%));
+  transition: transform 1s var(--ease);
+}
+.mg-roll > span > span > span {
+  display: block;
+  height: 1em;
+}
+.mg-steps {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin-top: 1.25rem;
+}
+.mg-steps .mg-label {
+  color: var(--page);
+}
+.mg-steps button {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid currentColor;
+  transition: opacity 0.3s ease;
+}
+.mg-steps button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+@media (hover: hover) {
+  .mg-steps button:not(:disabled):hover {
+    opacity: 0.55;
+  }
+}
+/* The year's words come up afresh each time. */
+.mg-story-caption {
+  margin-top: 1.75rem;
+  color: var(--soft);
+  animation: mg-caption 0.8s var(--ease) both;
+}
+@keyframes mg-caption {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+/* ── Photographs: the home page's row, which runs the window's width ────── */
+.mg-photos {
+  padding-bottom: clamp(1rem, 3vw, 3rem);
+  overflow: hidden;
+}
+.mg-photos .mg-head {
+  margin-bottom: 0;
+}
+
+/* ── Questions: all of them open, side by side ─────────────────────────── */
+.mg-faqs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: clamp(2rem, 4vw, 4rem);
+}
+.mg-faqs-more {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+/* ── An upright window: the first photograph is taller, to keep the two of
+   them a good size ─────────────────────────────────────────────────────── */
+@media (max-aspect-ratio: 1/1) {
+  .mg-first {
+    height: 125vw;
+  }
+  .mg-first img {
+    object-position: 53% 50%;
+  }
+}
+
+/* ── Columns too narrow for a label beside its words: it goes above ─────── */
+@media (max-width: 1000px) {
+  .mg-times li,
+  .mg-part {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0.3rem;
+  }
+}
+
+/* ── No room for three columns in Our Story: the year and its steps, the
+   photograph, then the words; the list of years is left out ────────────── */
+@media (max-width: 900px) {
+  .mg-story {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .mg-years {
+    display: none;
+  }
+  .mg-story-words {
+    display: contents;
+  }
+  .mg-roll {
+    order: 1;
+    font-size: clamp(4.5rem, 22vw, 6rem);
+  }
+  .mg-steps {
+    order: 2;
+    margin-top: 0.75rem;
+  }
+  .mg-story-photos {
+    order: 3;
+    justify-self: start;
+    width: min(100%, 30rem, max(14rem, (100vh - 6rem) * 0.8));
+    width: min(100%, 30rem, max(14rem, (100svh - 6rem) * 0.8));
+    margin-top: 1.75rem;
+  }
+  .mg-story-caption {
+    order: 4;
+    max-width: 34rem;
+    /* Room for the longest year (four lines), so the page below does not
+       move. */
+    min-height: 6.9em;
+    margin-top: 1.5rem;
+  }
+}
+
+/* ── A phone ───────────────────────────────────────────────────────────── */
+@media (max-width: 760px) {
+  .mg {
+    --bar: 3.5rem;
+  }
+  .mg-nav-links {
+    display: none;
+  }
+  .mg-nav .mg-menu-button {
+    display: block;
+  }
+  .mg-menu {
+    display: flex;
+  }
+
+  /* One evening under the other, a rule between them. */
+  .mg-evenings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mg-evenings::before {
+    display: none;
+  }
+  .mg-evening {
+    display: block;
+  }
+  .mg-evening + .mg-evening {
+    margin-top: 3.5rem;
+    padding-top: 3.5rem;
+    border-top: 1px solid var(--ink);
+  }
+
+  .mg-rsvp {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+  }
+
+}
+
+/* A small phone: the longest year takes five lines. */
+@media (max-width: 360px) {
+  .mg-story-caption {
+    min-height: 8.6em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mg-title-line,
+  .mg-story-caption {
+    animation: none;
+  }
+  .mg-head-row,
+  .mg-rule,
+  .mg-word > span,
+  .mg-evenings::before {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .mg-evenings::before {
+    opacity: 0.35;
+  }
+  .mg-night .mg-rule {
+    opacity: 0.6;
+  }
+  .mg-years::before,
+  .mg-roll > span > span,
+  .mg-story-photos img,
+  .mg-story-photos img.is-on {
+    transition: none;
+  }
+}

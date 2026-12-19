@@ -13,9 +13,10 @@ The page itself is in [`app/site`](app/site) (`Page.tsx`, `site.css`). A
 second design of the same content, to compare with it, is at `/new`
 ([`app/new`](app/new)), a third at `/new2` ([`app/new2`](app/new2)), which
 is travelled from left to right instead of down the page, a fourth at
-`/new3` ([`app/new3`](app/new3)), a white page with black lettering, and a
+`/new3` ([`app/new3`](app/new3)), a white page with black lettering, a
 fifth at `/new4` ([`app/new4`](app/new4)), blush and wine with more of it
-moving. Its
+moving, and a sixth at `/new5` ([`app/new5`](app/new5)), marigold and black,
+opening on a title page that the rest comes up over. Its
 photographs are the engagement photos in `public/images/engagement`.
 
 ## Still to set
