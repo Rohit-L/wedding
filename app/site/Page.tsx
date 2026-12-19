@@ -1,16 +1,11 @@
-import {
-  createElement,
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-} from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 
 import { PenSvg, penTimeline } from "~/components/Pen";
 import { RsvpForm } from "~/components/RsvpForm";
+import { Gallery } from "~/site/Gallery";
 import { OpeningPhoto } from "~/site/OpeningPhoto";
+import { Rise } from "~/site/Rise";
 import { heroPen } from "~/data/heroPen";
 import {
   couple,
@@ -31,44 +26,6 @@ const mapOf = (query: string) =>
 /** "April 30, 2027" as "April 30". */
 const withoutYear = (date: string) => date.replace(/,\s*\d{4}$/, "");
 
-/** Marks its element `n3-in` the first time it comes into view. */
-function Rise({
-  as = "div",
-  className = "",
-  delay,
-  children,
-}: {
-  as?: string;
-  className?: string;
-  delay?: number;
-  children?: ReactNode;
-}) {
-  const ref = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        el.classList.add("n3-in");
-        observer.disconnect();
-      },
-      { threshold: 0.08, rootMargin: "0px 0px -5% 0px" },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-  return createElement(
-    as,
-    {
-      ref,
-      className: `n3-rise ${className}`,
-      style: delay ? ({ "--d": `${delay}s` } as CSSProperties) : undefined,
-    },
-    children,
-  );
-}
-
 /* ── The bar ────────────────────────────────────────────────────────────── */
 
 function Nav() {
@@ -76,6 +33,7 @@ function Nav() {
     { to: "#events", label: "The Weekend" },
     { to: "#logistics", label: "Getting There" },
     { to: "#our-story", label: "Our Story" },
+    { to: "#photos", label: "Photographs" },
     { to: "#faq", label: "Questions" },
   ];
   // Away on the way down the page, back on the way up, always there at the top.
@@ -395,6 +353,7 @@ export function Page() {
         <Logistics />
         <Rsvp />
         <Story />
+        <Gallery />
         <Questions />
       </main>
     </div>

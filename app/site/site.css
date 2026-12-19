@@ -452,6 +452,157 @@ html:has(.n3-gate) body {
   }
 }
 
+/* ── The engagement photographs: a row passing by (Gallery.tsx) ────────────
+   Upright photographs in a row, every one facing the front: the one in the
+   middle stands forward and the rest stand back, smaller and a little
+   shaded. The row passes slowly by itself and can be taken hold of. It runs
+   the full width of the window, its ends going into the page's white. */
+.n3-depth {
+  --cw: 56vw;
+  --depth: 620;
+  position: relative;
+  height: calc(var(--cw) * 1.5 + 4.5rem);
+  margin-top: clamp(1.75rem, 3.5vw, 3rem);
+  margin-inline: calc(var(--pad) * -1);
+  overflow: hidden;
+  /* Depth in Gallery.tsx takes the eye to be this far away. */
+  perspective: 1500px;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.n3-depth:active {
+  cursor: grabbing;
+}
+/* The world itself takes no clicks: it stands in front of the photographs
+   that are set back, and would take theirs. */
+.n3-depth-world {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+  pointer-events: none;
+}
+.n3-depth-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: block;
+  width: var(--cw);
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  background: var(--pale);
+  cursor: inherit;
+  pointer-events: auto;
+  transform: translate(-50%, -50%);
+  will-change: transform;
+}
+/* Until they have been placed, only the first photograph is there. */
+.n3-depth-card:not(:first-child) {
+  opacity: 0;
+}
+.n3-depth-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.n3-depth-card:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+/* Those standing back are in a little shade. */
+.n3-depth-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--page);
+  opacity: var(--dim, 0);
+}
+.n3-depth::before,
+.n3-depth::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  width: 7vw;
+  pointer-events: none;
+}
+.n3-depth::before {
+  left: 0;
+  background: linear-gradient(to right, var(--page), transparent);
+}
+.n3-depth::after {
+  right: 0;
+  background: linear-gradient(to left, var(--page), transparent);
+}
+@media (min-width: 768px) {
+  .n3-depth {
+    --cw: clamp(15rem, 22vw, 23rem);
+    --depth: 760;
+  }
+}
+
+/* One of them seen whole, over the page: its number and Close above it,
+   Previous and Next below. */
+.n3-light {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: #0b0b0b;
+  color: #fff;
+  touch-action: none;
+  animation: n3-fade 0.4s var(--ease) both;
+}
+.n3-light-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: calc(env(safe-area-inset-top) + 1.1rem) clamp(1.25rem, 3vw, 2.5rem) 1.1rem;
+}
+.n3-light-bar:last-child {
+  padding: 1.1rem clamp(1.25rem, 3vw, 2.5rem) calc(env(safe-area-inset-bottom) + 1.1rem);
+}
+.n3-light .n3-label {
+  font-size: 0.75rem;
+  font-weight: 400;
+  opacity: 1;
+  color: rgb(255 255 255 / 0.88);
+}
+.n3-light button.n3-label {
+  padding: 0.5rem 0;
+  transition: opacity 0.3s ease;
+}
+@media (hover: hover) {
+  .n3-light button.n3-label:hover {
+    opacity: 0.55;
+  }
+}
+.n3-light :focus-visible {
+  outline: 1px solid #fff;
+  outline-offset: 4px;
+}
+.n3-light-stage {
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: clamp(0px, 3vw, 2.5rem);
+}
+.n3-light-stage img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  animation: n3-fade 0.5s var(--ease) both;
+}
+
 /* ── Questions ─────────────────────────────────────────────────────────── */
 .n3-q {
   border-top: 1px solid var(--line);
@@ -483,7 +634,9 @@ html:has(.n3-gate) body {
     transition: none;
   }
   .n3-open > picture > img,
-  .n3-open-rest {
+  .n3-open-rest,
+  .n3-light,
+  .n3-light-stage img {
     animation: none;
   }
 }

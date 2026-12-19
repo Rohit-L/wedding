@@ -1,0 +1,530 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+
+import { Rise } from "~/site/Rise";
+
+/* The engagement photographs: a row of them passing slowly by, any of which
+   opens whole (site.css, `.n3-depth` and `.n3-light`). The files are in
+   public/images/engagement: `014.webp` is the photograph and `014-s.webp` a
+   small copy of it for the row. */
+
+const SHOOT = "/images/engagement";
+const PARK = "Central Park, New York";
+const CITY = "New York";
+
+type Photo = {
+  src: string;
+  /** A small copy, for the row. */
+  small: string;
+  alt: string;
+  /** Where it was taken, shown under it when it is open. */
+  caption: string;
+  /** What to keep in view when it is cut to the row's upright shape. */
+  at?: string;
+};
+
+/** One of the photographs, by the number of its file. */
+function shot(n: string, alt: string, more: Partial<Photo> = {}): Photo {
+  return { src: `${SHOOT}/${n}.webp`, small: `${SHOOT}/${n}-s.webp`, alt, caption: PARK, ...more };
+}
+
+/** In the order of the morning's walk. */
+const SHOTS: Photo[] = [
+  shot("014", "Walking hand in hand under the elms of the Mall"),
+  shot("003", "Sophia's hand on Rohit's cheek, on a park bench"),
+  shot("016", "A kiss above Bethesda Terrace, between its stone piers", { at: "49% 50%" }),
+  shot("020", "Walking down towards the arches of the terrace"),
+  shot("023", "The two of them on the terrace steps, seen through an arch of the arcade"),
+  shot("027", "A kiss in the archway, in silhouette"),
+  shot("030", "Standing together before the painted tiles of the arcade"),
+  shot("038", "Walking through the arcade, hand in hand"),
+  shot("037", "The same walk, blurred with movement"),
+  shot("051", "Coming down the great stair of the terrace under autumn trees", { at: "57% 50%" }),
+  shot("061", "Sophia sitting on the balustrade, Rohit standing close"),
+  shot("062", "Across the terrace with the sun coming through the trees"),
+  shot("066", "Sophia looks back, smiling, as they walk hand in hand across Bethesda Terrace", {
+    at: "42% 62%",
+  }),
+  shot("069", "Seen from above, walking over the brick of the terrace"),
+  shot("073", "On a path under yellow leaves"),
+  shot("077", "Rohit's arms around Sophia beside the lake", { at: "50% 30%" }),
+  shot("080", "On Bow Bridge, framed by leaves", { at: "50% 50%" }),
+  shot("082", "The two of them leaning on the rail of Bow Bridge"),
+  shot("093", "Sophia on Bow Bridge in the morning sun"),
+  shot("043", "Rohit, laughing, against a stone pier"),
+  shot("103", "Rohit lifting Sophia by the lake, in silhouette against the water"),
+  shot("105", "The two of them in silhouette by the lake, the towers of the San Remo above the trees"),
+  shot("114", "Walking the path beside the lake, Bow Bridge behind them", { at: "66% 50%" }),
+  shot("121", "Crossing the avenue hand in hand", { caption: CITY }),
+  shot("126", "Walking down the middle of an empty avenue", { caption: CITY }),
+  shot("136", "Sitting on the steps of a brownstone, smiling", { caption: CITY }),
+  shot("146", "An embrace on the steps, the street beyond", { at: "45% 50%", caption: CITY }),
+  shot("151", "Rohit lifting Sophia on the steps of a brownstone", { caption: CITY }),
+];
+
+/* ── A photograph seen whole ────────────────────────────────────────────── */
+
+function Lightbox({
+  index,
+  onMove,
+  onClose,
+}: {
+  index: number;
+  onMove: (by: number) => void;
+  onClose: () => void;
+}) {
+  const photo = SHOTS[index];
+  const close = useRef<HTMLButtonElement>(null);
+  const press = useRef<{ x: number; y: number } | null>(null);
+  const swiped = useRef(0);
+
+  // While it is open the page behind can't scroll, and the photograph that
+  // was chosen gets the keyboard back when it closes.
+  useEffect(() => {
+    const before = document.activeElement as HTMLElement | null;
+    close.current?.focus();
+    const root = document.documentElement;
+    const was = root.style.overflow;
+    const paper = root.style.backgroundColor;
+    root.style.overflow = "hidden";
+    // A phone browser paints the strips round the page in this colour.
+    root.style.backgroundColor = "#0b0b0b";
+    return () => {
+      root.style.overflow = was;
+      root.style.backgroundColor = paper;
+      before?.focus?.({ preventScroll: true });
+    };
+  }, []);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+      else if (e.key === "ArrowRight") onMove(1);
+      else if (e.key === "ArrowLeft") onMove(-1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose, onMove]);
+
+  return (
+    <div
+      className="n3-light"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Photograph ${index + 1} of ${SHOTS.length}`}
+      onPointerDown={(e) => {
+        press.current = { x: e.clientX, y: e.clientY };
+      }}
+      onPointerUp={(e) => {
+        const from = press.current;
+        press.current = null;
+        if (!from) return;
+        const dx = e.clientX - from.x;
+        const dy = e.clientY - from.y;
+        // Sideways for the next or the one before; down to put it away.
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          swiped.current = Date.now();
+          onMove(dx < 0 ? 1 : -1);
+        } else if (dy > 90 && dy > Math.abs(dx) * 1.5) {
+          swiped.current = Date.now();
+          onClose();
+        }
+      }}
+    >
+      <div className="n3-light-bar">
+        <p className="n3-label [font-variant-numeric:lining-nums]">
+          {index + 1} / {SHOTS.length}
+        </p>
+        <button ref={close} type="button" className="n3-label" onClick={onClose}>
+          Close
+        </button>
+      </div>
+      <div
+        className="n3-light-stage"
+        onClick={(e) => {
+          // Beside the photograph, not on it, and not at the end of a swipe.
+          if (e.target === e.currentTarget && Date.now() - swiped.current > 400) onClose();
+        }}
+      >
+        <img key={photo.src} src={photo.src} alt={photo.alt} draggable={false} />
+      </div>
+      <div className="n3-light-bar">
+        <button type="button" className="n3-label" onClick={() => onMove(-1)}>
+          Previous
+        </button>
+        <p className="n3-label hidden sm:block">{photo.caption}</p>
+        <button type="button" className="n3-label" onClick={() => onMove(1)}>
+          Next
+        </button>
+      </div>
+    </div>
+  );
+}
+
+const clamp = (n: number, low: number, high: number) => Math.min(high, Math.max(low, n));
+const still = () =>
+  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ── The row ────────────────────────────────────────────────────────────── */
+
+/** The photographs near one, round a ring of them, to be fetched with it. */
+function nearby(index: number, count: number, reach: number) {
+  const found: number[] = [];
+  for (let by = -reach; by <= reach; by++) {
+    const i = (((index + by) % count) + count) % count;
+    if (!found.includes(i)) found.push(i);
+  }
+  return found;
+}
+
+/**
+ * Photographs in a row, every one facing the front. The one in the middle
+ * stands forward; those either side stand well back, so they are seen
+ * smaller, with a clear space between each and the next. The row is moved by
+ * taking hold of it: it follows the hand, and comes to rest on a photograph
+ * (the arrow keys and a sideways scroll move it too),
+ * each photograph stepping forward as it reaches the middle and back as it
+ * leaves. The whole row turns a little towards the pointer (or, with no
+ * pointer, sways very slowly), which is what shows how far apart in depth
+ * the photographs are. When it first comes into view they arrive from
+ * further back. Choosing a photograph at the side brings it to the middle;
+ * choosing the one in the middle opens it whole.
+ *
+ * With `drift` it does not rest: it keeps passing slowly by itself, waits
+ * while it is pointed at, and any photograph chosen opens whole.
+ */
+function Depth({
+  photos,
+  label,
+  onOpen,
+}: {
+  photos: Photo[];
+  label: string;
+  /** A photograph was chosen, to be seen whole. */
+  onOpen: (index: number) => void;
+}) {
+  // As /new7 of the couple's other site has its engagement photographs:
+  // upright ones, passing slowly by themselves.
+  const tall = true;
+  const drift = true;
+  const box = useRef<HTMLDivElement>(null);
+  const world = useRef<HTMLDivElement>(null);
+  const move = useRef<{ by: (n: number) => void; to: (i: number) => void } | null>(null);
+  // When it was last dragged, so that letting go is not taken for a choice.
+  const dragged = useRef(0);
+  const count = photos.length;
+  const reach = tall ? 4 : 2;
+  const [front, setFront] = useState(0);
+  // The photographs fetched so far: those near the front.
+  const [fetched, setFetched] = useState<number[]>(() => nearby(0, count, reach));
+  useEffect(() => {
+    setFetched((now) => {
+      const more = nearby(front, count, reach).filter((i) => !now.includes(i));
+      return more.length ? [...now, ...more] : now;
+    });
+  }, [front, count, reach]);
+
+  useEffect(() => {
+    const el = box.current;
+    const scene = world.current;
+    if (!el || !scene) return;
+    const cards = [...scene.querySelectorAll<HTMLElement>(".n3-depth-card")];
+    const quiet = still();
+    const pointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const half = count / 2;
+    const EYE = 1500; // how far in front of the row the eye is (new7.css)
+    let pos = 0; // which photograph is in the middle, fractions and all
+    let goal: number | null = drift ? null : 0; // where it is coming to rest
+    let speed = 0; // photographs a second, when it is coasting
+    let come = quiet ? 1 : 0; // 0: not yet arrived, 1: in place
+    let opened = quiet;
+    let inView = false;
+    let over = false;
+    let frame = 0;
+    let last = 0;
+    let shown = 0;
+    let idle = 0;
+    let width = 600; // of a photograph
+    let stage = 1200; // of the row
+    let depth = 1200; // how far back the ones at the side stand
+    let pitch = 600; // pixels of drag to the next photograph
+    // How far across the window a photograph is, for every twentieth of a
+    // place from the middle.
+    let across: number[] = [0, 1];
+    let rx = 0;
+    let ry = 0;
+    let gx = 0;
+    let gy = 0;
+    let hold: { x: number; pos: number; lastX: number; at: number; moved: number } | null = null;
+
+    /** A number of places, brought to between half the row behind and half
+     * ahead (the row has no end: the last photograph is followed by the first). */
+    const round = (k: number) => ((((k + half) % count) + count) % count) - half;
+    /** How far back a photograph stands, so many places from the middle:
+     * nothing in the middle, nearly all the way by the next place, and
+     * hardly further after that, so the rest of the row is level. */
+    const back = (away: number) => (depth * away * away) / (away * away + 0.55);
+    /** How large that makes it look. */
+    const size = (away: number) => EYE / (EYE + back(away));
+    const acrossAt = (away: number) => {
+      const n = Math.min(across.length - 1.001, away * 20);
+      const i = Math.floor(n);
+      return across[i] + (across[i + 1] - across[i]) * (n - i);
+    };
+    const measure = () => {
+      width = cards[0]?.offsetWidth || 1;
+      stage = el.offsetWidth || 1;
+      depth = parseFloat(getComputedStyle(el).getPropertyValue("--depth")) || 1200;
+      // Each photograph takes up its width as seen, and a space after it.
+      const gap = Math.max(16, width * 0.055);
+      across = [0];
+      for (let n = 1; n <= (half + 1.5) * 20; n++) {
+        across.push(across[n - 1] + (width * size((n - 0.5) / 20) + gap) / 20);
+      }
+      pitch = acrossAt(1);
+    };
+    const draw = () => {
+      const arrived = 1 - Math.pow(1 - come, 3);
+      cards.forEach((card, i) => {
+        const k = round(i - pos);
+        const away = Math.abs(k);
+        const scale = size(away);
+        const seenAt = acrossAt(away);
+        // Gone once it is off the side of the window, and where the row joins.
+        const off = seenAt - (width * scale) / 2 > stage / 2 + 40;
+        const seen = off ? 0 : clamp((half - away) / 0.5, 0, 1) * (away < 0.5 ? 1 : arrived);
+        // Until it has arrived, a little nearer the middle and further back.
+        const x = (Math.sign(k) * seenAt * (0.84 + 0.16 * arrived)) / scale;
+        const z = -back(away) - (1 - arrived) * 520 * Math.min(1, away);
+        card.style.transform = `translate(-50%, -50%) translate3d(${x.toFixed(1)}px, 0, ${z.toFixed(1)}px)`;
+        card.style.opacity = seen.toFixed(3);
+        card.style.visibility = seen === 0 ? "hidden" : "visible";
+        card.style.setProperty("--dim", (Math.min(1, away) * 0.3 + clamp(away - 1, 0, 1) * 0.14).toFixed(3));
+      });
+      const now = ((Math.round(pos) % count) + count) % count;
+      if (now !== shown) {
+        shown = now;
+        setFront(now);
+      }
+    };
+    const tick = (now: number) => {
+      frame = 0;
+      // By the clock, not by the frame, so it is the same on any screen.
+      const passed = Math.min(80, now - (last || now - 16));
+      last = now;
+      if (opened && come < 1) come = Math.min(1, come + passed / 1800);
+      if (!hold) {
+        if (goal !== null) {
+          pos += (goal - pos) * (1 - Math.exp(-passed / 230));
+          if (Math.abs(goal - pos) < 0.001) pos = goal;
+        } else if (drift) {
+          // Back towards its own slow pace (or to rest, while pointed at).
+          const want = over || quiet ? 0 : 0.085;
+          speed += (want - speed) * Math.min(1, passed / 1100);
+          pos += (speed * passed) / 1000;
+        }
+      }
+      draw();
+      if (!pointer && !quiet) gy = Math.sin(now / 4600) * 1.7;
+      const turn = 1 - Math.exp(-passed / 300);
+      rx += (gx - rx) * turn;
+      ry += (gy - ry) * turn;
+      scene.style.transform = `rotateX(${rx.toFixed(3)}deg) rotateY(${ry.toFixed(3)}deg)`;
+      const busy =
+        hold !== null ||
+        (opened && come < 1) ||
+        (goal !== null ? pos !== goal : Boolean(drift) && (!quiet || Math.abs(speed) > 0.002)) ||
+        Math.abs(gx - rx) > 0.01 ||
+        Math.abs(gy - ry) > 0.01 ||
+        (!pointer && !quiet);
+      if (inView && busy) frame = requestAnimationFrame(tick);
+      else last = 0;
+    };
+    const wake = () => {
+      if (!frame && inView) frame = requestAnimationFrame(tick);
+    };
+    const settle = (to: number) => {
+      goal = to;
+      speed = 0;
+      wake();
+    };
+    move.current = {
+      by: (n) => settle(Math.round(goal ?? pos) + n),
+      to: (i) => {
+        const from = Math.round(pos);
+        settle(from + Math.round(round(i - from)));
+      },
+    };
+
+    const down = (e: PointerEvent) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      hold = { x: e.clientX, pos, lastX: e.clientX, at: performance.now(), moved: 0 };
+    };
+    const drag = (e: PointerEvent) => {
+      if (!hold) return;
+      const now = performance.now();
+      const dx = e.clientX - hold.lastX;
+      hold.moved += Math.abs(dx);
+      hold.lastX = e.clientX;
+      // A few pixels are a press, not a drag.
+      if (hold.moved > 6) {
+        goal = null;
+        pos = hold.pos - (e.clientX - hold.x) / pitch;
+        speed = clamp((-dx / pitch / Math.max(1, now - hold.at)) * 1000, -6, 6);
+        dragged.current = now;
+        wake();
+      }
+      hold.at = now;
+    };
+    const up = () => {
+      if (!hold) return;
+      const was = hold;
+      hold = null;
+      if (was.moved > 6) {
+        dragged.current = performance.now();
+        // On to the photograph it was heading for.
+        if (!drift) settle(Math.round(pos + speed * 0.22));
+      }
+      wake();
+    };
+    const wheel = (e: WheelEvent) => {
+      // Sideways only: up and down is the page's.
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      goal = null;
+      speed = 0;
+      pos += e.deltaX / pitch;
+      window.clearTimeout(idle);
+      idle = window.setTimeout(() => {
+        if (!drift) settle(Math.round(pos));
+      }, 160);
+      wake();
+    };
+    const lean = (e: PointerEvent) => {
+      const at = el.getBoundingClientRect();
+      over = true;
+      gy = ((e.clientX - at.left) / at.width - 0.5) * 7;
+      gx = ((e.clientY - at.top) / at.height - 0.5) * -3;
+      wake();
+    };
+    const level = () => {
+      over = false;
+      gx = 0;
+      gy = 0;
+      wake();
+    };
+
+    measure();
+    draw();
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        if (entry.intersectionRatio >= 0.3) opened = true;
+        wake();
+      },
+      { threshold: [0, 0.3] },
+    );
+    seen.observe(el);
+    const sized = new ResizeObserver(() => {
+      measure();
+      draw();
+    });
+    sized.observe(el);
+    el.addEventListener("pointerdown", down);
+    el.addEventListener("wheel", wheel, { passive: false });
+    window.addEventListener("pointermove", drag, { passive: true });
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+    if (pointer && !quiet) {
+      el.addEventListener("pointermove", lean);
+      el.addEventListener("pointerleave", level);
+    }
+    return () => {
+      seen.disconnect();
+      sized.disconnect();
+      el.removeEventListener("pointerdown", down);
+      el.removeEventListener("wheel", wheel);
+      window.removeEventListener("pointermove", drag);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      el.removeEventListener("pointermove", lean);
+      el.removeEventListener("pointerleave", level);
+      window.clearTimeout(idle);
+      cancelAnimationFrame(frame);
+      move.current = null;
+    };
+  }, [count, drift]);
+
+  return (
+    <>
+      <div
+        ref={box}
+        className={`n3-depth ${tall ? "is-tall" : ""}`}
+        role="group"
+        aria-roledescription="carousel"
+        aria-label={label}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowRight") move.current?.by(1);
+          else if (e.key === "ArrowLeft") move.current?.by(-1);
+        }}
+      >
+        <div ref={world} className="n3-depth-world">
+          {photos.map((photo, i) => {
+            const whole = Boolean(drift) || i === front;
+            return (
+              <button
+                key={photo.src}
+                type="button"
+                className="n3-depth-card"
+                aria-label={whole ? `See whole: ${photo.alt}` : `Bring to the middle: ${photo.alt}`}
+                tabIndex={whole ? 0 : -1}
+                onClick={() => {
+                  if (performance.now() - dragged.current < 350) return;
+                  if (whole) onOpen(i);
+                  else move.current?.to(i);
+                }}
+              >
+                {fetched.includes(i) && (
+                  <img
+                    src={photo.src}
+                    srcSet={tall && photo.small ? `${photo.small} 400w, ${photo.src} 1067w` : undefined}
+                    sizes={tall && photo.small ? "(min-width: 768px) 22vw, 56vw" : undefined}
+                    alt=""
+                    decoding="async"
+                    draggable={false}
+                    style={photo.at ? { objectPosition: photo.at } : undefined}
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </>
+  );
+}
+
+/* ── The section ────────────────────────────────────────────────────────── */
+
+export function Gallery() {
+  const [open, setOpen] = useState<number | null>(null);
+  const move = useCallback(
+    (by: number) =>
+      setOpen((now) => (now === null ? now : (now + by + SHOTS.length) % SHOTS.length)),
+    [],
+  );
+  const close = useCallback(() => setOpen(null), []);
+
+  return (
+    <section id="photos" className="n3-sec border-t border-[color:var(--line)]">
+      <div className="n3-wrap">
+        <Rise>
+          <p className="n3-label">Gallery</p>
+          <h2 className="n3-display mt-4">Photographs</h2>
+        </Rise>
+      </div>
+      <Rise delay={0.12}>
+        <Depth photos={SHOTS} label="Engagement photographs" onOpen={setOpen} />
+      </Rise>
+      {open !== null && <Lightbox index={open} onMove={move} onClose={close} />}
+    </section>
+  );
+}
