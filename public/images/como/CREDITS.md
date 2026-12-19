@@ -35,6 +35,7 @@ Photographs of Lake Como used by the new version of the site (app/new).
 | aerial-mist.webp | Unsplash | fadster666 | https://unsplash.com/photos/1666545530700-c1cf987b59f7 |
 | aerial-day-4.webp | Unsplash | anjuna_ale | https://unsplash.com/photos/1606521276375-5fbc52665c8a |
 | aerial-evening.webp | Unsplash | shaipal | https://unsplash.com/photos/1777573087923-e75c890546f1 |
+| evening-lake.jpg | Unsplash | shaipal | https://unsplash.com/photos/1777573087923-e75c890546f1 (the upper part of aerial-evening.webp) |
 | pizzo-balcony.webp | Unsplash | steffen_l | https://unsplash.com/photos/1749913807914-39c5afd50bf2 |
 | pizzo-walk.webp | Unsplash | steffen_l | https://unsplash.com/photos/1749913807878-785ca1c46eb1 |
 | pizzo-roses.webp | Unsplash | steffen_l | https://unsplash.com/photos/1749913808368-dd8d0b378397 |
