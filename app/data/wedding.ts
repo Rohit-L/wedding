@@ -76,7 +76,7 @@ export const events: WeddingEvent[] = [
     mapsQuery: "Utsav, 5533 Westpark Drive, Charlotte, NC 28217",
     dressCode: "Traditional Indian attire",
     dressNote:
-      "Our Friday evening honors Indian tradition, and bright, festive colors are welcome. Men are encouraged to wear kurta sets, and women are encouraged to wear salwar suits or sharara suits. We kindly ask you to refrain from wearing red.",
+      "Our Friday evening honors Indian tradition. Men are encouraged to wear kurta sets, and women are encouraged to wear salwar suits or sharara suits. We kindly ask you to refrain from wearing red.",
     schedule: [
       { time: "5:30 – 6:00 p.m.", what: "Refreshments" },
       { time: "6:00 p.m. onwards", what: "Mata Ki Chowki, followed by dinner" },
