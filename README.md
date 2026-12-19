@@ -1,5 +1,13 @@
 # Rohit & Sophia · Wedding Website
 
+This repository holds two sites. The Lake Como wedding site (rohitsophia.com)
+is at the top of it, and is what this page describes. The Charlotte wedding
+site (sophiarohit.com) is in [`charlotte/`](charlotte), with its own
+[README](charlotte/README.md), its own dependencies, its own guest sheet and
+its own Vercel project, whose root directory is `charlotte`. Each site has an
+`ignoreCommand` in its `vercel.json`, so a push that changes only one of them
+does not rebuild the other.
+
 A wedding site built with
 [React Router v7](https://reactrouter.com/) (framework mode, SSR) and
 [Tailwind CSS](https://tailwindcss.com/). The home page includes a full-bleed

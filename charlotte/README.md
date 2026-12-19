@@ -3,7 +3,7 @@
 The site for the Charlotte wedding, built with
 [React Router v7](https://reactrouter.com/) (framework mode, SSR) and
 [Tailwind CSS](https://tailwindcss.com/). It began as a copy of the couple's
-other wedding site (the `wedding` repository) and runs on its own: its own
+other wedding site (at the top of this repository) and runs on its own: its own
 guest sheet, its own Vercel project, its own domain (`sophiarohit.com`). The
 email gate, the RSVP form, the Google Sheet storage, the confirmation emails,
 the invitation links and the replies page all work as they do there. Never
