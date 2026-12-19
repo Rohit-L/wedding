@@ -112,12 +112,18 @@ export type Faq = {
  * the questions and in the confirmation email. Leave empty until it is set:
  * the site then names no date.
  */
-export const rsvpDeadline: string = "";
+export const rsvpDeadline: string = "March 1, 2027";
 
 export const faqs: Faq[] = [
   {
-    question: "Are children invited?",
-    answer: "Both gatherings are reserved for adults.",
+    question: "Can I bring a plus-one?",
+    answer:
+      "Your invitation will specify the guests in your party. If you have questions, please reach out to us directly.",
+  },
+  {
+    question: "Are kids welcome?",
+    answer:
+      "As much as we love your little ones, we've decided to keep our celebration an adults-only affair, except for those specifically included on your invitation. We hope this gives you a chance to relax and celebrate with us!",
   },
   {
     question: "What about gifts?",
@@ -127,7 +133,7 @@ export const faqs: Faq[] = [
     ? [
         {
           question: "When is the RSVP deadline?",
-          answer: `Please let us know by ${rsvpDeadline}. You can reply in the RSVP section of this site, and you're welcome to come back and change your reply any time before then.`,
+          answer: `Please let us know by ${rsvpDeadline}. You can RSVP in the RSVP section of this site using the email address your invitation was sent to, and you're welcome to come back and update your response any time before then.`,
         },
       ]
     : []),

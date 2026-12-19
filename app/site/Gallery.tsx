@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 
 import { Rise } from "~/site/Rise";
 
@@ -65,10 +72,13 @@ export const SHOTS: Photo[] = [
 
 export function Lightbox({
   index,
+  from,
   onMove,
   onClose,
 }: {
   index: number;
+  /** What it was opened from (a photograph in the row): it lifts out of it. */
+  from?: HTMLElement;
   onMove: (by: number) => void;
   onClose: () => void;
 }) {
@@ -84,22 +94,61 @@ export function Lightbox({
   const [was, setWas] = useState(index);
   const [leaving, setLeaving] = useState<Photo | null>(null);
   const [ready, setReady] = useState(false);
+  // Which way it is going: 1 for the next (the new one glides in from the
+  // right as the old one goes off to the left), -1 for the one before, and
+  // 0 for the first, which only comes in.
+  const [way, setWay] = useState(0);
   if (was !== index) {
     // Only a photograph that was itself seen is kept: moving on again before
     // one has arrived leaves the last one seen in place.
     if (ready) setLeaving(SHOTS[was]);
+    // Round the end of the ring counts as one step, not a leap back.
+    const by = index - was;
+    setWay(Math.abs(by) > 1 ? -Math.sign(by) : Math.sign(by));
     setWas(index);
     setReady(false);
   }
+  const shown = useRef<HTMLImageElement | null>(null);
   const arrived = useCallback((el: HTMLImageElement | null) => {
+    shown.current = el;
     // One the browser already has may have arrived before React is told.
     if (el?.complete && el.naturalWidth) setReady(true);
   }, []);
   useEffect(() => {
     if (!ready || !leaving) return;
-    const timer = window.setTimeout(() => setLeaving(null), 500);
+    const timer = window.setTimeout(() => setLeaving(null), 600);
     return () => window.clearTimeout(timer);
   }, [ready, leaving]);
+  // The first photograph lifts out of the one in the row it was opened
+  // from: it starts where that one is, at its size and cut to its upright
+  // shape, and opens out to stand whole in the middle.
+  const lifted = useRef(false);
+  useLayoutEffect(() => {
+    if (!ready || lifted.current) return;
+    lifted.current = true;
+    const el = shown.current;
+    if (!el || !from || still() || typeof el.animate !== "function") return;
+    const a = from.getBoundingClientRect();
+    const b = el.getBoundingClientRect();
+    if (!a.width || !a.height || !b.width || !b.height) return;
+    // The row's photograph fills its frame, so some of the whole is cut off.
+    const scale = Math.max(a.width / b.width, a.height / b.height);
+    const dx = a.left + a.width / 2 - (b.left + b.width / 2);
+    const dy = a.top + a.height / 2 - (b.top + b.height / 2);
+    const cutX = Math.max(0, ((b.width - a.width / scale) / 2 / b.width) * 100);
+    const cutY = Math.max(0, ((b.height - a.height / scale) / 2 / b.height) * 100);
+    el.animate(
+      [
+        {
+          opacity: 1,
+          transform: `translate(${dx}px, ${dy}px) scale(${scale})`,
+          clipPath: `inset(${cutY}% ${cutX}%)`,
+        },
+        { opacity: 1, transform: "none", clipPath: "inset(0% 0%)" },
+      ],
+      { duration: 700, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+    );
+  }, [ready, from]);
   // The photographs either side are asked for ahead of time, so that Next
   // and Previous have them to hand.
   useEffect(() => {
@@ -189,7 +238,7 @@ export function Lightbox({
           }
         }}
       >
-        <div className="n3-light-frame">
+        <div className="n3-light-frame" style={{ "--way": way } as CSSProperties}>
           {leaving && (
             <img
               key={leaving.src}
@@ -263,8 +312,9 @@ export function Depth({
 }: {
   photos: Photo[];
   label: string;
-  /** A photograph was chosen, to be seen whole. */
-  onOpen: (index: number) => void;
+  /** A photograph was chosen, to be seen whole: which, and the one in the
+   * row that was chosen. */
+  onOpen: (index: number, from?: HTMLElement) => void;
 }) {
   // As /new7 of the couple's other site has its engagement photographs:
   // upright ones, passing slowly by themselves.
@@ -558,9 +608,9 @@ export function Depth({
                 className="n3-depth-card"
                 aria-label={whole ? `See whole: ${photo.alt}` : `Bring to the middle: ${photo.alt}`}
                 tabIndex={whole ? 0 : -1}
-                onClick={() => {
+                onClick={(e) => {
                   if (performance.now() - dragged.current < 350) return;
-                  if (whole) onOpen(i);
+                  if (whole) onOpen(i, e.currentTarget);
                   else move.current?.to(i);
                 }}
               >

@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent,
+} from "react";
 import { Link } from "react-router";
 
 import { PenSvg, penTimeline } from "~/components/Pen";
@@ -72,6 +79,8 @@ const LINKS = [
   { to: "#photographs", label: "Photographs" },
   { to: "#questions", label: "Questions" },
 ];
+/** Every section a link leads to, in the order they come down the page. */
+const PLACES = ["#evenings", "#rsvp", "#our-story", "#photographs", "#questions"];
 
 /**
  * The bar. On /new it is under the opening at first, then along the top of
@@ -82,6 +91,9 @@ const LINKS = [
  * while the page is being taken to a section (a link in it followed, say):
  * the section comes to rest just under it, so without it there would be a
  * gap above the section.
+ *
+ * A line stands under the link of the section being read. Where there is no
+ * room for the links (a phone), "Menu" opens them over the whole window.
  */
 function Nav({ over = false }: { over?: boolean }) {
   const bar = useRef<HTMLElement>(null);
@@ -93,6 +105,11 @@ function Nav({ over = false }: { over?: boolean }) {
   // the top; it is then put right at once, without the fade, which over the
   // paper would show as a grey smear and white words.
   const [settled, setSettled] = useState(false);
+  // The section being read: the last whose top has come up to the bar.
+  const [reading, setReading] = useState<string | null>(null);
+  // The links, over the whole window (a phone).
+  const [open, setOpen] = useState(false);
+
   useEffect(() => {
     let last = window.scrollY;
     // Until when the page is being placed at a section (root.tsx says so,
@@ -102,9 +119,24 @@ function Nav({ over = false }: { over?: boolean }) {
       placedUntil = performance.now() + 2500;
       setAway(false);
     };
+    // The guest taking hold of the page ends that: the bar is theirs again.
+    const onTouch = () => {
+      placedUntil = 0;
+    };
     const onScroll = () => {
       const y = window.scrollY;
+      // A glide that is still going keeps the bar a little longer, however
+      // long it takes.
+      if (performance.now() < placedUntil) {
+        placedUntil = Math.max(placedUntil, performance.now() + 1500);
+      }
       if (over) setClear(y <= 16);
+      let now: string | null = null;
+      for (const place of PLACES) {
+        const el = document.getElementById(place.slice(1));
+        if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.4) now = place;
+      }
+      setReading(now);
       // Until the opening has gone by, the bar stays where it is.
       const under = bar.current?.previousElementSibling;
       const held =
@@ -125,47 +157,198 @@ function Nav({ over = false }: { over?: boolean }) {
     });
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener(PLACING, onPlacing);
+    window.addEventListener("wheel", onTouch, { passive: true });
+    window.addEventListener("touchstart", onTouch, { passive: true });
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener(PLACING, onPlacing);
+      window.removeEventListener("wheel", onTouch);
+      window.removeEventListener("touchstart", onTouch);
     };
   }, [over]);
+
+  // The menu open: the page behind it holds still, and Escape closes it.
+  useEffect(() => {
+    if (!open) return;
+    const root = document.documentElement;
+    const before = root.style.overflow;
+    root.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      root.style.overflow = before;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
   return (
-    <header
-      ref={bar}
-      className={`nw-nav ${over ? "is-over" : ""} ${clear ? "is-clear" : ""} ${away ? "is-away" : ""} ${settled ? "" : "is-still"}`}
-    >
-      <Link to="#top" aria-label="Back to the top" className="nw-mark">
-        S <span className="text-[0.8em]">&amp;</span> R
-      </Link>
-      <nav aria-label="Sections" className="nw-nav-links">
-        {LINKS.map((link) => (
-          <Link key={link.to} to={link.to} className="nw-label">
-            {link.label}
+    <>
+      <header
+        ref={bar}
+        className={`nw-nav ${over ? "is-over" : ""} ${clear && !open ? "is-clear" : ""} ${away && !open ? "is-away" : ""} ${settled ? "" : "is-still"}`}
+      >
+        <Link to="#top" aria-label="Back to the top" className="nw-mark" onClick={() => setOpen(false)}>
+          S <span className="text-[0.8em]">&amp;</span> R
+        </Link>
+        <nav aria-label="Sections" className="nw-nav-links">
+          {LINKS.map((link) => (
+            <Link
+              key={link.to}
+              to={link.to}
+              className="nw-label"
+              aria-current={reading === link.to ? "true" : undefined}
+            >
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="nw-nav-end">
+          <button
+            type="button"
+            className="nw-label nw-menu-button"
+            aria-label={open ? "Close the menu" : "Open the menu"}
+            aria-expanded={open}
+            aria-controls="nw-menu"
+            onClick={() => setOpen(!open)}
+          >
+            {/* The word rolls from one to the other (new.css). */}
+            <span aria-hidden className={`nw-word ${open ? "is-open" : ""}`}>
+              <span>Menu</span>
+              <span>Close</span>
+            </span>
+          </button>
+          <Link to="#rsvp" className="nw-label nw-nav-rsvp" onClick={() => setOpen(false)}>
+            RSVP
           </Link>
-        ))}
-      </nav>
-      <Link to="#rsvp" className="nw-label nw-nav-rsvp">
-        RSVP
-      </Link>
-    </header>
+        </div>
+      </header>
+      <div id="nw-menu" className={`nw-menu ${open ? "is-open" : ""}`} aria-hidden={!open}>
+        <nav aria-label="Sections">
+          {[...LINKS, { to: "#rsvp", label: "RSVP" }].map((link) => (
+            <Link key={link.to} to={link.to} tabIndex={open ? 0 : -1} onClick={() => setOpen(false)}>
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+      </div>
+    </>
   );
 }
 
 /* ── Welcome ────────────────────────────────────────────────────────────── */
 
+/**
+ * How far an element has come up the window, kept on it as `--p` (0 to 1):
+ * 0 when its top reaches `from` of the way down the window, 1 when its foot
+ * reaches `to`.
+ */
+function useTravel<T extends HTMLElement>(from: number, to: number) {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      el.style.setProperty("--p", "1");
+      return;
+    }
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const box = el.getBoundingClientRect();
+      const start = window.innerHeight * from;
+      const run = start - window.innerHeight * to + box.height;
+      el.style.setProperty("--p", Math.min(1, Math.max(0, (start - box.top) / run)).toFixed(4));
+    };
+    const ask = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
+    measure();
+    window.addEventListener("scroll", ask, { passive: true });
+    window.addEventListener("resize", ask);
+    return () => {
+      window.removeEventListener("scroll", ask);
+      window.removeEventListener("resize", ask);
+      cancelAnimationFrame(frame);
+    };
+  }, [from, to]);
+  return ref;
+}
+
+const WELCOME =
+  "We can't wait to see you in Charlotte! Join us for two evenings of celebration with our families and friends: devotional music and prayer on Friday, followed by cocktails, dinner and dancing on Saturday.".split(
+    " ",
+  );
+
+const DIGITS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
+
+/** Figures that roll round to their places, like a counter (new.css). */
+function Figures({ value, className }: { value: string; className: string }) {
+  return (
+    <p className={`nw-figures ${className}`} aria-hidden>
+      {value.split("").map((digit, i) => (
+        <span key={i} style={{ "--digit": digit, "--nth": i } as CSSProperties}>
+          <span>
+            {DIGITS.map((d) => (
+              <span key={d}>{d}</span>
+            ))}
+          </span>
+        </span>
+      ))}
+    </p>
+  );
+}
+
+/** How many days there are to the first evening: its figures roll up from
+ * nought when it comes into view. Nothing once the day has come. */
+function DaysToGo() {
+  // Known only in the guest's browser, where today's date is theirs.
+  const [days, setDays] = useState<number | null>(null);
+  useEffect(() => {
+    // Whole days on the calendar, from today's date to the day's own date
+    // (the "2027-04-30" the date begins with), whatever the hour is.
+    const [year, month, day] = wedding.dateISO.slice(0, 10).split("-").map(Number);
+    const today = new Date();
+    const from = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+    setDays(Math.round((Date.UTC(year, month - 1, day) - from) / 86_400_000));
+  }, []);
+  if (days !== null && days < 1) return null;
+  return (
+    <Rise className="nw-days" delay={0.1}>
+      {days !== null && (
+        <>
+          <Figures value={String(days)} className="nw-days-figures" />
+          <p className="nw-label" aria-hidden>
+            {days === 1 ? "day" : "days"} to go
+          </p>
+          <p className="sr-only">
+            {days} {days === 1 ? "day" : "days"} to go
+          </p>
+        </>
+      )}
+    </Rise>
+  );
+}
+
 function Welcome() {
+  // The words light one after another as the page is scrolled past them.
+  const lede = useTravel<HTMLParagraphElement>(0.9, 0.5);
   return (
     <section className="nw-sec nw-welcome">
       <Rise>
         <p className="nw-label">Welcome</p>
       </Rise>
-      <Rise as="p" className="nw-lede" delay={0.1}>
-        We can't wait to see you in Charlotte! Join us for two evenings of celebration with our
-        families and friends: devotional music and prayer on Friday, followed by cocktails, dinner
-        and dancing on Saturday.
-      </Rise>
+      <p ref={lede} className="nw-lede" style={{ "--n": WELCOME.length } as CSSProperties}>
+        <span className="sr-only">{WELCOME.join(" ")}</span>
+        {WELCOME.map((word, i) => (
+          <span key={i} aria-hidden className="nw-lede-word" style={{ "--i": i } as CSSProperties}>
+            {word}{" "}
+          </span>
+        ))}
+      </p>
+      <DaysToGo />
     </section>
   );
 }
@@ -279,71 +462,89 @@ function Rsvp() {
   );
 }
 
-/* ── Our story: the years in a row ──────────────────────────────────────── */
+/* ── Our story: a year at a time ────────────────────────────────────────── */
 
 function Story() {
-  const row = useRef<HTMLOListElement>(null);
-  // Which ends of the row are out of sight, for the two words that move it.
-  const [more, setMore] = useState({ back: false, on: true });
-  const look = useCallback(() => {
-    const el = row.current;
-    if (!el) return;
-    setMore({
-      back: el.scrollLeft > 8,
-      on: el.scrollLeft < el.scrollWidth - el.clientWidth - 8,
-    });
-  }, []);
-  useEffect(() => {
-    look();
-    window.addEventListener("resize", look);
-    return () => window.removeEventListener("resize", look);
-  }, [look]);
-  /** On by one year, or back by one. */
-  const step = (by: number) => {
-    const el = row.current;
-    const card = el?.querySelector("li");
-    if (!el || !card) return;
-    const gap = parseFloat(getComputedStyle(el).columnGap) || 0;
-    el.scrollBy({ left: by * (card.getBoundingClientRect().width + gap), behavior: "smooth" });
+  const [index, setIndex] = useState(0);
+  // How far the story has been followed, for which photographs to fetch.
+  const [reached, setReached] = useState(0);
+  const end = story.length - 1;
+  useEffect(() => setReached((now) => Math.max(now, index)), [index]);
+  const showing = story[index];
+  const step = (by: number) => setIndex((now) => Math.min(end, Math.max(0, now + by)));
+
+  // On a touch screen the photograph can be pushed aside for the next year.
+  const press = useRef<{ x: number; y: number } | null>(null);
+  const onDown = (e: PointerEvent) => {
+    press.current = e.pointerType === "mouse" ? null : { x: e.clientX, y: e.clientY };
+  };
+  const onUp = (e: PointerEvent) => {
+    const from = press.current;
+    press.current = null;
+    if (!from) return;
+    const dx = e.clientX - from.x;
+    const dy = e.clientY - from.y;
+    if (Math.abs(dx) < 44 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    step(dx < 0 ? 1 : -1);
   };
 
   return (
     <section id="our-story" className="nw-sec nw-story">
-      <div className="nw-story-head">
+      <div className="nw-head">
         <Rise>
           <p className="nw-label">Our story</p>
           <h2 className="nw-title">Twelve years</h2>
         </Rise>
-        <Rise className="nw-story-turn" delay={0.1}>
-          <button type="button" className="nw-label nw-link" disabled={!more.back} onClick={() => step(-1)}>
-            Previous
-          </button>
-          <button type="button" className="nw-label nw-link" disabled={!more.on} onClick={() => step(1)}>
-            Next
-          </button>
-        </Rise>
       </div>
-      <Rise delay={0.12}>
-        <ol ref={row} className="nw-years" onScroll={look} aria-label="Our story, year by year">
-          {story.map((moment) => (
-            <li key={moment.year}>
-              <div className="nw-year-photo">
-                {moment.photo && (
+      <Rise className="nw-story-stage" delay={0.12}>
+        {/* The year's figures roll round to the next year's. */}
+        <Figures value={showing.year} className="nw-story-year" />
+        <button
+          type="button"
+          className="nw-label nw-link nw-step-back"
+          disabled={index === 0}
+          onClick={() => step(-1)}
+        >
+          Previous
+        </button>
+        {/* The years' photographs stand in a row, and the row glides along
+            to the one that is showing. */}
+        <div className="nw-story-photos" onPointerDown={onDown} onPointerUp={onUp}>
+          <div className="nw-story-row" style={{ "--at": index } as CSSProperties}>
+            {story.map((moment, i) => (
+              <div key={moment.year} aria-hidden={i !== index}>
+                {moment.photo && i <= reached + 1 && (
                   <img
                     src={moment.photo}
                     alt=""
-                    loading="lazy"
                     decoding="async"
+                    draggable={false}
                     style={moment.focus ? { objectPosition: moment.focus } : undefined}
                   />
                 )}
               </div>
-              <p className="nw-year">{moment.year}</p>
-              <p className="nw-small mt-2">{moment.caption}</p>
-            </li>
-          ))}
-        </ol>
+            ))}
+          </div>
+        </div>
+        <button
+          type="button"
+          className="nw-label nw-link nw-step-on"
+          disabled={index === end}
+          onClick={() => step(1)}
+        >
+          Next
+        </button>
+        <p className="nw-label nw-count" aria-hidden>
+          {index + 1} / {story.length}
+        </p>
+        {/* Afresh each year, so it comes up again (new.css). */}
+        <p key={showing.year} className="nw-story-caption nw-body">
+          {showing.caption}
+        </p>
       </Rise>
+      <p className="sr-only" aria-live="polite">
+        {showing.year}: {showing.caption}
+      </p>
     </section>
   );
 }
@@ -351,10 +552,12 @@ function Story() {
 /* ── Photographs ────────────────────────────────────────────────────────── */
 
 function Photographs() {
-  const [open, setOpen] = useState<number | null>(null);
+  // The photograph open, and the one in the row it was opened from, which
+  // it lifts out of (site/Gallery.tsx).
+  const [open, setOpen] = useState<{ index: number; from?: HTMLElement } | null>(null);
   const move = useCallback(
     (by: number) =>
-      setOpen((now) => (now === null ? now : (now + by + SHOTS.length) % SHOTS.length)),
+      setOpen((now) => now && { ...now, index: (now.index + by + SHOTS.length) % SHOTS.length }),
     [],
   );
   const close = useCallback(() => setOpen(null), []);
@@ -369,9 +572,13 @@ function Photographs() {
       {/* The home page's row of photographs (site/Gallery.tsx), on this
           page's dark green. */}
       <Rise delay={0.12}>
-        <Depth photos={SHOTS} label="Engagement photographs" onOpen={setOpen} />
+        <Depth
+          photos={SHOTS}
+          label="Engagement photographs"
+          onOpen={(index, from) => setOpen({ index, from })}
+        />
       </Rise>
-      {open !== null && <Lightbox index={open} onMove={move} onClose={close} />}
+      {open && <Lightbox index={open.index} from={open.from} onMove={move} onClose={close} />}
     </section>
   );
 }

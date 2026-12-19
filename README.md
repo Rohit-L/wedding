@@ -26,11 +26,8 @@ photographs are the engagement photos in `public/images/engagement`.
 
 ## Still to set
 
-- **The RSVP deadline**: `rsvpDeadline` in
-  [`app/data/wedding.ts`](app/data/wedding.ts). While it is empty the site
-  names no date, and the "When is the RSVP deadline?" question is left out.
 - **Who to contact on the day**: once known, add the question and its answer
-  to `faqs` in the same file.
+  to `faqs` in [`app/data/wedding.ts`](app/data/wedding.ts).
 - **The guests**, on the sheet's Invites tab.
 
 ## Editing your details

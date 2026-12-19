@@ -715,7 +715,10 @@ html:has(.n3-gate) body {
 }
 /* The photographs stand one over another in the middle of the stage: the
    one showing, and for a moment the one before it. A photograph comes in
-   once it has arrived, and the one before goes as it does. */
+   once it has arrived, and the one before goes as it does: going on to the
+   next, the new one glides in from the right and the old one off to the
+   left, and the other way going back (`--way`, Gallery.tsx). The first one
+   lifts out of the row instead (Gallery.tsx). */
 .n3-light-frame {
   position: relative;
   width: 100%;
@@ -734,13 +737,25 @@ html:has(.n3-gate) body {
 }
 .n3-light-frame img.is-in {
   opacity: 1;
-  animation: n3-fade 0.45s ease both;
+  animation: n3-glide-in 0.6s var(--ease, ease) both;
 }
 .n3-light-frame img.is-old {
   opacity: 1;
 }
 .n3-light-frame img.is-old.is-out {
-  animation: n3-out 0.45s ease both;
+  animation: n3-glide-out 0.6s var(--ease, ease) both;
+}
+@keyframes n3-glide-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--way, 0) * 7%));
+  }
+}
+@keyframes n3-glide-out {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--way, 0) * -7%));
+  }
 }
 
 /* ── Questions ─────────────────────────────────────────────────────────── */
