@@ -499,6 +499,59 @@ html:has(.nw) {
   gap: 0.2rem;
 }
 
+/* ── A photograph across the page ──────────────────────────────────────────
+   The two of them on the path by the lake, the bridge of the opening behind
+   them, the full width of the page between the RSVP and Our Story. It is a
+   little taller than the band it shows through and slides from its lower
+   part to its upper part while the band crosses the screen, so it goes by
+   more slowly than the page. Where the browser can't move it by the scroll
+   it rests centred and still. */
+.nw-passing {
+  position: relative;
+  height: min(72vh, 52vw);
+  height: min(72svh, 52vw);
+  overflow: hidden;
+  background: rgb(22 41 31 / 0.08);
+}
+.nw-passing img {
+  position: absolute;
+  top: -12%;
+  left: 0;
+  width: 100%;
+  height: 124%;
+  object-fit: cover;
+  object-position: 60% 72%;
+}
+/* A share of the photograph's own height: all of what is spare. */
+@keyframes nw-pass {
+  from { translate: 0 -9.6%; }
+  to { translate: 0 9.6%; }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .nw-passing {
+      view-timeline: --nw-pass block;
+    }
+    .nw-passing img {
+      animation-name: nw-pass;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --nw-pass;
+      animation-range: cover;
+    }
+  }
+}
+/* A screen held upright: a square of it, on the two of them. */
+@media (max-aspect-ratio: 1/1) {
+  .nw-passing {
+    height: 100vw;
+  }
+  .nw-passing img {
+    object-position: 67% 72%;
+  }
+}
+
 /* ── Our story: a year at a time ───────────────────────────────────────────
    The year over its photograph, Previous and Next to either side, the count
    and the year's words under it. The figures roll round from one year to
@@ -538,6 +591,12 @@ html:has(.nw) {
   overflow: hidden;
   background: rgb(22 41 31 / 0.08);
   touch-action: pan-y;
+  /* It opens whole when chosen (Page.tsx). */
+  cursor: zoom-in;
+}
+.nw-story-photos:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
 }
 .nw-story-row {
   display: flex;

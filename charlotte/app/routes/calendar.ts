@@ -1,18 +1,25 @@
 import type { Route } from "./+types/calendar";
 
 import { requireGuest } from "~/lib/auth.server";
-import { weddingEntry } from "~/lib/calendar";
+import { events } from "~/data/wedding";
+import { eveningEntry, weddingEntry } from "~/lib/calendar";
 
 /**
  * `/wedding.ics`: the wedding as a calendar file (lib/calendar.ts), which an
  * iPhone or iPad opens straight in its "Add to Calendar" sheet. Everywhere
  * else the "Add to calendar" link opens Google Calendar instead
- * (AddToCalendar.tsx). Signed-in guests only, like the rest of the site.
+ * (AddToCalendar.tsx). `/wedding.ics?event=friday` is one evening alone, at
+ * its own hours. Signed-in guests only, like the rest of the site.
  */
 export async function loader({ request }: Route.LoaderArgs) {
   await requireGuest(request);
 
-  return new Response(buildFile(), {
+  const asked = new URL(request.url).searchParams.get("event");
+  const event = asked ? events.find((one) => one.id === asked) : undefined;
+  const evening = event ? eveningEntry(event) : null;
+  if (asked && !evening) throw new Response("Not Found", { status: 404 });
+
+  return new Response(evening ? buildEvening(evening) : buildFile(), {
     headers: {
       "Content-Type": "text/calendar; charset=utf-8",
       // Shown, not saved: an iPhone then offers "Add to Calendar" directly.
@@ -36,6 +43,29 @@ function buildFile() {
     `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d{3}/g, "")}`,
     `DTSTART;VALUE=DATE:${entry.start}`,
     `DTEND;VALUE=DATE:${entry.end}`,
+    `SUMMARY:${escapeText(entry.title)}`,
+    `LOCATION:${escapeText(entry.location)}`,
+    `DESCRIPTION:${escapeText(entry.notes)}`,
+    `URL:${entry.url}`,
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ];
+  return lines.map(fold).join("\r\n") + "\r\n";
+}
+
+/** One evening, at its own hours (given in UTC, so no time zone table). */
+function buildEvening(entry: NonNullable<ReturnType<typeof eveningEntry>>) {
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Sophia and Rohit//Wedding//EN",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    "BEGIN:VEVENT",
+    `UID:wedding-${entry.id}-${entry.start}@${new URL(entry.url).hostname}`,
+    `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d{3}/g, "")}`,
+    `DTSTART:${entry.start}`,
+    `DTEND:${entry.end}`,
     `SUMMARY:${escapeText(entry.title)}`,
     `LOCATION:${escapeText(entry.location)}`,
     `DESCRIPTION:${escapeText(entry.notes)}`,

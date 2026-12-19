@@ -20,8 +20,8 @@ import { announcePlacing, glideTo } from "./lib/glide";
 
 export const links: Route.LinksFunction = () => [
   // Every typeface is served from this site (see the @font-face rules at the
-  // top of app.css): Cormorant Garamond (display), Libre Baskerville (body),
-  // Nunito Sans (descriptions), and the script the couple's names use.
+  // top of app.css): Cormorant Garamond (display), Nunito Sans (everything
+  // else), and the script the couple's names use.
   { rel: "stylesheet", href: stylesheet },
   // The headings' typeface: fetch it alongside the stylesheet instead of
   // after it, since the home page's headings are set in it. (The body
@@ -402,11 +402,17 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-xl flex-col items-center justify-center gap-4 px-6 text-center">
-      <p className="eyebrow">Rohit &amp; Sophia</p>
-      <h1 className="font-display text-5xl">{message}</h1>
-      <p className="text-muted">{details}</p>
-      <a href="/" className="btn btn-primary mt-4">
+    // Set as the home page sets a section's head: a small label, the title
+    // in spaced capitals, plain words under it, an outlined button.
+    <main className="mx-auto flex min-h-screen max-w-xl flex-col items-center justify-center gap-5 px-6 text-center">
+      <p className="font-description text-[0.6875rem] font-semibold uppercase tracking-[0.24em] text-ink/75">
+        {couple.combined}
+      </p>
+      <h1 className="font-display text-[clamp(1.9rem,4.2vw,3.4rem)] font-medium uppercase lining-nums leading-[1.1] tracking-[0.16em]">
+        {message}
+      </h1>
+      <p className="font-description font-light text-ink/80">{details}</p>
+      <a href="/" className="btn btn-ghost mt-4">
         Back home
       </a>
       {stack && (

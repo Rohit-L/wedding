@@ -8,11 +8,12 @@ import {
 } from "react";
 import { Link } from "react-router";
 
+import { AddToCalendar } from "~/components/AddToCalendar";
 import { MonogramMark } from "~/components/Monogram";
 import { RsvpForm } from "~/components/RsvpForm";
 import { events, faqs, rsvpDeadline, story, wedding, type WeddingEvent } from "~/data/wedding";
 import { PLACING } from "~/lib/glide";
-import { Depth, Lightbox, SHOTS } from "~/site/Gallery";
+import { Depth, Lightbox, SHOTS, type Photo } from "~/site/Gallery";
 import { Opening } from "~/site/Opening";
 import { Rise } from "~/site/Rise";
 
@@ -322,11 +323,16 @@ function Evening({ event, field }: { event: WeddingEvent; field: string }) {
         </Rise>
 
         <dl className="nw-facts">
-          <Rise>
+          {/* The rows come in one after another. */}
+          <Rise delay={0.1}>
             <dt className="nw-label">When</dt>
-            <dd className="nw-fact">{event.time}</dd>
+            <dd>
+              <p className="nw-fact">{event.time}</p>
+              {/* This evening alone, at its own hours. */}
+              <AddToCalendar event={event} className="nw-label nw-link mt-4 inline-block" />
+            </dd>
           </Rise>
-          <Rise delay={0.06}>
+          <Rise delay={0.2}>
             <dt className="nw-label">Where</dt>
             <dd>
               <p className="nw-fact">{event.venue}</p>
@@ -336,14 +342,14 @@ function Evening({ event, field }: { event: WeddingEvent; field: string }) {
               </a>
             </dd>
           </Rise>
-          <Rise delay={0.12}>
+          <Rise delay={0.3}>
             <dt className="nw-label">Attire</dt>
             <dd>
               <p className="nw-fact">{event.dressCode}</p>
               {event.dressNote && <p className="nw-small mt-2">{event.dressNote}</p>}
             </dd>
           </Rise>
-          <Rise delay={0.18}>
+          <Rise delay={0.4}>
             <dt className="nw-label">Schedule</dt>
             <dd>
               <ol className="nw-times">
@@ -359,7 +365,7 @@ function Evening({ event, field }: { event: WeddingEvent; field: string }) {
           {/* Last, so that the rows above it stand level with the other
               evening's. */}
           {event.parking && (
-            <Rise delay={0.24}>
+            <Rise delay={0.5}>
               <dt className="nw-label">Parking</dt>
               <dd className="nw-small">{event.parking}</dd>
             </Rise>
@@ -416,7 +422,34 @@ function Rsvp() {
   );
 }
 
+/* ── A photograph across the page, going by a little slower than it ─────── */
+
+function Passing() {
+  // Its movement is the browser's own, by the scroll (home.css): there is
+  // nothing to do here but set the photograph in.
+  return (
+    <figure className="nw-passing">
+      <img
+        src="/images/lake-path.webp"
+        srcSet="/images/lake-path-1200.jpg 1200w, /images/lake-path.webp 2400w"
+        sizes="100vw"
+        alt="Walking the path beside the lake hand in hand, Bow Bridge behind them"
+        loading="lazy"
+        decoding="async"
+      />
+    </figure>
+  );
+}
+
 /* ── Our story: a year at a time ────────────────────────────────────────── */
+
+// The years' photographs, as the viewer takes them (site/Gallery.tsx).
+const STORY_PHOTOS: Photo[] = story.map((moment) => ({
+  src: moment.photo ?? "",
+  small: moment.photo ?? "",
+  alt: `Our story, ${moment.year}`,
+  caption: moment.year,
+}));
 
 function Story() {
   const [index, setIndex] = useState(0);
@@ -439,8 +472,27 @@ function Story() {
     const dx = e.clientX - from.x;
     const dy = e.clientY - from.y;
     if (Math.abs(dx) < 44 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    swiped.current = Date.now();
     step(dx < 0 ? 1 : -1);
   };
+
+  // The year's photograph opens whole when it is chosen: it lifts out of its
+  // place into the viewer the engagement photographs have, which goes on
+  // through the years (round from the last to the first), and the page
+  // behind keeps to the year being looked at.
+  const swiped = useRef(0);
+  const row = useRef<HTMLDivElement>(null);
+  const [whole, setWhole] = useState<{ from?: HTMLElement } | null>(null);
+  const seeWhole = () => {
+    if (!showing.photo || Date.now() - swiped.current < 400) return;
+    const from = row.current?.children[index]?.querySelector("img") ?? undefined;
+    setWhole({ from });
+  };
+  const turn = useCallback(
+    (by: number) => setIndex((now) => (now + by + story.length) % story.length),
+    [],
+  );
+  const shut = useCallback(() => setWhole(null), []);
 
   return (
     <section id="our-story" className="nw-sec nw-story">
@@ -463,8 +515,22 @@ function Story() {
         </button>
         {/* The years' photographs stand in a row, and the row glides along
             to the one that is showing. */}
-        <div className="nw-story-photos" onPointerDown={onDown} onPointerUp={onUp}>
-          <div className="nw-story-row" style={{ "--at": index } as CSSProperties}>
+        <div
+          className="nw-story-photos"
+          role="button"
+          tabIndex={0}
+          aria-label={`See the ${showing.year} photograph whole`}
+          onPointerDown={onDown}
+          onPointerUp={onUp}
+          onClick={seeWhole}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              seeWhole();
+            }
+          }}
+        >
+          <div ref={row} className="nw-story-row" style={{ "--at": index } as CSSProperties}>
             {story.map((moment, i) => (
               <div key={moment.year} aria-hidden={i !== index}>
                 {moment.photo && i <= reached + 1 && (
@@ -499,6 +565,15 @@ function Story() {
       <p className="sr-only" aria-live="polite">
         {showing.year}: {showing.caption}
       </p>
+      {whole && (
+        <Lightbox
+          photos={STORY_PHOTOS}
+          index={index}
+          from={whole.from}
+          onMove={turn}
+          onClose={shut}
+        />
+      )}
     </section>
   );
 }
@@ -593,6 +668,7 @@ export function HomePage() {
         <Welcome />
         <Evenings />
         <Rsvp />
+        <Passing />
         <Story />
         <Photographs />
         <Questions />

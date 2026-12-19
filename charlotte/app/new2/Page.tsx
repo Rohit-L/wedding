@@ -324,7 +324,7 @@ function Passing() {
   return (
     <figure ref={ref} className="nt-passing">
       <img
-        src="/images/band-new2.webp"
+        src="/images/lake-path.webp"
         alt="Walking the path beside the lake hand in hand, Bow Bridge behind them"
         loading="lazy"
         decoding="async"

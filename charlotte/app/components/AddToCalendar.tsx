@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
-import { googleCalendarUrl } from "~/lib/calendar";
+import type { WeddingEvent } from "~/data/wedding";
+import { googleCalendarUrl, googleCalendarUrlFor } from "~/lib/calendar";
 
 /**
  * The "Add to calendar" link. It opens Google Calendar with the wedding
@@ -8,8 +9,17 @@ import { googleCalendarUrl } from "~/lib/calendar";
  * "Add to Calendar" sheet instead (routes/calendar.ts), which needs no
  * Google sign-in. Which one is only known in the browser, so the page is
  * first drawn with the Google link.
+ *
+ * Given an `event`, it is that evening alone, at its own hours; an evening
+ * with no start time set has no link.
  */
-export function AddToCalendar({ className }: { className?: string }) {
+export function AddToCalendar({
+  className,
+  event,
+}: {
+  className?: string;
+  event?: WeddingEvent;
+}) {
   const [applePhone, setApplePhone] = useState(false);
   useEffect(() => {
     setApplePhone(
@@ -22,12 +32,17 @@ export function AddToCalendar({ className }: { className?: string }) {
     );
   }, []);
 
+  const google = event ? googleCalendarUrlFor(event) : googleCalendarUrl;
+  if (!google) return null;
   return applePhone ? (
-    <a href="/wedding.ics" className={className}>
+    <a
+      href={event ? `/wedding.ics?event=${encodeURIComponent(event.id)}` : "/wedding.ics"}
+      className={className}
+    >
       Add to calendar
     </a>
   ) : (
-    <a href={googleCalendarUrl} target="_blank" rel="noreferrer" className={className}>
+    <a href={google} target="_blank" rel="noreferrer" className={className}>
       Add to calendar
     </a>
   );

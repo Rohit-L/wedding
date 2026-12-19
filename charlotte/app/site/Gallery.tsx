@@ -73,14 +73,18 @@ export function Lightbox({
   from,
   onMove,
   onClose,
+  photos = SHOTS,
 }: {
   index: number;
   /** What it was opened from (a photograph in the row): it lifts out of it. */
   from?: HTMLElement;
   onMove: (by: number) => void;
   onClose: () => void;
+  /** The photographs it goes through: the engagement ones unless others are
+   * given (the home page's Our Story gives its years'). */
+  photos?: Photo[];
 }) {
-  const photo = SHOTS[index];
+  const photo = photos[index];
   const close = useRef<HTMLButtonElement>(null);
   const press = useRef<{ x: number; y: number } | null>(null);
   const swiped = useRef(0);
@@ -99,7 +103,7 @@ export function Lightbox({
   if (was !== index) {
     // Only a photograph that was itself seen is kept: moving on again before
     // one has arrived leaves the last one seen in place.
-    if (ready) setLeaving(SHOTS[was]);
+    if (ready) setLeaving(photos[was]);
     // Round the end of the ring counts as one step, not a leap back.
     const by = index - was;
     setWay(Math.abs(by) > 1 ? -Math.sign(by) : Math.sign(by));
@@ -151,9 +155,9 @@ export function Lightbox({
   // and Previous have them to hand.
   useEffect(() => {
     for (const by of [1, -1]) {
-      new Image().src = SHOTS[(index + by + SHOTS.length) % SHOTS.length].src;
+      new Image().src = photos[(index + by + photos.length) % photos.length].src;
     }
-  }, [index]);
+  }, [index, photos]);
 
   // Closing, it fades away and is then taken down.
   const [closing, setClosing] = useState(false);
@@ -199,7 +203,7 @@ export function Lightbox({
       className={`n3-light ${closing ? "is-closing" : ""}`}
       role="dialog"
       aria-modal="true"
-      aria-label={`Photograph ${index + 1} of ${SHOTS.length}`}
+      aria-label={`Photograph ${index + 1} of ${photos.length}`}
       onPointerDown={(e) => {
         press.current = { x: e.clientX, y: e.clientY };
       }}
@@ -221,7 +225,7 @@ export function Lightbox({
     >
       <div className="n3-light-bar">
         <p className="n3-label [font-variant-numeric:lining-nums]">
-          {index + 1} / {SHOTS.length}
+          {index + 1} / {photos.length}
         </p>
         <button ref={close} type="button" className="n3-label" onClick={leave}>
           Close

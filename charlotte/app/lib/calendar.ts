@@ -1,4 +1,4 @@
-import { couple, events, siteUrl, wedding } from "~/data/wedding";
+import { couple, events, siteUrl, wedding, type WeddingEvent } from "~/data/wedding";
 
 /**
  * The celebrations as one calendar entry, shared by the "Add to calendar" link
@@ -51,3 +51,47 @@ export const googleCalendarUrl = `https://calendar.google.com/calendar/render?${
   location: weddingEntry.location,
   details: weddingEntry.notes,
 })}`;
+
+const HOUR_MS = 3_600_000;
+/** A moment as the calendar formats write it: 20270430T213000Z. */
+const moment = (time: number) => new Date(time).toISOString().replace(/[-:]|\.\d{3}/g, "");
+
+/**
+ * One evening as a calendar entry of its own, at its own hours (the link in
+ * each evening's panel on the home page). An evening with no end given is
+ * three hours long; one with no start is not offered at all.
+ */
+export function eveningEntry(event: WeddingEvent) {
+  const from = event.starts ? Date.parse(event.starts) : NaN;
+  if (Number.isNaN(from)) return null;
+  const to = event.ends ? Date.parse(event.ends) : NaN;
+  return {
+    id: event.id,
+    title: `${couple.combined}: ${event.name}`,
+    location: `${event.venue}, ${event.address}`,
+    start: moment(from),
+    end: moment(Number.isNaN(to) ? from + 3 * HOUR_MS : to),
+    notes: [
+      `${event.day}, ${event.date.replace(/,\s*\d{4}$/, "")}, ${event.time}`,
+      `Attire: ${event.dressCode}`,
+      "",
+      ...event.schedule.map((item) => `${item.time}: ${item.what}`),
+      "",
+      `Details and RSVP: ${SITE_URL}`,
+    ].join("\n"),
+    url: SITE_URL,
+  };
+}
+
+/** Opens Google Calendar with one evening filled in, ready to save. */
+export function googleCalendarUrlFor(event: WeddingEvent) {
+  const entry = eveningEntry(event);
+  if (!entry) return null;
+  return `https://calendar.google.com/calendar/render?${new URLSearchParams({
+    action: "TEMPLATE",
+    text: entry.title,
+    dates: `${entry.start}/${entry.end}`,
+    location: entry.location,
+    details: entry.notes,
+  })}`;
+}

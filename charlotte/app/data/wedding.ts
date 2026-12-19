@@ -38,6 +38,11 @@ export type WeddingEvent = {
   date: string;
   /** As guests read it, e.g. "5:30 p.m.". */
   time: string;
+  /** When it starts and ends, ISO 8601 with Charlotte's offset, for the
+   * evening's own calendar entry (lib/calendar.ts). With no end, the entry
+   * is given three hours. */
+  starts?: string;
+  ends?: string;
   name: string;
   description: string;
   venue: string;
@@ -64,6 +69,7 @@ export const events: WeddingEvent[] = [
     day: "Friday",
     date: "April 30, 2027",
     time: "5:30 p.m.",
+    starts: "2027-04-30T17:30:00-04:00",
     name: "Mata Ki Chowki & Chunri Rasm",
     description:
       "An evening of devotional music to seek Mata Rani's blessings for Rohit and Sophia.",
@@ -84,6 +90,8 @@ export const events: WeddingEvent[] = [
     day: "Saturday",
     date: "May 1, 2027",
     time: "5:30 – 11:00 p.m.",
+    starts: "2027-05-01T17:30:00-04:00",
+    ends: "2027-05-01T23:00:00-04:00",
     name: "Sip, Sway & Celebrate Cocktail Reception",
     description:
       "An evening of cocktails, music, and dancing in honor of Rohit and Sophia.",
