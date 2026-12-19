@@ -122,91 +122,6 @@
   transform: none;
 }
 
-/* The row of years, with a block of the burgundy that travels along it. */
-.told-ruler {
-  position: relative;
-  display: flex;
-  justify-content: space-between;
-  padding-top: 0.9rem;
-  border-top: 1px solid rgb(var(--color-border));
-}
-.told-ruler button {
-  position: relative;
-  flex: 1;
-  min-width: 0;
-  height: 1.9rem;
-  padding: 0.4rem 0 0.2rem;
-  white-space: nowrap;
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  font-variant-numeric: lining-nums;
-  color: rgb(var(--color-ink) / 0.5);
-  transition: color 0.4s;
-}
-.told-ruler button.is-on {
-  color: rgb(var(--color-ink));
-}
-@media (hover: hover) {
-  .told-ruler button:hover {
-    color: rgb(var(--color-ink));
-  }
-}
-/* On a phone there is room for the first year, the last, and the one reached. */
-.told-ruler button span {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  opacity: 0;
-}
-.told-ruler button:first-of-type span,
-.told-ruler button:last-of-type span,
-.told-ruler button.is-on span {
-  opacity: 1;
-}
-/* The first and the last keep inside the ends of the row. */
-.told-ruler button:first-of-type span {
-  left: 0;
-  transform: none;
-}
-.told-ruler button:last-of-type span {
-  left: auto;
-  right: 0;
-  transform: none;
-}
-/* And step aside for the year reached when it is next to them. */
-@media (max-width: 767.98px) {
-  .told-ruler:has(button.is-on:nth-of-type(2), button.is-on:nth-of-type(3))
-    button:first-of-type
-    span,
-  .told-ruler:has(button.is-on:nth-last-of-type(2), button.is-on:nth-last-of-type(3))
-    button:last-of-type
-    span {
-    opacity: 0;
-  }
-}
-/* A tick for each year. */
-.told-ruler button::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: -0.9rem;
-  width: 1px;
-  height: 0.45rem;
-  background: rgb(var(--color-border));
-}
-.told-ruler-mark {
-  position: absolute;
-  top: -0.25rem;
-  /* Each year has an equal share of the row; the block sits over the middle
-     of the one reached. */
-  left: calc((var(--at, 0) + 0.5) / (var(--years) + 1) * 100%);
-  width: 0.5rem;
-  height: 0.5rem;
-  margin-left: -0.25rem;
-  background: rgb(var(--color-accent));
-}
-
 /* On a phone the words keep to 16px, a size under the page's running text:
    the room under them is measured for it, and the photograph must not move
    as the year changes. */
@@ -217,8 +132,7 @@
 }
 
 /* From a tablet up: the year and its words on the left, the photograph on
-   the right, on the columns the other sections use, and every year named
-   along the row. */
+   the right. */
 @media (min-width: 768px) {
   /* The photograph keeps to the right-hand edge of the page. */
   .told-photo-room {
@@ -250,16 +164,6 @@
   .told-caption {
     min-height: 8.75em;
     margin-top: 1.5rem;
-  }
-  .told-ruler {
-    grid-column: 1 / -1;
-  }
-  .told-ruler button span,
-  .told-ruler button:first-of-type span,
-  .told-ruler button:last-of-type span {
-    position: static;
-    transform: none;
-    opacity: 1;
   }
 }
 @media (min-width: 1024px) {

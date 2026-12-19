@@ -37,12 +37,17 @@ export function Section({
               className="section-intro mt-6 font-description font-light text-muted"
             />
           )}
+          {/* It arrives after the intro's last line (`.section-note` in
+              app.css), and keeps its own count of lines to itself, so the
+              wait is measured by the intro's. */}
+          {note && (
+            <RiseLines
+              text={note}
+              countAs="--note-lines"
+              className="section-intro section-note mt-5 font-description font-light"
+            />
+          )}
         </FadeIn>
-        {note && (
-          <FadeIn className="reveal-seq mt-5 text-center">
-            <RiseLines text={note} className="section-intro font-description font-light" />
-          </FadeIn>
-        )}
         <div className="mt-14 md:mt-16">{children}</div>
       </div>
     </section>

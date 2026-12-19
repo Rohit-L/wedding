@@ -14,7 +14,16 @@ import { keepTogether } from "~/lib/typography";
  * Screen readers get the sentence whole; the word-by-word copy is hidden
  * from them.
  */
-export function RiseLines({ text, className = "" }: { text: string; className?: string }) {
+export function RiseLines({
+  text,
+  className = "",
+  countAs = "--rise-lines",
+}: {
+  text: string;
+  className?: string;
+  /** The name under which the block around is told how many lines there are. */
+  countAs?: string;
+}) {
   const ref = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
@@ -33,7 +42,7 @@ export function RiseLines({ text, className = "" }: { text: string; className?: 
       // The block around the paragraph is told how many lines there are, for
       // anything in it that should wait for the last of them (`.after-lines`
       // in app.css).
-      box.parentElement?.parentElement?.style.setProperty("--rise-lines", String(line + 1));
+      box.parentElement?.parentElement?.style.setProperty(countAs, String(line + 1));
     };
     number();
     // Watch the paragraph: the span is inline, and an inline box reports no
@@ -43,7 +52,7 @@ export function RiseLines({ text, className = "" }: { text: string; className?: 
     // Lines can break differently once the web font is in.
     document.fonts?.ready.then(number);
     return () => observer.disconnect();
-  }, [text]);
+  }, [text, countAs]);
 
   // Split at ordinary spaces only: the spaces keepTogether puts inside a date
   // are ones a line may not break at, and `\s` would split there too.

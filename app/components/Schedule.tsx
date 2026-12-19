@@ -27,9 +27,10 @@ function groupByDay(list: WeddingEvent[]) {
 
 /**
  * Events, on the page's two columns: the day (its name in script, its
- * date), its place and what to wear on the left, the day's events under
- * rules on the right. A fine rule separates one day from the next. On a
- * phone a day reads name, place, attire, events.
+ * date), its place and what to wear on the left, the day's events on the
+ * right with a rule between them. A fine rule separates one day from the
+ * next. On a phone, or a tablet held upright, a day reads name, place,
+ * attire, events.
  */
 export function Schedule() {
   const groups = groupByDay(events);
@@ -86,7 +87,7 @@ export function Schedule() {
               {note && (
                 <RiseLines
                   text={note}
-                  className="body-text mt-3 max-w-[44ch] font-description font-light text-muted"
+                  className="body-text mt-2 max-w-[44ch] font-description font-light text-muted"
                 />
               )}
               {shopping && (
@@ -113,12 +114,13 @@ export function Schedule() {
               )}
             </FadeIn>
 
-            {/* Right: the events under rules, each floating in as it is reached. */}
+            {/* Right: the events, a rule between them, each floating in as it
+                is reached. */}
             <div className="schedule-list">
               <FadeIn eager className="reveal-kids">
                 <p className="eyebrow">Schedule</p>
               </FadeIn>
-              <div className="ruled-rows mt-4">
+              <div className="ruled-rows mt-2">
                 {group.items.map((event) => (
                   <FadeIn key={event.id}>
                     <h4 className="item-title">

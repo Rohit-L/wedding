@@ -96,7 +96,7 @@ export function Travel() {
         </Part>
 
         <Part title="Celebrate" className="logi-celebrate">
-          <div className="mt-8 space-y-9">
+          <div className="mt-6 space-y-9">
             {venues.map((venue) => (
               <FadeIn key={venue.name}>
                 <p className="eyebrow">{venue.day}</p>

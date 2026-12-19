@@ -320,7 +320,8 @@
 /* ──────────────────────────────────────────────────────────────────────────
    The page's layout. Every section keeps to one width (.page-wrap) and, where
    it has two columns, to the same two (.two-cols): a name in script on the
-   left, what there is to say on the right, one under the other on a phone.
+   left, what there is to say on the right, one under the other on a phone
+   or a tablet held upright.
    ────────────────────────────────────────────────────────────────────────── */
 .page-wrap {
   width: 100%;
@@ -356,7 +357,9 @@
   grid-template-columns: minmax(0, 1fr);
   row-gap: 2rem;
 }
-@media (min-width: 768px) {
+/* From 900px: narrower than that (a tablet held upright) the left column is
+   too narrow for a paragraph. */
+@media (min-width: 900px) {
   .two-cols {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
     column-gap: clamp(3.5rem, 7vw, 6.5rem);
@@ -369,11 +372,11 @@
   padding-top: clamp(4.5rem, 8vw, 7rem);
   border-top: 1px solid rgb(var(--color-border));
 }
-/* From a tablet up the day's name has the first row to itself; the place
+/* Side by side, the day's name has the first row to itself; the place
    (left) and the list (right) start level on the second; what to wear
    follows the place on the left. The last row takes up the slack, so the
    place and the attire stay together when the list is the longer. */
-@media (min-width: 768px) {
+@media (min-width: 900px) {
   .schedule-day {
     grid-template-rows: auto auto 1fr;
   }
@@ -395,10 +398,16 @@
     align-self: start;
   }
 }
-/* A list under rules, one over each row (a day's events). */
+/* A list with a rule between its rows (a day's events). The first has none
+   over it, so its name sits as far under "Schedule" as the place's name does
+   under "Location". */
 .ruled-rows > * {
   padding-block: 1.5rem;
   border-top: 1px solid rgb(var(--color-border));
+}
+.ruled-rows > :first-child {
+  padding-top: 0;
+  border-top: 0;
 }
 .ruled-rows > :last-child {
   padding-bottom: 0;
@@ -417,8 +426,11 @@
   border-top: 1px solid rgb(var(--color-border) / 0.4);
 }
 @media (min-width: 768px) {
+  /* The second row takes up what the taller right-hand column leaves over,
+     so Celebrate sits the row gap under Travel whatever the hotels' height. */
   .logi {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
     row-gap: 5rem;
   }
   .logi > * + * {
@@ -516,6 +528,12 @@
   transform: none;
 }
 
+/* The second line of a section's head (Section.tsx) starts once the intro's
+   last line has: --rise-lines is how many lines the intro has. */
+.section-note .rise-word {
+  transition-delay: calc(0.3s + (var(--rise-lines, 3) + var(--line, 0)) * 0.14s);
+}
+
 /* Inside a revealed block, `.reveal-kids` brings its children in one after
    another (a day's events, the FAQ's questions). */
 .reveal .reveal-kids > * {
@@ -571,54 +589,6 @@
   transition-delay: calc(0.3s + var(--rise-lines, 4) * 0.14s);
 }
 
-/* Lines that draw themselves from the top once their block is revealed:
-   `.draw-line` is the rule down the left of a day's events (in place of a
-   border), `.grow-line` the short connector between the Logistics steps. */
-.draw-line {
-  position: relative;
-}
-.draw-line::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  background: rgb(var(--color-border));
-  transform: scaleY(0);
-  transform-origin: top;
-  transition: transform 1.3s cubic-bezier(0.65, 0, 0.35, 1) 0.15s;
-}
-.reveal.reveal-line {
-  opacity: 1;
-  transform: none;
-}
-.grow-line {
-  transform: scaleY(0);
-  transform-origin: top;
-  transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1);
-}
-.reveal.is-visible .draw-line::before,
-.reveal.is-visible .grow-line {
-  transform: none;
-}
-/* Events (Schedule.tsx): where the page's scrolling drives a day's rule, it
-   is drawn as far as --draw says, and each event appears once the rule has
-   reached it. */
-.reveal .draw-line[data-scroll-draw]::before {
-  transform: scaleY(var(--draw, 0));
-  transition: transform 0.3s linear;
-}
-.reveal .reveal-kids.draw-line[data-scroll-draw] > * {
-  opacity: 0;
-  transform: translateY(16px);
-  transition-delay: 0.05s;
-}
-.reveal .reveal-kids.draw-line[data-scroll-draw] > .is-reached {
-  opacity: 1;
-  transform: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -626,8 +596,6 @@
   .reveal,
   .reveal-seq > *,
   .reveal-kids > *,
-  .grow-line,
-  .draw-line::before,
   .rise-word {
     opacity: 1 !important;
     transform: none !important;
