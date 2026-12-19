@@ -170,32 +170,31 @@ function Weekend() {
           // On a phone an evening reads day, name, what it is, running order,
           // place, attire. From md up the day, the place and the attire sit
           // in the left column, and the evening's name, what it is and its
-          // running order beside them; the last row takes up the slack, so
-          // the place and the attire stay together when the right is longer.
+          // running order are one block beside them, so the gaps inside that
+          // block never depend on how tall the left column is. The last row
+          // takes up the slack, so the place and the attire stay together
+          // when the right is longer.
           <article
             key={event.id}
             id={event.id}
-            className="n3-evening grid gap-x-16 gap-y-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:grid-rows-[auto_auto_1fr] lg:gap-x-20"
+            className="n3-evening grid gap-x-16 gap-y-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:grid-rows-[auto_auto_1fr] lg:gap-x-20"
           >
-            {/* Left, top: the day, then its date and hours. */}
-            <Rise className="md:col-start-1 md:row-start-1">
+            {/* Left, top: the day, then its date and hours. Its first line
+                and the evening's name stand on one baseline. */}
+            <Rise className="md:col-start-1 md:row-start-1 md:self-baseline">
               <h3 className="n3-display">{event.day}</h3>
-              <p className="n3-label mt-4">
+              <p className="n3-label mt-3">
                 {event.date} · {event.time}
               </p>
             </Rise>
 
-            {/* Right, top: the evening's name. */}
-            <Rise className="md:col-start-2 md:row-start-1" delay={0.08}>
-              <h4 className="n3-event">{event.name}</h4>
-            </Rise>
-
-            {/* Right: what it is, and its running order. */}
-            <div className="md:col-start-2 md:row-span-2 md:row-start-2">
-              <Rise as="p" className="n3-body max-w-[54ch]">
-                {event.description}
+            {/* Right: the evening's name, what it is, and its running order. */}
+            <div className="md:col-start-2 md:row-span-3 md:row-start-1 md:self-baseline">
+              <Rise delay={0.08}>
+                <h4 className="n3-event">{event.name}</h4>
+                <p className="n3-body mt-4 max-w-[54ch]">{event.description}</p>
               </Rise>
-              <Rise as="p" className="n3-label mt-9">
+              <Rise as="p" className="n3-label mt-10">
                 Schedule
               </Rise>
               <ol className="n3-events mt-3">

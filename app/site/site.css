@@ -396,8 +396,8 @@ html:has(.n3-gate) body {
    evening's name, what it is and its running order beside them. A rule
    stands between one evening and the next. */
 .n3-evening {
-  margin-top: clamp(3.5rem, 7vw, 6rem);
-  padding-top: clamp(3.5rem, 7vw, 6rem);
+  margin-top: clamp(3rem, 5vw, 4.5rem);
+  padding-top: clamp(3rem, 5vw, 4.5rem);
   border-top: 1px solid var(--line);
 }
 .n3-events > li {
