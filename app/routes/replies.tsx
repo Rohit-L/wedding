@@ -1,7 +1,12 @@
-import { data, redirect } from "react-router";
+import { data, Form, redirect, useActionData, useNavigation } from "react-router";
 
 import type { Route } from "./+types/replies";
-import { isHost, isHostsKey, rememberHost } from "~/lib/hosts.server";
+import {
+  isHostEmail,
+  isRepliesPassword,
+  rememberUnlocked,
+  repliesAccess,
+} from "~/lib/hosts.server";
 import { readReplies } from "~/lib/rsvp-store.server";
 
 export function meta() {
@@ -12,24 +17,43 @@ export function meta() {
  * The couple's own page: who has accepted, who has declined, and who has yet
  * to answer (and whether they have opened the site). It only reads the sheet.
  *
- * Nobody else can open it: see lib/hosts.server.ts. To anyone without the
- * couple's link this address is "not found", like any that doesn't exist.
+ * Only the two of them can open it, with their own email and the page's
+ * password: see lib/hosts.server.ts.
  */
 export async function loader({ request }: Route.LoaderArgs) {
-  const key = new URL(request.url).searchParams.get("k");
-  if (key !== null) {
-    if (!isHostsKey(key)) throw new Response(null, { status: 404 });
-    // The link is only needed once: the page is then at plain /replies.
-    throw redirect("/replies", {
-      headers: { "Set-Cookie": await rememberHost() },
-    });
-  }
-  if (!(await isHost(request))) throw new Response(null, { status: 404 });
+  const access = await repliesAccess(request);
+  if (access.status === "closed") throw new Response(null, { status: 404 });
 
-  const result = await readReplies();
-  return data(result, {
-    // Guests' names: not to be kept by anything between here and the browser.
-    headers: { "Cache-Control": "private, no-store" },
+  // Guests' names: not to be kept by anything between here and the browser.
+  const headers = { "Cache-Control": "private, no-store" };
+  if (access.status === "locked") {
+    // Whether the email is already known decides what the page asks for.
+    return data({ status: "locked" as const, askEmail: access.email === null }, { headers });
+  }
+  return data(await readReplies(), { headers });
+}
+
+/** The email and password, entered on the page while it is locked. */
+export async function action({ request }: Route.ActionArgs) {
+  const access = await repliesAccess(request);
+  if (access.status === "closed") throw new Response(null, { status: 404 });
+  if (access.status === "open") throw redirect("/replies");
+
+  const form = await request.formData();
+  // The email the browser is signed in to the site with, or the one typed.
+  const email = access.email ?? form.get("email");
+  if (!isHostEmail(email) || !isRepliesPassword(form.get("password"))) {
+    // A pause, so that guessing is slow. The answer doesn't say which of the
+    // two was wrong.
+    await new Promise((done) => setTimeout(done, 700));
+    return {
+      error: access.email
+        ? "That isn’t the password."
+        : "That email and password don’t open this page.",
+    };
+  }
+  throw redirect("/replies", {
+    headers: { "Set-Cookie": await rememberUnlocked(email) },
   });
 }
 
@@ -65,7 +89,69 @@ function Names({ title, names }: { title: string; names: string[] }) {
   );
 }
 
+/** The page before the password has been entered on this browser. */
+function Locked({ askEmail }: { askEmail: boolean }) {
+  const actionData = useActionData<typeof action>();
+  const checking = useNavigation().state !== "idle";
+  return (
+    <main className="mx-auto max-w-3xl px-6 py-24 text-center">
+      <h1 className="font-display text-[clamp(1.75rem,3.6vw,2.75rem)] font-medium uppercase leading-[1.1] tracking-[0.14em]">
+        Replies
+      </h1>
+      <div className="hairline mt-6" />
+      <Form method="post" className="mx-auto mt-10 w-[18rem] max-w-full">
+        {/* Text stays at least 16px, so iOS Safari doesn't zoom in on focus. */}
+        {askEmail && (
+          <input
+            id="email"
+            name="email"
+            type="email"
+            inputMode="email"
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            required
+            autoFocus
+            placeholder="Email address"
+            aria-label="Email address"
+            className="field-line field-line-center mb-6 w-full border-0 border-b border-hairline bg-transparent py-2 text-center font-description font-light text-ink placeholder:text-muted focus:outline-none focus:ring-0"
+            aria-invalid={actionData?.error ? true : undefined}
+            aria-describedby={actionData?.error ? "password-error" : undefined}
+          />
+        )}
+        <input
+          id="password"
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          autoCapitalize="none"
+          required
+          autoFocus={!askEmail}
+          placeholder="Password"
+          aria-label="Password"
+          className="field-line field-line-center w-full border-0 border-b border-hairline bg-transparent py-2 text-center font-description font-light text-ink placeholder:text-muted focus:outline-none focus:ring-0"
+          aria-invalid={actionData?.error ? true : undefined}
+          aria-describedby={actionData?.error ? "password-error" : undefined}
+        />
+        {actionData?.error && (
+          <p
+            id="password-error"
+            role="alert"
+            className="mt-4 font-description text-[0.9375rem] leading-snug text-accent"
+          >
+            {actionData.error}
+          </p>
+        )}
+        <button type="submit" disabled={checking} className="btn btn-ghost mt-8 disabled:opacity-70">
+          {checking ? "One moment…" : "Open"}
+        </button>
+      </Form>
+    </main>
+  );
+}
+
 export default function RepliesPage({ loaderData }: Route.ComponentProps) {
+  if (loaderData.status === "locked") return <Locked askEmail={loaderData.askEmail} />;
   if (loaderData.status === "error") {
     return (
       <main className="mx-auto max-w-3xl px-6 py-24 text-center">

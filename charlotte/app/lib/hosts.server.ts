@@ -1,65 +1,89 @@
 /**
- * Server-only: the couple's own way into the replies page (routes/replies.tsx),
- * which lists every guest by name with where their answer stands.
+ * Server-only: who may open the replies page (routes/replies.tsx), which
+ * lists every guest by name with where their answer stands.
  *
- * It opens with a link of its own, made the same way as a household's
- * invitation link (invite-link.server.ts): a code worked out from the sheet's
- * id, which only someone who can already see the guest list has.
+ * It opens for the couple's own emails, with the page's password. Someone
+ * signed in to the site (the email gate, auth.server.ts) with one of those
+ * emails is asked for the password only; anyone else is asked for both, so
+ * the page also opens for an email that is not on the guest list. A signed
+ * cookie then remembers that email on that browser.
  *
- *   https://sophiarohit.com/replies?k=Q3v0c1Zb9m2LrT4yHk8PwA
+ * Neither the emails nor the password is written in this repository, which
+ * anyone can read. Both come from the environment (see .env.example):
  *
- * Opening the link once leaves a signed cookie on that browser, and the page
- * is then at plain /replies. Without the cookie the address answers "not
- * found", as an address that doesn't exist does. Signing in as a guest never
- * opens it.
+ *   REPLIES_EMAILS    the emails that may open the page, separated by commas
+ *   REPLIES_PASSWORD  the page's password
  *
- * To see the link, run (it prints the link and nothing else):
- *
- *   node --env-file=.env scripts/replies-link.ts
+ * With either one unset the address answers "not found" to everybody.
  */
-import { createHmac } from "node:crypto";
 import { createCookie } from "react-router";
 
-import { inviteLinkSecret, sameKey } from "./invite-link.server";
+import { signedInEmail } from "./auth.server";
+import { sameKey } from "./invite-link.server";
 
-/** The code in the couple's link, or null where the sheet isn't set up. */
-export function hostsKey(): string | null {
-  const secret = inviteLinkSecret();
-  if (!secret) return null;
-  return createHmac("sha256", secret)
-    .update("replies-page")
-    .digest("base64url")
-    .slice(0, 22);
+const same = (email: string) => email.trim().toLowerCase();
+
+/** The emails that may open the page (none if the setting is missing). */
+function hostEmails(): string[] {
+  return (process.env.REPLIES_EMAILS ?? "").split(",").map(same).filter(Boolean);
+}
+
+/** The page's password, or null if it hasn't been set. */
+function password(): string | null {
+  return process.env.REPLIES_PASSWORD?.trim() || null;
 }
 
 // Signed with the same key as the guest session (auth.server.ts).
-const hostsCookie = createCookie("__wedding_hosts", {
+const unlockedCookie = createCookie("__charlotte_host", {
   httpOnly: true,
-  // Sent to the replies page and nowhere else on the site.
-  path: "/replies",
+  // For the whole site, not only "/replies": the page's data is asked for
+  // at "/replies.data", which a cookie kept to "/replies" is not sent to.
+  path: "/",
   sameSite: "lax",
   secrets: [process.env.SESSION_SECRET || "dev-only-insecure-secret-change-me"],
   secure: import.meta.env.PROD,
   maxAge: 60 * 60 * 24 * 180, // 180 days
 });
 
-/** Whether `key` is the code in the couple's link. */
-export function isHostsKey(key: string): boolean {
-  const real = hostsKey();
-  return real !== null && sameKey(key, real);
+/** Where a request for the page stands. */
+export type RepliesAccess =
+  /** The emails or the password haven't been set: there is no page. */
+  | { status: "closed" }
+  /** Not opened on this browser yet. `email` is one of the couple's that the
+   * browser is signed in to the site with, if it is, so only the password
+   * need be asked. */
+  | { status: "locked"; email: string | null }
+  /** Opened on this browser, for one of the couple's emails. */
+  | { status: "open" };
+
+export async function repliesAccess(request: Request): Promise<RepliesAccess> {
+  const emails = hostEmails();
+  if (!password() || emails.length === 0) return { status: "closed" };
+
+  // The cookie holds the email the page was opened for, so it stops opening
+  // the page once that email is taken off the list.
+  const openedFor = await unlockedCookie.parse(request.headers.get("Cookie"));
+  if (typeof openedFor === "string" && emails.includes(openedFor)) {
+    return { status: "open" };
+  }
+
+  const signedIn = await signedInEmail(request);
+  const email = signedIn && emails.includes(same(signedIn)) ? same(signedIn) : null;
+  return { status: "locked", email };
 }
 
-/** The `Set-Cookie` header that remembers this browser as the couple's. */
-export function rememberHost(): Promise<string> {
-  return hostsCookie.serialize("yes");
+/** Whether `value` is one of the emails that may open the page. */
+export function isHostEmail(value: unknown): value is string {
+  return typeof value === "string" && hostEmails().includes(same(value));
 }
 
-/**
- * Whether this browser has opened the couple's link. In development with no
- * sheet set up there is no link to open, and the page (which then shows the
- * sample household) is open to whoever is running the site.
- */
-export async function isHost(request: Request): Promise<boolean> {
-  if (!hostsKey()) return !import.meta.env.PROD;
-  return (await hostsCookie.parse(request.headers.get("Cookie"))) === "yes";
+/** Whether `value` is the page's password. */
+export function isRepliesPassword(value: unknown): boolean {
+  const real = password();
+  return real !== null && typeof value === "string" && sameKey(value.trim(), real);
+}
+
+/** The `Set-Cookie` header that remembers the password as entered for `email`. */
+export function rememberUnlocked(email: string): Promise<string> {
+  return unlockedCookie.serialize(same(email));
 }
