@@ -1,0 +1,673 @@
+/* /new13 — a stack of sheets.
+
+   The idea: every part of the site is a sheet of paper in its own quiet
+   colour (stone, sage, plaster, cypress green). The page opens on the home
+   page's photograph; the first sheet slides up over it, and each sheet
+   after slides up over the one before, which stays where it is and dims a
+   little as it is covered. The three days arrive photograph first: the
+   venue's picture runs across the head of its sheet. The last sheet lifts
+   away and leaves the lake behind it. Nothing snaps and nothing is held
+   back: a sheet is read to its foot before the next one comes over it.
+   Photographs are simply there.
+
+   Type: Libre Baskerville for the large words and the titles, the Manstein
+   script for the two names on the photograph, Nunito Sans for the rest. */
+
+html:has(.n13),
+html:has(.n13) body {
+  background: #f4f1ea;
+}
+/* A link in the page brings its sheet right to the top of the window, over
+   the one before it (the bar lies over the sheet's own top margin). */
+html:has(.n13) {
+  scroll-padding-top: 0px;
+}
+
+.n13 {
+  --stone: #f4f1ea;
+  --sage: #dde3d6;
+  --plaster: #efe2d2;
+  --cypress: #22332a;
+  --paper: var(--stone);
+  --ink: #1c2921;
+  --soft: rgb(28 41 33 / 0.86);
+  --grey: rgb(28 41 33 / 0.64);
+  --line: rgb(28 41 33 / 0.18);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --pad: clamp(1.5rem, 5vw, 5rem);
+  --bar: 3.5rem;
+  --round: clamp(1.25rem, 2.2vw, 2rem);
+  --serif: "Libre Baskerville", Georgia, serif;
+  --script: "Manstein", cursive;
+
+  /* The home page's reply form, in this page's ink and paper. */
+  --color-page: 244 241 234;
+  --color-ink: 28 41 33;
+  --color-muted: 86 98 90;
+  --color-accent: 34 51 42;
+  --color-accent-strong: 20 32 26;
+  --color-accent-soft: 221 227 214;
+  --color-border: 196 201 190;
+
+  position: relative;
+  background: var(--stone);
+  color: var(--ink);
+  font-family: "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
+  font-weight: 300;
+  /* Not `hidden`: that would stop the sheets from staying put. */
+  overflow-x: clip;
+}
+.n13 ::selection {
+  background: var(--cypress);
+  color: var(--stone);
+}
+.n13 :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* ── Type ──────────────────────────────────────────────────────────────── */
+.n13-huge {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(2.5rem, 7.4vw, 6.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.n13-title {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(1.2rem, 1.6vw, 1.45rem);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.n13-lead {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(1.2rem, 1.9vw, 1.65rem);
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+.n13-body {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--soft);
+}
+.n13-label {
+  font-size: 0.75rem;
+  line-height: 1.5;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--grey);
+}
+.n13-link {
+  display: inline-block;
+  color: var(--ink);
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+  padding-bottom: 0.3em;
+  transition:
+    background-size 0.5s var(--ease),
+    opacity 0.3s ease;
+}
+@media (hover: hover) {
+  .n13-link:hover {
+    background-size: 0 1px;
+    background-position: 100% 100%;
+  }
+}
+.n13-plain-link {
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 0.3em;
+}
+
+/* ── The bar ───────────────────────────────────────────────────────────── */
+.n13-bar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 40;
+  height: var(--bar);
+  padding: 0 var(--pad);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #fff;
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color 0.4s ease,
+    color 0.4s ease,
+    border-color 0.4s ease;
+}
+.n13-bar.is-solid {
+  background: #f4f1ea;
+  color: #1c2921;
+  border-bottom-color: rgb(28 41 33 / 0.14);
+}
+.n13-bar-mark {
+  font-family: var(--serif);
+  font-size: 1.0625rem;
+  letter-spacing: 0.06em;
+}
+.n13-bar-mark span {
+  font-style: italic;
+  font-size: 0.9em;
+}
+.n13-bar-links {
+  display: flex;
+  gap: clamp(1.25rem, 2.4vw, 2.5rem);
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.n13-bar-far {
+  display: none;
+}
+@media (min-width: 900px) {
+  .n13-bar-far {
+    display: block;
+  }
+}
+
+/* ── A sheet ───────────────────────────────────────────────────────────── */
+.n13-sage {
+  --paper: var(--sage);
+}
+.n13-plaster {
+  --paper: var(--plaster);
+}
+.n13-cypress {
+  --paper: var(--cypress);
+  --ink: #f4f1ea;
+  --soft: rgb(244 241 234 / 0.88);
+  --grey: rgb(244 241 234 / 0.68);
+  --line: rgb(244 241 234 / 0.24);
+}
+.n13-sheet {
+  position: relative;
+  background: var(--paper);
+  color: var(--ink);
+}
+/* Where a link in the page lands: just before its sheet. */
+.n13-mark {
+  display: block;
+  height: 0;
+}
+.n13-in {
+  max-width: 92rem;
+  margin: 0 auto;
+  padding: clamp(4.5rem, 8vw, 7.5rem) var(--pad) clamp(5.5rem, 9vw, 8.5rem);
+}
+.n13-shade {
+  display: none;
+}
+
+/* The stack itself (see useStack in Page.tsx): a sheet stays once its foot
+   is at the foot of the window (--h is how tall it is), and the next comes
+   up over it. The tallest the window gets is used, so that no strip of the
+   sheet underneath shows while a phone's bars slide away. */
+.n13.is-stacked .n13-stack {
+  position: relative;
+  z-index: 1;
+  /* Held sheets are not things to keep the page lined up against. */
+  overflow-anchor: none;
+}
+.n13.is-stacked .n13-sheet {
+  position: sticky;
+  top: min(0px, calc(100vh - var(--h, 100vh)));
+  top: min(0px, calc(100lvh - var(--h, 100lvh)));
+  /* Never shorter than the window, or the sheet underneath would show
+     below its foot. */
+  min-height: 100vh;
+  min-height: 100lvh;
+  border-radius: var(--round) var(--round) 0 0;
+  box-shadow: 0 -1.25rem 3rem rgb(10 16 12 / 0.16);
+  overflow: hidden;
+}
+/* A short sheet fills the window; what is on it sits in the middle. */
+.n13.is-stacked .n13-mid > .n13-lift {
+  min-height: 100vh;
+  min-height: 100lvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.n13.is-stacked .n13-mid > .n13-lift > * {
+  width: 100%;
+}
+/* Shown only while its sheet is being covered (useStack). */
+.n13.is-stacked .n13-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  background: #0c130f;
+  opacity: 0;
+  pointer-events: none;
+}
+/* The last sheet is not held: it goes on up and off, and the lake, which
+   has been behind everything all along, is what is left. */
+.n13.is-stacked .n13-last {
+  position: relative;
+  top: auto;
+  border-radius: var(--round);
+  box-shadow: 0 1.25rem 3rem rgb(10 16 12 / 0.2);
+}
+.n13.is-stacked {
+  padding-bottom: 100vh;
+  padding-bottom: 100lvh;
+}
+
+/* ── The opening ───────────────────────────────────────────────────────── */
+.n13-open,
+.n13.is-stacked .n13-open {
+  height: 100svh;
+  min-height: 34rem;
+  overflow: hidden;
+  border-radius: 0;
+  box-shadow: none;
+  color: #fff;
+  background: #33312b;
+}
+.n13-open .n13-lift {
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  text-align: center;
+}
+.n13-open-photo {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  /* Where the home page holds it. */
+  background-position: 49% center;
+}
+.n13-open .n13-lift::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.26), rgb(0 0 0 / 0.08) 30%, rgb(0 0 0 / 0.62));
+}
+.n13-open-words {
+  position: relative;
+  z-index: 1;
+  padding: 0 1.5rem clamp(4.5rem, 13svh, 8rem);
+}
+.n13-open .n13-label {
+  color: rgb(255 255 255 / 0.92);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem 2rem;
+}
+.n13-names {
+  font-family: var(--script);
+  /* One line, on a phone too. */
+  font-size: clamp(2.25rem, 11vw, 8rem);
+  line-height: 1;
+  white-space: nowrap;
+  margin-bottom: 1.5rem;
+}
+.n13-names span {
+  font-size: 0.7em;
+}
+.n13-rise {
+  opacity: 0;
+  transform: translateY(1.1rem);
+  animation: n13-rise 1.2s var(--ease) forwards;
+  animation-delay: calc(0.35s + var(--i, 0) * 0.25s);
+}
+@keyframes n13-rise {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ── The first sheet: the date ─────────────────────────────────────────── */
+.n13-date {
+  text-align: center;
+}
+.n13-date .n13-huge {
+  margin-top: 1.5rem;
+}
+/* The date breaks after "17" if it must, never inside a part. */
+.n13-date .n13-huge span {
+  white-space: nowrap;
+}
+.n13-date .n13-title {
+  margin-top: 1.25rem;
+}
+.n13-count {
+  margin-top: 2.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.75rem 2.25rem;
+}
+/* The weekend in three lines; each goes to its day. */
+.n13-days {
+  max-width: 60rem;
+  margin: clamp(3.5rem, 7vw, 6rem) auto 0;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+.n13-days li {
+  border-top: 1px solid var(--line);
+}
+.n13-days a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.25rem 1.5rem;
+  padding: 1.15rem 0;
+}
+.n13-days-day {
+  font-family: var(--serif);
+  font-size: clamp(1.35rem, 2.4vw, 2rem);
+  letter-spacing: -0.015em;
+  transition: transform 0.6s var(--ease);
+}
+.n13-days-place {
+  grid-column: 1 / -1;
+  color: var(--soft);
+}
+@media (hover: hover) {
+  .n13-days a:hover .n13-days-day {
+    transform: translateX(0.6rem);
+  }
+}
+
+/* ── A day ─────────────────────────────────────────────────────────────── */
+.n13-day-photo {
+  /* Never taller than three quarters of its width: the photographs are
+     that shape, and Thursday's has another villa in its lower part. */
+  height: min(64svh, 46rem, 75vw);
+  min-height: 17rem;
+  background: rgb(28 41 33 / 0.12);
+  overflow: hidden;
+}
+.n13-day-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.n13-day .n13-in {
+  padding-top: clamp(2.5rem, 5vw, 4.5rem);
+}
+.n13-day-head .n13-huge {
+  margin-top: 0.75rem;
+}
+.n13-day-place {
+  margin-top: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.75rem 2rem;
+}
+/* What happens, in order: down the sheet on a phone, across it on a desk. */
+.n13-run {
+  margin-top: clamp(2.5rem, 5vw, 4.5rem);
+  display: grid;
+  gap: 0 clamp(1.5rem, 3vw, 3rem);
+}
+.n13-run li {
+  border-top: 1px solid var(--line);
+  padding: 1.4rem 0 1.9rem;
+}
+.n13-wear {
+  border-top: 1px solid var(--line);
+  padding-top: 1.4rem;
+  display: grid;
+  gap: 1rem clamp(1.5rem, 3vw, 3rem);
+}
+.n13-shops .n13-label {
+  display: block;
+  margin-bottom: 0.15rem;
+}
+.n13-shops p + p {
+  margin-top: 0.9rem;
+}
+
+/* ── Two columns ───────────────────────────────────────────────────────── */
+.n13-two {
+  margin-top: clamp(2.5rem, 5vw, 4.5rem);
+  display: grid;
+  gap: 3.5rem;
+}
+.n13-hotels {
+  display: grid;
+  gap: 2.25rem;
+  align-content: start;
+}
+
+/* The reply, and the gifts: one column in the middle. */
+.n13-reply {
+  max-width: calc(44rem + 2 * var(--pad));
+  text-align: center;
+}
+
+/* ── The years ─────────────────────────────────────────────────────────── */
+.n13-story .n13-in {
+  padding-bottom: 0;
+}
+.n13-story-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+}
+.n13-steps {
+  display: flex;
+  gap: 1.75rem;
+}
+.n13-steps button:disabled {
+  opacity: 0.35;
+  cursor: default;
+  background-size: 0 1px;
+}
+/* One row that is moved by hand (or by the two buttons); it runs to both
+   edges of the sheet. */
+.n13-years {
+  margin-top: clamp(2rem, 4vw, 3.5rem);
+  display: flex;
+  column-gap: clamp(1rem, 2vw, 1.75rem);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-left: var(--pad);
+  padding: 0 var(--pad) clamp(5rem, 9vw, 8rem);
+  scrollbar-width: none;
+}
+.n13-years::-webkit-scrollbar {
+  display: none;
+}
+.n13-years li {
+  flex: none;
+  width: clamp(15rem, 23vw, 20rem);
+  scroll-snap-align: start;
+}
+.n13-years img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  background: rgb(28 41 33 / 0.08);
+  user-select: none;
+}
+.n13-year {
+  margin-top: 1.1rem;
+  font-family: var(--serif);
+  font-size: 1.5rem;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: lining-nums;
+}
+
+/* ── Questions ─────────────────────────────────────────────────────────── */
+.n13-asks {
+  max-width: 56rem;
+  margin-top: clamp(2.5rem, 5vw, 4.5rem);
+}
+.n13-ask {
+  border-top: 1px solid var(--line);
+}
+.n13-asks > :last-child .n13-ask {
+  border-bottom: 1px solid var(--line);
+}
+.n13-ask summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.3rem 0;
+}
+.n13-ask summary::-webkit-details-marker {
+  display: none;
+}
+.n13-ask-mark {
+  position: relative;
+  flex: none;
+  width: 0.9rem;
+  height: 0.9rem;
+}
+.n13-ask-mark::before,
+.n13-ask-mark::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: currentColor;
+  transition: transform 0.45s var(--ease);
+}
+.n13-ask-mark::after {
+  transform: rotate(90deg);
+}
+.n13-ask[open] .n13-ask-mark::after {
+  transform: none;
+}
+
+/* ── The close ─────────────────────────────────────────────────────────── */
+.n13-close {
+  position: relative;
+  height: 100svh;
+  min-height: 32rem;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  color: #1c2921;
+  background: #d3e6ea;
+}
+/* In the stack it is behind every sheet, and only there near the end (so
+   that pulling the top of the page down on a phone never shows it). */
+.n13.is-stacked .n13-close {
+  position: fixed;
+  inset: 0;
+  height: auto;
+  min-height: 0;
+  z-index: 0;
+  visibility: hidden;
+}
+.n13.is-stacked .n13-close.is-near {
+  visibility: visible;
+}
+.n13-close img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* The boat stays in the picture on a tall screen. */
+  object-position: 32% 50%;
+}
+.n13-close-words {
+  position: relative;
+  padding: clamp(6.5rem, 17svh, 11rem) 1.5rem 0;
+}
+.n13-close .n13-huge {
+  font-size: clamp(2.25rem, 6.4vw, 5.5rem);
+}
+.n13-close .n13-label {
+  margin-top: 1.5rem;
+  color: rgb(28 41 33 / 0.8);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem 2rem;
+}
+.n13-credits {
+  position: relative;
+  padding: 0 var(--pad) 1.5rem;
+  font-size: 0.75rem;
+  line-height: 1.7;
+  color: rgb(18 34 38 / 0.8);
+}
+
+/* ── Wider screens ─────────────────────────────────────────────────────── */
+@media (min-width: 640px) {
+  .n13-days a {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 6fr);
+  }
+  .n13-days-place {
+    grid-column: auto;
+    text-align: right;
+  }
+  .n13-run {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .n13-hotels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem;
+  }
+}
+@media (min-width: 900px) {
+  .n13-day-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 3rem;
+  }
+  .n13-day-place {
+    margin: 0 0 0.9rem;
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: right;
+    gap: 0.75rem;
+  }
+  .n13-two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(3rem, 6vw, 6rem);
+  }
+}
+@media (min-width: 1040px) {
+  .n13-run {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .n13-run.is-one li {
+    grid-column: span 2;
+  }
+  .n13-wear {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .n13-wear > .n13-body {
+    grid-column: span 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .n13-rise {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
