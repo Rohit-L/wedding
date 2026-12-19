@@ -13,6 +13,9 @@ export default [
   // Another way to lay out the home page: the same words, colours and type
   // on a wider page, each day under a photograph of its place (app/new2).
   route("new2", "routes/new2.tsx"),
+  // A third: the home page's own layout, made easier to read. A wider page
+  // and larger words (app/new3).
+  route("new3", "routes/new3.tsx"),
   // The couple's own page: who has answered (lib/hosts.server.ts).
   route("replies", "routes/replies.tsx"),
 ] satisfies RouteConfig;
