@@ -9,7 +9,7 @@ import "~/new13/new13.css";
 
 /*
  * A thirteenth new version of the site, to compare with the home page and
- * /new to /new12: the site as a stack of sheets. Each part is a sheet of
+ * /new9 to /new12: the site as a stack of sheets. Each part is a sheet of
  * paper in its own quiet colour that slides up over the one before it, the
  * three days arriving photograph first, and the last sheet lifts away to
  * leave the lake (everything it is made of is in app/new13; new13.css has

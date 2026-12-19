@@ -1,6 +1,7 @@
 /* ──────────────────────────────────────────────────────────────────────────
-   Our Story, told by scrolling (OurStoryScroll.tsx). The way it works is
-   /new8's; the type, the colours and the widths are the home page's own.
+   Our Story, told by scrolling (OurStoryScroll.tsx). The way it works
+   began on a trial page (/new8, since removed); the type, the colours and the
+   widths are the home page's own.
 
    A long track, with a screen that holds still at the top of the window
    while the page moves down it. OurStoryScroll turns how far down into the

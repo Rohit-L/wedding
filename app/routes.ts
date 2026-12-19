@@ -7,17 +7,8 @@ export default [
   route("wedding.ics", "routes/calendar.ts"),
   // Where the home page reports that a guest has it open (the Visits tab).
   route("visit", "routes/visit.ts"),
-  // A second version of the site, to compare with the home page (app/new).
-  route("new", "routes/new.tsx"),
-  // And another, a different idea again (app/new2).
-  route("new2", "routes/new2.tsx"),
-  // And a third (app/new3).
-  route("new3", "routes/new3.tsx"),
-  route("new4", "routes/new4.tsx"),
-  route("new5", "routes/new5.tsx"),
-  route("new6", "routes/new6.tsx"),
-  route("new7", "routes/new7.tsx"),
-  route("new8", "routes/new8.tsx"),
+  // Other versions of the site, to compare with the home page (app/new9 to
+  // app/new19). /new to /new8 were removed.
   route("new9", "routes/new9.tsx"),
   route("new10", "routes/new10.tsx"),
   route("new11", "routes/new11.tsx"),

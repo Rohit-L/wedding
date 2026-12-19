@@ -9,7 +9,7 @@ import "~/new15/new15.css";
 
 /*
  * A fifteenth new version of the site, to compare with the home page and
- * /new to /new14: the site as the questions a guest asks, each set large
+ * /new9 to /new14: the site as the questions a guest asks, each set large
  * and light and answered in one bold line, in a plain sans (everything it
  * is made of is in app/new15; new15.css has the idea). The RSVP form is the
  * home page's own, and posts to the home page as it does there.

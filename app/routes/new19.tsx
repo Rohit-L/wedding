@@ -9,7 +9,7 @@ import "~/new19/new19.css";
 
 /*
  * A nineteenth new version of the site, to compare with the home page and
- * /new to /new18: the formal one. The whole site is the invitation card
+ * /new9 to /new18: the formal one. The whole site is the invitation card
  * carried on down the page: one cream card on a darker ground, everything
  * centred, set as the emailed invitation is set (spaced capitals, the two
  * names in script, a short rule between parts), and opening with the

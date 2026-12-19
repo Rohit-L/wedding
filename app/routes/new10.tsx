@@ -8,8 +8,8 @@ import { Page } from "~/new10/Page";
 import "~/new10/new10.css";
 
 /*
- * A tenth new version of the site, to compare with the home page and /new
- * to /new9: a page you travel through. It opens on the home page's own
+ * A tenth new version of the site, to compare with the home page and
+ * /new9: a page you travel through. It opens on the home page's own
  * photograph, then scrolling carries you forward over the lake, sideways
  * through the three days and back through the years (everything it is made
  * of is in app/new10; new10.css has the idea). The RSVP form is the home

@@ -9,7 +9,7 @@ import "~/new16/new16.css";
 
 /*
  * A sixteenth new version of the site, to compare with the home page and
- * /new to /new15: the site as one ruled grid of tiles, each holding one
+ * /new9 to /new15: the site as one ruled grid of tiles, each holding one
  * thing (a photograph, the date, a month with the days marked, one event,
  * one hotel), in the home page's burgundy and cream (everything it is made
  * of is in app/new16; new16.css has the idea). The RSVP form is the home

@@ -9,7 +9,7 @@ import "~/new14/new14.css";
 
 /*
  * A fourteenth new version of the site, to compare with the home page and
- * /new to /new13: the site told in a few very large sentences, with small
+ * /new9 to /new13: the site told in a few very large sentences, with small
  * photographs set into the lines like words; each opens whole when touched
  * (everything it is made of is in app/new14; new14.css has the idea). The
  * RSVP form is the home page's own, and posts to the home page as it does

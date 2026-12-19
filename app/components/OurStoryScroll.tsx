@@ -150,8 +150,8 @@ function Viewer({
 }
 
 /**
- * Our Story, one year at a time (the look is /new8's, in the home page's own
- * type and colours, OurStoryScroll.css): the figures of the year roll round,
+ * Our Story, one year at a time (the look began on a trial page, /new8, since
+ * removed; here in the home page's own type and colours, OurStoryScroll.css): the figures of the year roll round,
  * each year's photograph slides up over the one before, and its words change.
  * Only Previous / Next change the year, never scrolling the page. Choosing
  * the photograph opens it whole (Viewer).

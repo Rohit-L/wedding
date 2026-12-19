@@ -9,7 +9,7 @@ import "~/new18/new18.css";
 
 /*
  * An eighteenth new version of the site, to compare with the home page and
- * /new to /new17: the site in the order things happen. One line runs down
+ * /new9 to /new17: the site in the order things happen. One line runs down
  * the page from 2014 to the wedding: the years of our story, then 2027, the
  * day to reply by, and the three days, each hung on the line by its date.
  * The whole page is the home page's burgundy (everything it is made of is in

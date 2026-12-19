@@ -9,7 +9,7 @@ import "~/new12/new12.css";
 
 /*
  * A twelfth new version of the site, to compare with the home page and
- * /new to /new11: the site as a run of posters in the home page's burgundy
+ * /new9 to /new11: the site as a run of posters in the home page's burgundy
  * and cream, each part announced in very large capitals that drift as the
  * page passes, and the weekend set like a lineup (everything it is made of
  * is in app/new12; new12.css has the idea). The RSVP form is the home page's

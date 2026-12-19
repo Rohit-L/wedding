@@ -9,7 +9,7 @@ import "~/new17/new17.css";
 
 /*
  * A seventeenth new version of the site, to compare with the home page and
- * /new to /new16: photographs laid over one another, the way prints lie on
+ * /new9 to /new16: photographs laid over one another, the way prints lie on
  * a table. Each part has one large photograph with one or two smaller ones
  * overlapping its corners, on a sheet of quiet colour, and its words beside
  * (everything it is made of is in app/new17; new17.css has the idea). The
