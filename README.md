@@ -81,6 +81,20 @@ with that household's link, plus `invitations.csv` listing them. The script
 only reads the sheet. It then asks the live site whether it recognises one of
 the links and says so; send nothing until it does.
 
+To send them, from the Gmail account the RSVP confirmations come from:
+
+```
+npx tsx --env-file=.env scripts/send-invitations.ts
+```
+
+On its own this sends nothing: it says how many would go and checks the Gmail
+sign-in. `--test you@example.com` sends one, marked "Test:". `--send` sends
+to every household that has not had one, after the number is typed to
+confirm; `--limit 5` sends only the first five, and `--only` names
+households. Each one sent is written to `emails/out/sent.csv` and is never
+sent again, so keep that file: after adding guests to the sheet, rebuild and
+run `--send` again, and only the new households hear.
+
 A link carries a code, never the email. The code is worked out from the email
 and the sheet's id (`GOOGLE_SHEET_ID`), so the site and the script agree as
 long as they read the same sheet, and nothing is stored. Moving the guest list
