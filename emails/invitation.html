@@ -5,83 +5,87 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light only">
 <title>The pleasure of your company — Sophia &amp; Rohit</title>
-<!-- Web font: loaded by Apple Mail and a few other apps. Gmail ignores it and
-     uses Georgia, which suits a formal card just as well. -->
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<!-- Web fonts: loaded by Apple Mail and a few other apps. Gmail ignores them
+     and uses Georgia, which suits a formal card just as well. -->
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Libre+Baskerville&display=swap" rel="stylesheet">
 </head>
 <!--
-  Wedding invitation email, set out as a formal (black tie optional) card:
-  centred, one serif face, the couple's names in script, the date spelled out,
-  and the reply line at the foot.
+  Wedding invitation email, in the website's own look: it opens on the
+  site's opening photograph, then the formal wording on the site's paper
+  white in black, with the couple's names in the site's script, the short
+  burgundy rule the site puts under a section's name, the two days as the
+  site lists them (a small label, the place in the serif), and the reply
+  button on a burgundy band, as the RSVP is on the site.
   Before sending, replace {{LINK}} with each household's own RSVP link,
   which opens the site without signing in (scripts/build-invitations.ts does
   it). The card has no greeting line; {{GREETING}} is no longer used.
-  The images load from https://rohitsophia.com/email/ (files in public/email/).
-  Each takes a share of the space up to its own width (the venues a smaller
-  share, so they stay smaller than the names on a phone), so a mail app that
-  blocks pictures can't widen the card, and shows the name in its place.
+  The pictures load from https://rohitsophia.com/email/ (files in
+  public/email/). The names are pictures because Gmail will not load the
+  script; each takes a share of the space up to its own width, so a mail app
+  that blocks pictures can't widen the card, and shows the name in its place.
   The longer lines are in two halves that stay whole, so a phone breaks
   them between the halves.
 -->
-<body style="margin:0;padding:0;background-color:#efe9e1;">
-  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#efe9e1;">
+<body style="margin:0;padding:0;background-color:#eee7e7;">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#eee7e7;">
     Together with their families, Sophia Zheng and Rohit Lalchandani request the pleasure of your company at the celebration of their marriage. Lake Como, September 17–18, 2027.
   </div>
 
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#efe9e1;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#eee7e7;">
     <tr>
-      <td align="center" style="padding:40px 8px 40px 8px;">
+      <td align="center" style="padding:32px 8px 40px 8px;">
 
-        <!-- The card, with a double rule inside its edge -->
         <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background-color:#faf8f4;">
+
+          <!-- The site's opening photograph -->
           <tr>
-            <td style="padding:10px;">
-              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #48111e;">
+            <td style="padding:0;font-size:0;line-height:0;">
+              <img src="https://rohitsophia.com/email/opening.jpg" width="600" height="375" alt="Sophia and Rohit crossing a street hand in hand" style="display:block;border:0;width:100%;max-width:600px;height:auto;font-family:Georgia,'Times New Roman',serif;font-size:14px;line-height:20px;color:#000000;text-align:center;">
+            </td>
+          </tr>
+
+          <!-- The wording -->
+          <tr>
+            <td align="center" style="padding:52px 18px 48px 18px;">
+
+              <p style="margin:0 0 26px 0;font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-weight:500;font-size:15px;line-height:1.9;letter-spacing:2.7px;color:#000000;text-transform:uppercase;"><span style="display:inline-block;">Together with</span> <span style="display:inline-block;">their families</span></p>
+              <img src="https://rohitsophia.com/email/script-sophia-zheng.png" width="460" height="74" alt="Sophia Zheng" style="display:block;border:0;margin:0 auto;width:100%;max-width:460px;height:auto;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:28px;line-height:40px;color:#000000;text-align:center;">
+              <p style="margin:2px 0 2px 0;font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-weight:500;font-size:15px;line-height:1.9;letter-spacing:2.7px;color:#000000;text-transform:uppercase;">and</p>
+              <img src="https://rohitsophia.com/email/script-rohit-lalchandani.png" width="460" height="74" alt="Rohit Lalchandani" style="display:block;border:0;margin:0 auto 30px auto;width:100%;max-width:460px;height:auto;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:28px;line-height:40px;color:#000000;text-align:center;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0px auto 30px auto;"><tr><td style="width:48px;height:1px;line-height:1px;font-size:1px;background-color:#48111e;">&nbsp;</td></tr></table>
+              <p style="margin:0 0 4px 0;font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-weight:500;font-size:15px;line-height:1.9;letter-spacing:2.7px;color:#000000;text-transform:uppercase;"><span style="display:inline-block;">request the pleasure</span> <span style="display:inline-block;">of your company</span></p>
+              <p style="margin:0 0 36px 0;font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-weight:500;font-size:15px;line-height:1.9;letter-spacing:2.7px;color:#000000;text-transform:uppercase;"><span style="display:inline-block;">at the celebration</span> <span style="display:inline-block;">of their marriage</span></p>
+
+              <p style="margin:0 0 10px 0;font-family:'Libre Baskerville',Georgia,'Times New Roman',serif;font-size:12px;line-height:1.5;letter-spacing:2.2px;color:#000000;text-transform:uppercase;">Friday &amp; Saturday</p>
+              <p style="margin:0 0 2px 0;font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-weight:600;font-size:18px;line-height:1.8;letter-spacing:3.2px;color:#000000;text-transform:uppercase;"><span style="display:inline-block;">the seventeenth</span> <span style="display:inline-block;">and eighteenth</span></p>
+              <p style="margin:0 0 2px 0;font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-weight:600;font-size:18px;line-height:1.8;letter-spacing:3.2px;color:#000000;text-transform:uppercase;">of September</p>
+              <p style="margin:0 0 36px 0;font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-weight:600;font-size:18px;line-height:1.8;letter-spacing:3.2px;color:#000000;text-transform:uppercase;"><span style="display:inline-block;">two thousand</span> <span style="display:inline-block;">twenty-seven</span></p>
+
+              <!-- The two days, as the site lists them: a small label, then the place -->
+              <p style="margin:0 0 6px 0;font-family:'Libre Baskerville',Georgia,'Times New Roman',serif;font-size:12px;line-height:1.5;letter-spacing:2.2px;color:#000000;text-transform:uppercase;">Friday</p>
+              <p style="margin:0 0 22px 0;font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-weight:500;font-size:28px;line-height:1.2;color:#000000;">Villa Pizzo</p>
+              <p style="margin:0 0 6px 0;font-family:'Libre Baskerville',Georgia,'Times New Roman',serif;font-size:12px;line-height:1.5;letter-spacing:2.2px;color:#000000;text-transform:uppercase;">Saturday</p>
+              <p style="margin:0 0 34px 0;font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-weight:500;font-size:28px;line-height:1.2;color:#000000;">Castello Durini</p>
+              <p style="margin:0;font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-weight:500;font-size:15px;line-height:1.7;letter-spacing:2.7px;color:#000000;text-transform:uppercase;">Lake Como, Italy</p>
+
+            </td>
+          </tr>
+
+          <!-- The reply, on the burgundy, as the RSVP is on the site -->
+          <tr>
+            <td align="center" bgcolor="#48111e" style="background-color:#48111e;padding:44px 18px 46px 18px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
                 <tr>
-                  <td style="padding:4px;">
-                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border:1px solid #b98f94;">
-                      <tr>
-                        <td align="center" style="padding:52px 14px 44px 14px;">
-
-                          <p style="margin:0 0 26px 0;font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-weight:500;font-size:14px;line-height:1.9;letter-spacing:4px;color:#5a4a44;text-transform:uppercase;"><span style="display:inline-block;">Together with</span> <span style="display:inline-block;">their families</span></p>
-                          <img src="https://rohitsophia.com/email/name-sophia.png" width="460" height="74" alt="Sophia Zheng" style="display:block;border:0;margin:0 auto;width:100%;max-width:460px;height:auto;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:28px;line-height:40px;color:#48111e;text-align:center;">
-                          <p style="margin:2px 0 2px 0;font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-weight:500;font-size:14px;line-height:1.9;letter-spacing:4px;color:#5a4a44;text-transform:uppercase;">and</p>
-                          <img src="https://rohitsophia.com/email/name-rohit.png" width="460" height="74" alt="Rohit Lalchandani" style="display:block;border:0;margin:0 auto 30px auto;width:100%;max-width:460px;height:auto;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:28px;line-height:40px;color:#48111e;text-align:center;">
-                          <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0px auto 30px auto;"><tr><td style="width:44px;height:1px;line-height:1px;font-size:1px;background-color:#b98f94;">&nbsp;</td></tr></table>
-                          <p style="margin:0 0 4px 0;font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-weight:500;font-size:14px;line-height:1.9;letter-spacing:4px;color:#5a4a44;text-transform:uppercase;"><span style="display:inline-block;">request the pleasure</span> <span style="display:inline-block;">of your company</span></p>
-                          <p style="margin:0 0 34px 0;font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-weight:500;font-size:14px;line-height:1.9;letter-spacing:4px;color:#5a4a44;text-transform:uppercase;"><span style="display:inline-block;">at the celebration</span> <span style="display:inline-block;">of their marriage</span></p>
-
-                          <p style="margin:0 0 10px 0;font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-weight:500;font-size:14px;line-height:1.7;letter-spacing:4px;color:#7a6a63;text-transform:uppercase;">Friday &amp; Saturday</p>
-                          <p style="margin:0 0 2px 0;font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-weight:600;font-size:17px;line-height:1.8;letter-spacing:3px;color:#48111e;text-transform:uppercase;"><span style="display:inline-block;">the seventeenth</span> <span style="display:inline-block;">and eighteenth</span></p>
-                          <p style="margin:0 0 2px 0;font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-weight:600;font-size:17px;line-height:1.8;letter-spacing:3px;color:#48111e;text-transform:uppercase;">of September</p>
-                          <p style="margin:0 0 26px 0;font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-weight:600;font-size:17px;line-height:1.8;letter-spacing:3px;color:#48111e;text-transform:uppercase;"><span style="display:inline-block;">two thousand</span> <span style="display:inline-block;">twenty-seven</span></p>
-                          <p style="margin:0;font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-weight:500;font-size:13px;line-height:1.7;letter-spacing:4px;color:#7a6a63;text-transform:uppercase;">Friday</p>
-                          <img src="https://rohitsophia.com/email/venue-pizzo.png" width="320" height="43" alt="Villa Pizzo" style="display:block;border:0;margin:0 auto 8px auto;width:82%;max-width:320px;height:auto;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:21px;line-height:32px;color:#48111e;text-align:center;">
-                          <p style="margin:0;font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-weight:500;font-size:13px;line-height:1.7;letter-spacing:4px;color:#7a6a63;text-transform:uppercase;">Saturday</p>
-                          <img src="https://rohitsophia.com/email/venue-durini.png" width="320" height="43" alt="Castello Durini" style="display:block;border:0;margin:0 auto 22px auto;width:82%;max-width:320px;height:auto;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:21px;line-height:32px;color:#48111e;text-align:center;">
-                          <p style="margin:0 0 40px 0;font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-weight:500;font-size:15px;line-height:1.7;letter-spacing:5px;color:#33241f;text-transform:uppercase;">Lake Como, Italy</p>
-
-
-                          <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0px auto 30px auto;"><tr><td style="width:44px;height:1px;line-height:1px;font-size:1px;background-color:#b98f94;">&nbsp;</td></tr></table>
-
-                          <!-- RSVP, as a plain framed button -->
-                          <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto 0 auto;">
-                            <tr>
-                              <td align="center" style="border:1px solid #48111e;">
-                                <a href="{{LINK}}" style="display:inline-block;padding:14px 44px;font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-weight:600;font-size:14px;letter-spacing:5px;text-transform:uppercase;color:#48111e;text-decoration:none;">
-                                  Reply
-                                </a>
-                              </td>
-                            </tr>
-                          </table>
-                        </td>
-                      </tr>
-                    </table>
+                  <td align="center" style="border:1px solid #e0d5cd;border-radius:2px;">
+                    <a href="{{LINK}}" style="display:inline-block;padding:13px 40px;font-family:'Libre Baskerville',Georgia,'Times New Roman',serif;font-size:13px;line-height:1.5;letter-spacing:1px;text-transform:uppercase;color:#e0d5cd;text-decoration:none;">
+                      Reply
+                    </a>
                   </td>
                 </tr>
               </table>
             </td>
           </tr>
+
         </table>
 
       </td>
