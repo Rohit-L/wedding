@@ -5,6 +5,7 @@ import {
   useState,
   type CSSProperties,
   type PointerEvent,
+  type ReactNode,
 } from "react";
 import { Link } from "react-router";
 
@@ -12,6 +13,7 @@ import { AddToCalendar } from "~/components/AddToCalendar";
 import { MonogramMark } from "~/components/Monogram";
 import { RsvpForm } from "~/components/RsvpForm";
 import { events, faqs, rsvpDeadline, story, wedding, type WeddingEvent } from "~/data/wedding";
+import type { DayContact } from "~/lib/contact.server";
 import { PLACING } from "~/lib/glide";
 import { Depth, Lightbox, SHOTS, type Photo } from "~/site/Gallery";
 import { Opening } from "~/site/Opening";
@@ -620,7 +622,7 @@ function Photographs() {
 
 /* ── Questions ──────────────────────────────────────────────────────────── */
 
-function Question({ question, answer }: { question: string; answer: string }) {
+function Question({ question, answer }: { question: string; answer: ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
     <div className={`nw-q ${open ? "is-open" : ""}`}>
@@ -639,7 +641,7 @@ function Question({ question, answer }: { question: string; answer: string }) {
   );
 }
 
-function Questions() {
+function Questions({ contact }: { contact: DayContact | null }) {
   return (
     <section id="questions" className="nw-sec">
       <div className="nw-head">
@@ -652,6 +654,23 @@ function Questions() {
         {faqs.map((faq) => (
           <Question key={faq.question} {...faq} />
         ))}
+        {/* Who to reach on the day comes from the server, not from the list:
+            the name and number are kept out of the repository
+            (lib/contact.server.ts). */}
+        {contact && (
+          <Question
+            question="Whom may we call on the day?"
+            answer={
+              <>
+                For anything on the day, please reach {contact.name} at{" "}
+                <a href={`tel:${contact.dial}`} className="whitespace-nowrap">
+                  {contact.phone}
+                </a>
+                .
+              </>
+            }
+          />
+        )}
       </Rise>
       <Rise as="p" className="nw-body mx-auto mt-10 max-w-[40ch] text-center" delay={0.15}>
         Still have a question? Reach out to us any time — we're happy to help.
@@ -662,7 +681,7 @@ function Questions() {
 
 /* ── The page ───────────────────────────────────────────────────────────── */
 
-export function HomePage() {
+export function HomePage({ contact }: { contact: DayContact | null }) {
   return (
     <div className="nw">
       {/* The opening has a mark at its foot that leads on to the rest of the
@@ -677,7 +696,7 @@ export function HomePage() {
         <Passing />
         <Story />
         <Photographs />
-        <Questions />
+        <Questions contact={contact} />
       </main>
     </div>
   );

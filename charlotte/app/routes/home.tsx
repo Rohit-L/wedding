@@ -6,6 +6,7 @@ import type { Route } from "./+types/home";
 import type { GuestEntry, RsvpActionData } from "~/components/RsvpForm";
 import { events } from "~/data/wedding";
 import { requireGuestForPage } from "~/lib/auth.server";
+import { dayContact, type DayContact } from "~/lib/contact.server";
 import { handleRsvpAction } from "~/lib/rsvp-action.server";
 import { HomePage } from "~/home/Page";
 
@@ -18,8 +19,10 @@ export async function loader({ request }: Route.LoaderArgs) {
   // Answered without waiting on the sheet where it can be; the RSVP form's
   // own request re-checks the guest once the page is up (see auth.server.ts).
   await requireGuestForPage(request);
-  // The page needs nothing from the server beyond being let in.
-  return { signedIn: true as const };
+  // Beyond being let in, the page needs one thing from the server: who to
+  // reach on the day, which is kept out of the repository
+  // (lib/contact.server.ts).
+  return { signedIn: true as const, contact: dayContact() };
 }
 
 /** The RSVP form (in the page's RSVP section) posts here, as `/?index`. */
@@ -42,7 +45,7 @@ const noAnswer = (error: unknown) =>
   /fetch|load failed|network/i.test(error.message);
 
 /** What the home page last heard from the server, for when it can't ask. */
-let lastLoaded: { signedIn: true } | undefined;
+let lastLoaded: { signedIn: true; contact: DayContact | null } | undefined;
 
 export async function clientLoader({ serverLoader }: Route.ClientLoaderArgs) {
   try {
@@ -140,5 +143,5 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   useVisitSignal();
   // The page is app/home (Page.tsx, home.css), opening on the photograph
   // that the sign-in page shows (app/site/Opening.tsx).
-  return <HomePage />;
+  return <HomePage contact={loaderData.contact} />;
 }

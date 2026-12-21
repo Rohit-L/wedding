@@ -122,6 +122,12 @@ html:has(.nw) {
   font-size: clamp(1.35rem, 1.9vw, 1.7rem);
   line-height: 1.2;
 }
+/* A link in the run of an answer: a phone number to touch. */
+.nw-q-panel a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
 .nw-link {
   border-bottom: 1px solid currentColor;
   padding-bottom: 0.2em;

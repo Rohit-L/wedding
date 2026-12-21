@@ -124,30 +124,46 @@ export const rsvpDeadline: string = "March 1, 2027";
 
 export const faqs: Faq[] = [
   {
-    question: "Can I bring a plus-one?",
+    question: "May I bring a guest?",
     answer:
-      "Your invitation will specify the guests in your party. If you have questions, please reach out to us directly.",
+      "Your invitation names each guest in your party. Should you have any questions, please reach out to us directly.",
   },
   {
-    question: "Are kids welcome?",
+    question: "Are children invited?",
     answer:
-      "As much as we love your little ones, we've decided to keep our celebration an adults-only affair, except for those specifically included on your invitation. We hope this gives you a chance to relax and celebrate with us!",
+      "Much as we love your little ones, our celebration will be for adults only, apart from the children named on your invitation. We hope it gives you an evening to relax and celebrate with us.",
   },
   {
-    question: "What about gifts?",
-    answer: "No boxed gifts, please.",
+    question: "Do you have a registry?",
+    answer:
+      "Your presence is the only gift we ask for. Should you wish to give, we kindly request no boxed gifts.",
   },
   ...(rsvpDeadline
     ? [
         {
-          question: "When is the RSVP deadline?",
-          answer: `Please let us know by ${rsvpDeadline}. You can RSVP in the RSVP section of this site using the email address your invitation was sent to, and you're welcome to come back and update your response any time before then.`,
+          question: "When should we reply by?",
+          answer: `Kindly reply by ${rsvpDeadline}. You may reply in the RSVP section of this site, using the email address your invitation was sent to, and you are welcome to return and change your reply at any time before then.`,
         },
       ]
     : []),
   {
-    question: "Is there an end time for the events?",
-    answer: "The cocktail reception on Saturday ends at 11:00 p.m.",
+    question: "What happens on Friday evening?",
+    answer:
+      "The evening opens with refreshments at 5:30 p.m. The Mata Ki Chowki, an evening of devotional songs sung to seek Mata Rani's blessings for Rohit and Sophia, begins at 6:00 p.m., and dinner follows. No familiarity with the tradition is needed; simply come and enjoy the music with us.",
+  },
+  {
+    question: "What will be served?",
+    answer:
+      "Friday's dinner is vegetarian, and no alcohol will be served that evening. On Saturday, cocktails are followed by a dinner of vegetarian and non-vegetarian dishes. Should you have any dietary needs, please let us know directly.",
+  },
+  {
+    question: "Which airport is nearest?",
+    answer:
+      "Charlotte Douglas International Airport (CLT) is a short drive from both venues.",
+  },
+  {
+    question: "When do the evenings end?",
+    answer: "Saturday's cocktail reception will draw to a close at 11:00 p.m.",
   },
 ];
 

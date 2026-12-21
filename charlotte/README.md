@@ -16,8 +16,6 @@ photographs are the engagement photos in `public/images/engagement`.
 
 ## Still to set
 
-- **Who to contact on the day**: once known, add the question and its answer
-  to `faqs` in [`app/data/wedding.ts`](app/data/wedding.ts).
 - **The guests**, on the sheet's Invites tab.
 
 ## Editing your details
@@ -32,7 +30,10 @@ All content lives in one place — edit [`app/data/wedding.ts`](app/data/wedding
   description, venue and address (with its map link), dress code, running
   order and parking. Each event is answered separately in the RSVP and has
   its own column on the sheet, named for its day.
-- **FAQ** entries.
+- **FAQ** entries. The last question, who to reach on the day, is not in
+  this file: the name and number come from the `DAY_CONTACT_NAME` and
+  `DAY_CONTACT_PHONE` settings, so that they stay out of this repository
+  (`app/lib/contact.server.ts`).
 
 The visual theme (the "Editorial" palette and fonts) is defined as CSS
 variables at the top of [`app/app.css`](app/app.css) — change those to
