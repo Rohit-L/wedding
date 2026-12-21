@@ -24,6 +24,9 @@ const ALL_LINKS = [
   { hash: "#faq", label: "FAQ" },
 ];
 
+/** How near the page's end (px) an upward move is taken for a spring-back. */
+const END_SLACK = 64;
+
 /**
  * Sticky nav: links centered. On the home page it is transparent with light
  * text for as long as the hero photo is behind it, and a solid page-colored
@@ -142,7 +145,13 @@ export function SiteNav({ showRegistry = false }: { showRegistry?: boolean }) {
         setHidden(false);
         lastY.current = y;
       } else if (Math.abs(moved) > 8) {
-        if (performance.now() > holdUntil.current) setHidden(moved > 0);
+        // An iPhone lets the page be pulled well past its end and springs it
+        // back, and Safari's own toolbar comes and goes there, which moves the
+        // end itself. Neither is the guest scrolling up, so within a short
+        // way of the end an upward move does not bring the bar back.
+        const end = document.documentElement.scrollHeight - window.innerHeight;
+        const springBack = moved < 0 && y > end - END_SLACK;
+        if (performance.now() > holdUntil.current && !springBack) setHidden(moved > 0);
         lastY.current = y;
       }
     };
