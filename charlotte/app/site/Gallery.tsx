@@ -23,6 +23,9 @@ export type Photo = {
   alt: string;
   /** Where it was taken, shown under it when it is open. */
   caption: string;
+  /** A few words about it, shown under it when it is open, with the caption
+   * as their heading (the home page's Our Story gives each year's). */
+  note?: string;
   /** What to keep in view when it is cut to the row's upright shape. */
   at?: string;
 };
@@ -209,7 +212,7 @@ export function Lightbox({
 
   return (
     <div
-      className={`n3-light ${closing ? "is-closing" : ""}`}
+      className={`n3-light ${photo.note ? "has-note" : ""} ${closing ? "is-closing" : ""}`}
       role="dialog"
       aria-modal="true"
       aria-label={`Photograph ${index + 1} of ${photos.length}`}
@@ -271,11 +274,18 @@ export function Lightbox({
           />
         </div>
       </div>
+      {photo.note && (
+        // Afresh for each photograph, so the words come in with it.
+        <div key={photo.src} className="n3-light-note">
+          <p className="n3-label [font-variant-numeric:lining-nums]">{photo.caption}</p>
+          <p>{photo.note}</p>
+        </div>
+      )}
       <div className="n3-light-bar">
         <button type="button" className="n3-label" onClick={() => onMove(-1)}>
           Previous
         </button>
-        <p className="n3-label hidden sm:block">{photo.caption}</p>
+        <p className="n3-label n3-light-where hidden sm:block">{photo.caption}</p>
         <button type="button" className="n3-label" onClick={() => onMove(1)}>
           Next
         </button>

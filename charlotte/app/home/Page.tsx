@@ -454,6 +454,7 @@ const STORY_PHOTOS: Photo[] = story.map((moment) => ({
   small: moment.photo ?? "",
   alt: `Our story, ${moment.year}`,
   caption: moment.year,
+  note: moment.caption,
 }));
 
 function Story() {

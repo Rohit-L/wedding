@@ -582,6 +582,50 @@ html:has(.n3-gate) body {
   outline: 1px solid #fff;
   outline-offset: 4px;
 }
+/* A few words about the photograph, under it, for those that have them (the
+   home page's years): the year as their heading. They keep room for their
+   longest, so the photograph is the same size from one year to the next.
+   On a screen too low for both (a phone on its side) the words stay on the
+   page behind, and the year goes back between Previous and Next. */
+.n3-light.has-note {
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+}
+.n3-light-note {
+  width: min(100%, 37rem);
+  min-height: 9.6em;
+  margin-inline: auto;
+  padding: 1.1rem 1.25rem 0;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  text-align: center;
+  text-wrap: pretty;
+  color: rgb(255 255 255 / 0.88);
+  animation: n3-fade 0.6s var(--ease, ease) both;
+}
+.n3-light-note .n3-label {
+  margin-bottom: 0.35rem;
+}
+.n3-light.has-note .n3-light-where {
+  display: none;
+}
+@media (min-width: 640px) {
+  .n3-light-note {
+    min-height: 7.2em;
+  }
+}
+@media (max-width: 360px) {
+  .n3-light-note {
+    min-height: 11.2em;
+  }
+}
+@media (max-height: 520px) {
+  .n3-light-note {
+    display: none;
+  }
+  .n3-light.has-note .n3-light-where {
+    display: block;
+  }
+}
 .n3-light-stage {
   min-height: 0;
   display: flex;
@@ -645,6 +689,7 @@ html:has(.n3-gate) body {
   .n3-open-more,
   .n3-open-more svg,
   .n3-light,
+  .n3-light-note,
   .n3-light-frame img {
     animation: none;
   }
