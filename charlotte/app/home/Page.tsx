@@ -235,7 +235,7 @@ function useTravel<T extends HTMLElement>(from: number, to: number) {
 }
 
 const WELCOME =
-  "We can't wait to see you in Charlotte! Join us for two evenings of celebration with our families and friends: devotional music and prayer on Friday, followed by cocktails, dinner and dancing on Saturday.".split(
+  "We would be delighted to welcome you to Charlotte. Please join us for two evenings of celebration with our families and friends: devotional music and prayer on Friday, and cocktails, dinner and dancing on Saturday.".split(
     " ",
   );
 
@@ -415,8 +415,8 @@ function Rsvp() {
           {/* The form itself says to answer for each guest and each
               evening, so this says only by when. */}
           <p className="nw-body mx-auto mt-6 max-w-[44ch]">
-            We'd be honored to have you celebrate with us.
-            {rsvpDeadline ? ` Please respond by ${rsvpDeadline}.` : ""}
+            We would be honored by your presence.
+            {rsvpDeadline ? ` Please reply by ${rsvpDeadline}.` : ""}
           </p>
         </Rise>
       </div>
@@ -673,7 +673,7 @@ function Questions({ contact }: { contact: DayContact | null }) {
         )}
       </Rise>
       <Rise as="p" className="nw-body mx-auto mt-10 max-w-[40ch] text-center" delay={0.15}>
-        Still have a question? Reach out to us any time — we're happy to help.
+        Should you have any other questions, please reach out to us at any time.
       </Rise>
     </section>
   );

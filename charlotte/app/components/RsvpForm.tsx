@@ -433,7 +433,7 @@ function GuestFormStep({
       <FadeIn eager>
         <div className="text-center">
           <p className="font-description font-light text-muted">
-            We've reserved {seats} for your party. Please reply for each guest
+            We have reserved {seats} for your party. Please reply for each guest
             and each evening below.
           </p>
         </div>
@@ -586,7 +586,7 @@ function DonePanel({
             {event.day}, {event.name}: <strong>{listFormat.format(names)}</strong>
           </p>
         ))}
-        {!allDeclined && <p>We can't wait to see you there!</p>}
+        {!allDeclined && <p>We look forward to celebrating with you.</p>}
         {missed.length > 0 && (
           <p>
             {allDeclined ? (
@@ -595,8 +595,8 @@ function DonePanel({
               </>
             ) : (
               <>
-                We'll miss <strong>{listFormat.format(missed)}</strong> — thank
-                you for letting us know.
+                Thank you for letting us know. We will miss{" "}
+                <strong>{listFormat.format(missed)}</strong>.
               </>
             )}
           </p>

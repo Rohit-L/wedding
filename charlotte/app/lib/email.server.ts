@@ -137,11 +137,11 @@ export function buildRsvpEmail(rsvp: RsvpEmail) {
 
   const subject = `Your RSVP for ${couple.combined}'s wedding celebrations`;
   const opening = allDeclined
-    ? "Thank you for letting us know. We'll miss you."
-    : `Thank you for your RSVP! We can't wait to celebrate with you in ${wedding.city} on ${wedding.dateLong}.`;
+    ? "Thank you for letting us know. You will be missed."
+    : `Thank you for your reply. We look forward to celebrating with you in ${wedding.city} on ${wedding.dateLong}.`;
   const change = rsvpDeadline
-    ? `Need to make a change? You can update your RSVP any time before ${rsvpDeadline}:`
-    : "Need to make a change? You can update your RSVP any time:";
+    ? `Should your plans change, you may update your reply at any time before ${rsvpDeadline}:`
+    : "Should your plans change, you may update your reply at any time:";
   const signOff = `With love,\n${couple.combined}`;
 
   /** Each evening with this guest's answer to it. */
@@ -152,7 +152,7 @@ export function buildRsvpEmail(rsvp: RsvpEmail) {
     }));
 
   // ── plain text ──
-  const lines: string[] = [opening, "", "Here's what we have for your party:"];
+  const lines: string[] = [opening, "", "Here is what we have for your party:"];
   for (const g of rsvp.guests) {
     lines.push("", `  ${g.name}`);
     for (const { evening, answer } of answers(g)) lines.push(`    ${evening}: ${answer}`);
