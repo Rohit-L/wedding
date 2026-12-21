@@ -15,7 +15,9 @@
   white in black, with the couple's names in the site's script, the short
   burgundy rule the site puts under a section's name, the two days as the
   site lists them (a small label, the place in the serif), and the reply
-  button on a burgundy band, as the RSVP is on the site.
+  button on a burgundy band, as the RSVP is on the site. Over the button is
+  the date to reply by, in the card's own words; it is the site's
+  rsvpDeadline (app/data/wedding.ts), so change both together.
   Before sending, replace {{LINK}} with each household's own RSVP link,
   which opens the site without signing in (scripts/build-invitations.ts does
   it). The card has no greeting line; {{GREETING}} is no longer used.
@@ -28,7 +30,7 @@
 -->
 <body style="margin:0;padding:0;background-color:#eee7e7;">
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#eee7e7;">
-    Together with their families, Sophia Zheng and Rohit Lalchandani request the pleasure of your company at the celebration of their marriage. Lake Como, September 17–18, 2027.
+    Together with their families, Sophia Zheng and Rohit Lalchandani request the pleasure of your company at the celebration of their marriage. Lake Como, September 17–18, 2027. Kindly reply by March 1, 2027.
   </div>
 
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#eee7e7;">
@@ -74,6 +76,7 @@
           <!-- The reply, on the burgundy, as the RSVP is on the site -->
           <tr>
             <td align="center" bgcolor="#48111e" style="background-color:#48111e;padding:44px 18px 46px 18px;">
+              <p style="margin:0 0 24px 0;font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-weight:500;font-size:15px;line-height:1.9;letter-spacing:2.7px;color:#e0d5cd;text-transform:uppercase;"><span style="display:inline-block;">Kindly reply by</span> <span style="display:inline-block;">the first of March</span></p>
               <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
                 <tr>
                   <td align="center" style="border:1px solid #e0d5cd;border-radius:2px;">
