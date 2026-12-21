@@ -1,9 +1,8 @@
 /* ──────────────────────────────────────────────────────────────────────────
    What the pages share. The home page (app/home) has three things from
    here: its opening (`.n3-open`, shared with the sign-in page), the row of
-   photographs and the photograph seen whole; the designs to compare with it
-   use the last two as well. The sign-in page (routes/enter.tsx) is here
-   whole, in `.n3`.
+   photographs and the photograph seen whole. The sign-in page
+   (routes/enter.tsx) is here whole, in `.n3`.
 
    The opening is one of the engagement photographs filling the screen, with
    the couple's names written over it.

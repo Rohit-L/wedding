@@ -11,10 +11,7 @@ point this site at the other site's sheet.
 
 The page itself is in [`app/home`](app/home) (`Page.tsx`, `home.css`), and
 opens on the photograph the sign-in page shows
-([`app/site/Opening.tsx`](app/site/Opening.tsx), `site.css`). Two other
-designs of the same content, to compare, are at `/new`
-([`app/new`](app/new)), a white page with black lettering, and `/new2`
-([`app/new2`](app/new2)), an evening page in midnight blue. The
+([`app/site/Opening.tsx`](app/site/Opening.tsx), `site.css`). The
 photographs are the engagement photos in `public/images/engagement`.
 
 ## Still to set
